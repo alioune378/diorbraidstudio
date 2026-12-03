@@ -145,7 +145,11 @@ def t(l, k):
 
 def img_tag(src, alt, cls="", lazy=True, sizes=None, insp=False, l="fr", w=720, h=960):
     tag = f'<span class="tag-insp">{e(T[l]["insp_tag"])}</span>' if (insp and INSP) else ""
-    return f'<img src="{e(src)}" alt="{e(alt)}" width="{w}" height="{h}"{" loading=lazy" if lazy else ""} decoding="async">{tag}'
+    ss = ""
+    b = src[:-7] if src and (src.endswith("-l.webp") or src.endswith("-s.webp")) else ""
+    if b and all(os.path.exists(os.path.join(ROOT, (b + x).lstrip("/"))) for x in ("-s.webp", "-l.webp")):
+        ss = f' srcset="{e(b)}-s.webp 400w, {e(b)}-l.webp 960w" sizes="{e(sizes or "(max-width:720px) 46vw, 400px")}"'
+    return f'<img src="{e(src)}"{ss} alt="{e(alt)}" width="{w}" height="{h}"{" loading=lazy" if lazy else ""} decoding="async">{tag}'
 
 
 def is_insp(src):
@@ -192,15 +196,27 @@ def lightbox(l):
 # ------------------------------------------------------------------ layout
 def head(page, l, title, desc):
     canon = BASE + url(page, l)
-    ld = {"@context": "https://schema.org", "@type": "BeautySalon", "name": B["name"], "url": BASE + url("home", l),
+    offers = []
+    for sv in svc_list():
+        for v in sv.get("variations", []):
+            if v.get("status", "READY") != "READY" or v.get("price_cad") in (None, ""):
+                continue
+            ps = {"@type": "PriceSpecification", "priceCurrency": "CAD", ("minPrice" if v.get("from") else "price"): v["price_cad"]}
+            offers.append({"@type": "Offer", "priceCurrency": "CAD", "priceSpecification": ps,
+                           "itemOffered": {"@type": "Service", "name": f'{tr(sv["name"], l)} — {tr(v["name"], l)}', "url": BASE + url("svc:" + sv["id"], l)}})
+    ld = {"@context": "https://schema.org", "@type": "HairSalon", "@id": BASE + "/#studio", "name": B["name"], "url": BASE + url("home", l),
+          "description": T[l]["meta_home_desc"], "slogan": tr(B.get("tagline"), l),
           "telephone": B["phone_href"], "email": B["email"], "image": BASE + "/assets/brand/og.jpg", "logo": BASE + "/assets/brand/logo-full.png",
+          "priceRange": "$$", "currenciesAccepted": "CAD",
           "address": {"@type": "PostalAddress", "addressLocality": "Laval", "addressRegion": "QC", "addressCountry": "CA"},
           "sameAs": [s["url"] for s in socials()],
           "areaServed": [{"@type": "City", "name": c} for c in ["Laval", "Montréal", "Terrebonne", "Blainville", "Saint-Eustache"]] + [{"@type": "AdministrativeArea", "name": "Grand Montréal" if l == "fr" else "Greater Montréal"}],
-          "knowsLanguage": ["fr", "en"], "founder": {"@type": "Person", "name": "Dior"},
-          "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": tr(s["name"], l), "url": BASE + url("svc:" + s["id"], l)}} for s in svc_list()]}}
+          "knowsLanguage": ["fr", "en"], "founder": {"@type": "Person", "name": "Dior", "jobTitle": "Tresseuse professionnelle" if l == "fr" else "Professional braider"},
+          "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Tarifs" if l == "fr" else "Prices", "url": BASE + url("prices", l), "itemListElement": offers}}
+    if not socials():
+        ld.pop("sameAs")
     graph = [ld]
-    if page == "services" or page.startswith("svc:"):
+    if page in ("services", "prices") or page.startswith("svc:"):
         fq = faq_items()
         if fq:
             graph.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": tr(f["q"], l), "acceptedAnswer": {"@type": "Answer", "text": tr(f["a"], l)}} for f in fq]})
@@ -220,8 +236,10 @@ def head(page, l, title, desc):
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(B['name'])}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/assets/brand/og.jpg">
-<meta property="og:locale" content="{'fr_CA' if l == 'fr' else 'en_CA'}">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(B['name'])} — {e(t(l, 'studio_alt'))}">
+<meta property="og:locale" content="{'fr_CA' if l == 'fr' else 'en_CA'}"><meta property="og:locale:alternate" content="{'en_CA' if l == 'fr' else 'fr_CA'}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{BASE}/assets/brand/og.jpg">
+<meta name="geo.region" content="CA-QC"><meta name="geo.placename" content="Laval">
 <meta name="theme-color" content="#2B1810">
 <link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -243,14 +261,14 @@ def header(page, l):
 <a class="skip" href="#main">{e(t(l, 'skip'))}</a>
 <header class="hdr" id="hdr"><div class="wrap">
  <div class="bar">
-  <a class="brand" href="{url('home', l)}" aria-label="{e(B['name'])} — {e(t(l, 'nav_home'))}"><picture><source srcset="/assets/brand/logo-nav.webp" type="image/webp"><img src="/assets/brand/logo-nav.png" alt="{e(B['name'])}" width="520" height="461"></picture></a>
+  <a class="brand" href="{url('home', l)}" aria-label="{e(B['name'])} — {e(t(l, 'nav_home'))}"><picture><source srcset="/assets/brand/logo-nav-160.webp 160w, /assets/brand/logo-nav.webp 520w" sizes="64px" type="image/webp"><img src="/assets/brand/logo-nav.png" alt="{e(B['name'])}" width="520" height="461"></picture></a>
   <nav class="nav" aria-label="Navigation">{links}</nav>
   {langs(page, l)}
   <button class="burger" type="button" aria-controls="drawer" aria-expanded="false" aria-label="{e(t(l, 'menu'))}"><i></i></button>
  </div>
 </div></header>
 <div class="drawer esp" id="drawer" role="dialog" aria-modal="true" aria-label="{e(t(l, 'menu'))}" hidden>
- <div class="drawer-top"><img src="/assets/brand/logo-nav-white.png" alt="{e(B['name'])}" width="520" height="461"><button class="x" type="button" aria-label="{e(t(l, 'close'))}">&times;</button></div>
+ <div class="drawer-top"><img src="/assets/brand/logo-nav-white.webp" alt="{e(B['name'])}" width="520" height="461" loading="lazy" decoding="async"><button class="x" type="button" aria-label="{e(t(l, 'close'))}">&times;</button></div>
  <nav aria-label="Menu">{dl}</nav>
  <div class="foot">
   <a class="btn" href="{url('booking', l)}">{e(t(l, 'cta_book'))} {ARR}</a>
@@ -273,7 +291,7 @@ def footer(page, l):
 <footer class="foot-s esp">
  <div class="wrap">
   <div class="foot-grid">
-   <div class="fl"><img class="logo" src="/assets/brand/logo-full-white.png" alt="{e(B['name'])} — Luxury Braiding Experience" width="900" height="888" loading="lazy"></div>
+   <div class="fl"><img class="logo" src="/assets/brand/logo-full-white.webp" alt="{e(B['name'])} — Luxury Braiding Experience" width="900" height="888" loading="lazy" decoding="async"></div>
    <div><h4>{e(t(l, 'contact_title'))}</h4><p><a href="tel:{B['phone_href']}">{e(B['phone'])}</a></p><p><a href="mailto:{B['email']}">{e(B['email'])}</a></p>{f'<p><a href="{wa}" rel="noopener">WhatsApp</a></p>' if wa else ''}{f'<p>{soc}</p>' if soc else ''}</div>
    <div><h4>{e(t(l, 'location_label'))}</h4><p>{e(location_text(l))}</p><p>{e(t(l, 'footer_note'))}</p><h4 style="margin-top:18px">{e(t(l, 'hours_label'))}</h4><p>{e(hours_text(l))}</p></div>
    <div><h4>Navigation</h4><nav aria-label="Footer">{nav}</nav></div>
@@ -312,6 +330,8 @@ REV_T = {
 def reviews(l):
     R = REV_T[l]
     items = [r for r in S.get("testimonials", []) if ready(r) and tr(r.get("text"), l).strip() and r.get("name")]
+    if not items:
+        return ""  # never show an empty or placeholder review section
     mail = f"mailto:{e(B.get('email', ''))}?subject={urllib.parse.quote(R['mail_subj'])}"
     def card(r):
         n = max(1, min(5, int(r.get("rating") or 5)))
@@ -336,7 +356,7 @@ def svc_cards(l, href_fn=None):
     for s in svc_list():
         alt_name = tr(s["name"], "en" if l == "fr" else "fr")
         out.append(f"""<a class="card" href="{href_fn(s)}"><div class="arch">{img_tag(svc_img(s), tr(s['name'], l), insp=is_insp(svc_img(s)), l=l)}</div>
-<span class="cap"><b>{e(tr(s['name'], l))}</b>{f'<small>{e(alt_name)}</small>' if alt_name != tr(s['name'], l) else ''}<span class="price">{e(svc_price(s, l))}</span><span class="go">{GO}</span></span></a>""")
+<span class="cap"><b>{e(tr(s['name'], l))}</b><span class="price">{e(svc_price(s, l))}</span><span class="go">{GO}</span></span></a>""")
     return "".join(out)
 
 
@@ -352,7 +372,7 @@ def page_home(l):
  {ribbon('r-tl')}
  <div class="wrap hero-grid">
   <div class="hero-copy rv">
-   <span class="k hero-k">{e(t(l, 'private_studio'))} · Laval</span>
+   <span class="k hero-k">{e(t(l, 'hero_kicker'))}</span>
    <h1 class="h">{h['hero_title'][l]}</h1>
    <span class="rule"></span>
    <p class="sub">{e(tr(h['hero_sub'], l))}</p>
@@ -363,6 +383,13 @@ def page_home(l):
    <div class="arch-frame"><div class="arch"><picture><source media="(max-width:720px)" srcset="/assets/studio/studio-m.webp"><img src="/assets/studio/studio-l.webp" alt="{e(t(l, 'studio_alt'))}" width="1086" height="1448" fetchpriority="high"></picture></div></div>
    <span class="hero-chip">{PIN} {e(t(l, 'private_studio'))} · Laval, Québec</span>
   </div>
+ </div>
+</section>
+
+<section class="promise" aria-labelledby="promise-h">
+ <div class="wrap promise-grid rv">
+  <div class="promise-num" aria-hidden="true"><b>1</b><span>{e(t(l, 'promise_num'))}</span></div>
+  <div><span class="k">{e(t(l, 'promise_k'))}</span><h2 class="h" id="promise-h">{t(l, 'promise_title')}</h2><span class="fleuron"></span><p class="sub">{e(t(l, 'promise_text'))}</p></div>
  </div>
 </section>
 
@@ -495,7 +522,7 @@ def svc_payload(l):
     for s in svc_list():
         out.append({"id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
                     "sizes": s.get("sizes", True), "lengths": s.get("lengths", True),
-                    "variations": [{"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min")} for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
+                    "variations": [{"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from"))} for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
                     "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad")} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
 
@@ -517,16 +544,16 @@ X = {  # extra UI strings for the refinement pass
            "book_style": "Réserver ce style", "price": "Tarif", "duration": "Durée", "addons": "Options", "work": "Réalisations de Dior",
            "ess_k": "Bon à savoir", "ess_t": "Avant votre <em>rendez-vous</em>", "pol_t": "Réservation", "prep_t": "Préparation",
            "faq_t": "Questions fréquentes", "other": "Autres prestations", "all_services": "Toutes les prestations",
-           "pol": ["Sur rendez-vous uniquement, dans un studio privé à Laval.", "Chaque demande est confirmée personnellement par Dior.",
+           "pol": ["Sur rendez-vous uniquement, une cliente à la fois, dans un studio privé à Laval.", "Chaque demande est confirmée personnellement par Dior.",
                    "L’adresse exacte vous est communiquée à la confirmation.", "Le tarif est confirmé avec vous avant le rendez-vous."],
-           "served": "Clientes de Laval, Montréal et de la Rive-Nord bienvenues."},
+           "served": "Studio privé à Laval, une cliente à la fois ; clientes de Montréal et de la Rive-Nord bienvenues."},
     "en": {"details": "View details", "styles": "Style options", "styles_sub": "Pick a style to pre-fill your request.",
            "book_style": "Book this style", "price": "Price", "duration": "Duration", "addons": "Add-ons", "work": "Dior’s work",
            "ess_k": "Good to know", "ess_t": "Before your <em>appointment</em>", "pol_t": "Booking", "prep_t": "Preparation",
            "faq_t": "Frequently asked questions", "other": "Other services", "all_services": "All services",
-           "pol": ["By appointment only, in a private studio in Laval.", "Every request is confirmed personally by Dior.",
+           "pol": ["By appointment only, one client at a time, in a private studio in Laval.", "Every request is confirmed personally by Dior.",
                    "The exact address is shared on confirmation.", "The price is confirmed with you before your appointment."],
-           "served": "Clients from Laval, Montréal and the North Shore are welcome."},
+           "served": "Private studio in Laval, one client at a time; clients from Montréal and the North Shore welcome."},
 }
 
 
@@ -650,7 +677,7 @@ def page_journal(l):
     cards = "".join(f'<article class="jr-card rv"><div class="in"><div class="arch">{img_tag(imgs[i % len(imgs)], "", insp=False, l=l, w=400, h=530)}</div><div class="body"><span class="badge">{e(t(l, "journal_draft"))}</span><h3>{e(tr(x, l))}</h3></div></div></article>' for i, x in enumerate(S["journal"]["topics"]))
     body = "".join(f'<article class="sd" style="display:block"><h2>{e(tr(a["title"], l))}</h2><div class="txt">{tr(a.get("body"), l)}</div></article>' for a in arts)
     return phero(l, t(l, "journal_kicker"), t(l, "journal_title"), "", t(l, "journal_page_intro"), "", STUDIO_ARCH(l)) + f"""
-<section class="jr"><div class="wrap">{body}<div class="jr-grid">{cards}</div></div></section>
+<section class="jr"><div class="wrap">{body}<h2 class="sr">{e(t(l, 'journal_draft'))}</h2><div class="jr-grid">{cards}</div></div></section>
 """ + final_cta(l)
 
 
@@ -700,7 +727,7 @@ def page_booking(l):
    <div class="grp" id="size-wrap"><span class="lab">{e(t(l, 'size_label'))}</span>{pills('size', ['size_small', 'size_medium', 'size_large'])}</div>
    <div class="grp"><span class="lab">{e(t(l, 'addons_label'))}</span><div class="pills" id="addon-choices"></div><p class="hint" id="addon-none">{e(t(l, 'addons_none'))}</p></div>
    <div class="field"><label for="f-style">{e(t(l, 'style_label'))}</label><textarea id="f-style" name="style" maxlength="800" placeholder="{e(t(l, 'style_ph'))}"></textarea></div>
-   <div class="field"><label for="f-photo">{e(t(l, 'photo_label'))}</label><input id="f-photo" type="file" name="inspiration" accept="image/jpeg,image/png,image/webp,image/heic"><p class="hint">{e(t(l, 'photo_help'))}</p><p class="err" id="e-photo" role="alert"></p></div>
+   <div class="field"><label for="f-photo">{e(t(l, 'photo_label'))}</label><span class="filepick"><input id="f-photo" class="sr" type="file" name="inspiration" accept="image/jpeg,image/png,image/webp,image/heic"><label for="f-photo" class="btn small ghost" aria-hidden="true">{e(t(l, 'photo_choose'))}</label><span class="fname" id="f-photo-name" aria-live="polite">{e(t(l, 'photo_none'))}</span></span><p class="hint">{e(t(l, 'photo_help'))}</p><p class="err" id="e-photo" role="alert"></p></div>
    <p class="hint">{e(t(l, 'pref_note'))}</p>
   </div>
 
@@ -879,7 +906,7 @@ def pm_ladder(s, vs, l, group_title=None):
     out = ""
     if lad:
         tiles = "".join(pm_tile(s, v, l, strands_svg(v["scale"]), short_size(s, v, l)) for v in lad)
-        out += (f'<div class="pm-ladder">{f"<h4>{e(group_title)}</h4>" if group_title else ""}<ol class="pm-tiles" style="--n:{len(lad)}">{tiles}</ol>'
+        out += (f'<div class="pm-ladder">{f"<h3>{e(group_title)}</h3>" if group_title else ""}<ol class="pm-tiles" style="--n:{len(lad)}">{tiles}</ol>'
                 f'<div class="pm-scale" aria-hidden="true"><span>{e(PM[l]["thick"])}</span><i></i><span>{e(PM[l]["fine"])}</span></div></div>')
     if rest:
         out += f'<ul class="pm-list">{"".join(pm_row(s, v, l) for v in rest)}</ul>'
@@ -894,7 +921,7 @@ def pm_stitch(s, vs, l):
     out = f'<div class="pm-ladder"><ol class="pm-tiles stitch" style="--n:{len(st)}">{tiles}</ol></div>' if st else ""
     if rest:
         g = tr(rest[0].get("group") or {}, l)
-        out += f'{f"<h4 class=pm-sub>{e(g)}</h4>" if g else ""}<ul class="pm-list">{"".join(pm_row(s, v, l) for v in rest)}</ul>'
+        out += f'{f"<h3 class=pm-sub>{e(g)}</h3>" if g else ""}<ul class="pm-list">{"".join(pm_row(s, v, l) for v in rest)}</ul>'
     return out
 
 
@@ -911,7 +938,7 @@ def pm_groups(s, vs, l):
         if all(v.get("scale") for v in g) and len(g) > 1:
             out.append(pm_ladder(s, g, l, group_title=k))
         else:
-            out.append(f'<div class="pm-grp">{f"<h4 class=pm-sub>{e(k)}</h4>" if k else ""}<ul class="pm-list">{"".join(pm_row(s, v, l) for v in g)}</ul></div>')
+            out.append(f'<div class="pm-grp">{f"<h3 class=pm-sub>{e(k)}</h3>" if k else ""}<ul class="pm-list">{"".join(pm_row(s, v, l) for v in g)}</ul></div>')
     return f'<div class="pm-groups">{"".join(out)}</div>'
 
 
@@ -926,7 +953,7 @@ def pm_journey(s, vs, l):
     step1 = ""
     if cons:
         c = cons[0]
-        step1 = f"""<li class="pm-step" data-q="{pm_q(s, c, l)}"><span class="medal">01</span><h4>{e(P['j_steps'][0])}</h4>
+        step1 = f"""<li class="pm-step" data-q="{pm_q(s, c, l)}"><span class="medal">01</span><h3>{e(P['j_steps'][0])}</h3>
 <p class="pm-big">{pm_price(c, l)}{f'<span class="pm-dur">{HOUR} {e(dur(c.get("duration_min"), l))}</span>' if c.get('duration_min') else ''}</p>
 <p class="pm-badge">{e(P['j_consult'])}</p>
 <p class="pm-mini">{e(P['j_define'])}</p>
@@ -936,7 +963,7 @@ def pm_journey(s, vs, l):
     step2 = ""
     if inst:
         boxes = "".join(f'<a class="pm-opt" href="{pm_book(s, v, l)}" data-q="{pm_q(s, v, l)}"><span>{e(P["no_ext"] if i == 0 else P["with_ext"])}</span>{pm_price(v, l)}<span class="pm-bk">{e(P["book"])} {GO}</span></a>' for i, v in enumerate(inst))
-        step2 = f"""<li class="pm-step"><span class="medal">02</span><h4>{e(P['j_steps'][1])}</h4><div class="pm-opts">{boxes}</div>
+        step2 = f"""<li class="pm-step"><span class="medal">02</span><h3>{e(P['j_steps'][1])}</h3><div class="pm-opts">{boxes}</div>
 <p class="pm-mini">{HOUR} {e(P['day'])}</p></li>"""
     step3 = ""
     if ret:
@@ -945,7 +972,7 @@ def pm_journey(s, vs, l):
                           "book": url("booking", l) + "?service=" + s["id"] + "&variation=",
                           "names": {str(v["weeks"]): tr(v["name"], l) for v in ret}})
         first = ret[0]
-        step3 = f"""<li class="pm-step pm-retie" data-q="{e('retie resserrement entretien maintenance ' + ' '.join(tr(v['name'], l) for v in ret).lower())}"><span class="medal">03</span><h4>{e(P['j_steps'][2])}</h4>
+        step3 = f"""<li class="pm-step pm-retie" data-q="{e('retie resserrement entretien maintenance ' + ' '.join(tr(v['name'], l) for v in ret).lower())}"><span class="medal">03</span><h3>{e(P['j_steps'][2])}</h3>
 <div class="rt" data-retie='{e(cfg)}'>
  <label class="rt-q" for="rt-range">{e(P['retie_q'])}</label>
  <div class="rt-body">
@@ -1018,8 +1045,8 @@ def page_prices(l):
 
 PAGES = {"home": page_home, "atelier": page_atelier, "services": page_services, "prices": page_prices,
          "gallery": page_gallery, "booking": page_booking, "journal": page_journal}
-META = {"home": ("meta_home", "meta_home_desc"), "atelier": ("meta_atelier", None), "services": ("meta_services", None), "prices": ("meta_prices", "meta_prices_desc"),
-        "gallery": ("meta_gallery", None), "booking": ("meta_booking", None), "journal": ("meta_journal", None)}
+META = {"home": ("meta_home", "meta_home_desc"), "atelier": ("meta_atelier", "meta_atelier_desc"), "services": ("meta_services", "meta_services_desc"), "prices": ("meta_prices", "meta_prices_desc"),
+        "gallery": ("meta_gallery", "meta_gallery_desc"), "booking": ("meta_booking", "meta_booking_desc"), "journal": ("meta_journal", "meta_journal_desc")}
 
 
 def write(path, content):
@@ -1048,7 +1075,7 @@ def build():
             urls.append((p, l))
         for sv in svc_list():
             pid = "svc:" + sv["id"]
-            title = f'{tr(sv["name"], l)} — {"Laval" if l == "fr" else "Laval"} | {B["name"]}'
+            title = tr(sv.get("seo_title"), l) or (f'{tr(sv["name"], l)} à Laval — Dior Braid Studio' if l == "fr" else f'{tr(sv["name"], l)} in Laval — Dior Braid Studio')
             desc = tr(sv["description"], l) + " " + X[l]["served"]
             write(url(pid, l).strip("/") + "/index.html", head(pid, l, title, desc) + header(pid, l) + page_service(sv, l) + footer(pid, l))
             urls.append((pid, l))

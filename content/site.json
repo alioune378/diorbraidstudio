@@ -74,7 +74,7 @@
   },
   "hero_text": {
    "fr": "Un studio privé, sur rendez-vous, où l’expertise, la beauté et le soin des cheveux se rencontrent pour une expérience capillaire d’exception.",
-   "en": "A private, by-appointment studio where expertise, beauty and hair care come together for an exceptional experience."
+   "en": "A private, appointment-only studio where expertise, beauty and hair care come together for an exceptional experience."
   },
   "years": 15,
   "hero_sub": {
@@ -86,8 +86,8 @@
  "founder": {
   "status": "READY",
   "bio": {
-   "fr": "Chez Dior, on vient pour les tresses… et on revient pour Dior. Un sourire contagieux qui met à l’aise dès la première minute, un humour qui fait filer les heures, et des mains qui tressent depuis l’âge de 15 ans. Du Sénégal à New York, du Michigan à Laval, elle a fait du tressage un art — et de chaque rendez-vous, une vraie rencontre.",
-   "en": "At Dior’s, you come for the braids… and you come back for Dior. A contagious smile that puts you at ease from the very first minute, a sense of humour that makes the hours fly by, and hands that have been braiding since she was fifteen. From Senegal to New York, from Michigan to Laval, she has turned braiding into an art — and every appointment into a real connection."
+   "fr": "On vient chez Dior pour ses tresses ; on y revient pour elle. Un sourire qui met à l’aise dès les premières minutes, une conversation qui fait passer les heures, et des mains qui tressent depuis l’âge de quinze ans. Du Sénégal à Laval, en passant par New York et le Michigan, elle a fait de son savoir-faire un métier d’exigence — et de chaque rendez-vous, une rencontre.",
+   "en": "People come to Dior for her braids; they come back for her. A smile that puts you at ease within minutes, conversation that makes the hours pass, and hands that have been braiding since she was fifteen. From Senegal to Laval, by way of New York and Michigan, she has made her craft a demanding discipline — and every appointment, a genuine encounter."
   },
   "portrait": {
    "status": "READY",
@@ -95,23 +95,23 @@
   },
   "story": {
    "fr": [
-    "Tout commence au Sénégal. À 15 ans, Dior prend ses premières mèches en main et ne les lâche plus : après l’école, elle file dans les salons, observe, pratique, recommence, jusqu’à ce que chaque séparation soit parfaitement nette. Le tressage devient son langage.",
-    "Brillante sur les bancs de l’école comme derrière la chaise, elle décroche deux masters, en tourisme d’affaires et en marketing. De ces années, elle garde le sens de l’accueil, l’exigence du détail et l’art de créer une expérience dont on se souvient.",
-    "Arrivée aux États-Unis, elle affine son savoir-faire dans des salons professionnels de New York, puis du Michigan : nouvelles techniques, nouvelles textures, clientèle exigeante. Au Canada, deux années en salons de tresses confirment ce qu’elle savait déjà : ses clientes reviennent pour elle. Elle ouvre alors son propre studio privé à Laval.",
-    "Ici, l’humain passe avant tout. On parle de la vie, on rit beaucoup, on se confie parfois — et l’on repart avec une coiffure impeccable et le cœur léger. Ses clientes vous le diront mieux qu’elle."
+    "Tout commence au Sénégal. À quinze ans, Dior prend ses premières mèches en main et ne les lâche plus. Après l’école, elle se rend dans les salons : elle observe, s’exerce, recommence, jusqu’à ce que chaque séparation soit parfaitement nette. Le tressage devient son langage.",
+    "Titulaire de deux masters en tourisme d’affaires et en marketing, Dior associe son expertise du tressage à un sens affirmé de l’accueil, du détail et de l’expérience client.",
+    "Aux États-Unis, elle perfectionne son art dans des salons professionnels de New York, puis du Michigan, au contact de nouvelles techniques, de textures variées et d’une clientèle exigeante. Au Canada, deux années en salon de tresses lui confirment ce qu’elle pressentait : ses clientes revenaient pour elle. Elle ouvre alors son propre studio privé à Laval.",
+    "Une cliente à la fois : c’est le choix qu’elle a fait. Le temps de vous écouter, de bien faire, sans jamais presser le geste. On parle de la vie, on rit souvent, on se confie parfois — et l’on repart avec une coiffure impeccable, le cœur léger."
    ],
    "en": [
-    "It all began in Senegal. At fifteen, Dior picked up her first strands and never let go: after school she headed straight to the salons to watch, practise and start again, until every part was perfectly clean. Braiding became her language.",
-    "As sharp in the classroom as behind the chair, she went on to earn two master’s degrees, in business tourism and in marketing. From those years she kept a gift for hospitality, an eye for detail and the art of creating an experience you remember.",
-    "In the United States she refined her craft in professional salons in New York, then Michigan: new techniques, new textures, demanding clients. In Canada, two years in braiding salons confirmed what she already knew: her clients kept coming back for her. So she opened her own private studio in Laval.",
-    "Here, people come first. You talk about life, you laugh a lot, sometimes you open up — and you leave with a flawless style and a lighter heart. Her clients will tell you better than she can."
+    "It all began in Senegal. At fifteen, Dior picked up her first strands and never let go. After school she went to the salons to watch, practise and start again, until every part was perfectly clean. Braiding became her language.",
+    "With two master’s degrees, in business tourism and in marketing, Dior pairs her braiding expertise with a refined sense of hospitality, detail and client experience.",
+    "In the United States she refined her craft in professional salons in New York, then Michigan, working with new techniques, varied textures and demanding clients. In Canada, two years in braiding salons confirmed what she had sensed: her clients were coming back for her. So she opened her own private studio in Laval.",
+    "One client at a time: that is the choice she made. Time to listen, to do things properly, never rushing the work. You talk about life, you laugh often, sometimes you open up — and you leave with a flawless style and a lighter heart."
    ]
   }
  },
  "signature": {
   "title": {
    "fr": "La Signature Dior",
-   "en": "La Signature Dior"
+   "en": "The Dior Signature"
   },
   "quote": {
    "fr": "Un tressage soigné, des finitions impeccables, des cheveux respectés et une tenue longue durée. Chez Dior Braid Studio, chaque coiffure est une création sur mesure, pensée pour vous.",
@@ -240,34 +240,18 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Shampooing préparatoire",
-      "en": "Prep shampoo"
+      "fr": "Lavage simple",
+      "en": "Simple wash"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
      },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Finitions (boucles, baby hairs…)",
-      "en": "Finishing (curls, baby hairs…)"
-     },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Accessoires décoratifs",
-      "en": "Hair accessories"
-     },
-     "price_cad": null
+     "price_cad": 90
     }
    ],
    "sizes": false,
@@ -280,7 +264,11 @@
      "en": "Virtual consultation available: send recent photos of your hair before the appointment."
     }
    ],
-   "retie_extra_week": 15
+   "retie_extra_week": 15,
+   "seo_title": {
+    "fr": "Microlocs à Laval et Montréal — Dior Braid Studio",
+    "en": "Microlocs in Laval & Montréal — Dior Braid Studio"
+   }
   },
   {
    "id": "braids",
@@ -367,41 +355,45 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Shampooing préparatoire",
-      "en": "Prep shampoo"
+      "fr": "Lavage simple",
+      "en": "Simple wash"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
      },
-     "price_cad": null
+     "price_cad": 90
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Finitions (boucles, baby hairs…)",
-      "en": "Finishing (curls, baby hairs…)"
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Accessoires décoratifs",
-      "en": "Hair accessories"
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
      },
-     "price_cad": null
+     "price_cad": 50
     }
    ],
-   "sizes": true,
+   "sizes": false,
    "lengths": true,
    "layout": "ladder",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "seo_title": {
+    "fr": "Knotless braids à Laval — Dior Braid Studio",
+    "en": "Knotless braids in Laval — Dior Braid Studio"
+   }
   },
   {
    "id": "cornrows",
@@ -513,7 +505,40 @@
     "fr": "",
     "en": ""
    },
-   "addons": [],
+   "addons": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage simple",
+      "en": "Simple wash"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
+     },
+     "price_cad": 90
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
+     },
+     "price_cad": 50
+    }
+   ],
    "sizes": false,
    "lengths": true,
    "layout": "stitch",
@@ -604,8 +629,41 @@
     "fr": "",
     "en": ""
    },
-   "addons": [],
-   "sizes": true,
+   "addons": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage simple",
+      "en": "Simple wash"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
+     },
+     "price_cad": 90
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
+     },
+     "price_cad": 50
+    }
+   ],
+   "sizes": false,
    "lengths": true,
    "layout": "ladder",
    "no_extensions": true,
@@ -663,34 +721,34 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Shampooing préparatoire",
-      "en": "Prep shampoo"
+      "fr": "Lavage simple",
+      "en": "Simple wash"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
      },
-     "price_cad": null
+     "price_cad": 90
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Finitions (boucles, baby hairs…)",
-      "en": "Finishing (curls, baby hairs…)"
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Accessoires décoratifs",
-      "en": "Hair accessories"
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
      },
-     "price_cad": null
+     "price_cad": 50
     }
    ],
    "sizes": true,
@@ -830,8 +888,41 @@
     "fr": "",
     "en": ""
    },
-   "addons": [],
-   "sizes": true,
+   "addons": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage simple",
+      "en": "Simple wash"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
+     },
+     "price_cad": 90
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
+     },
+     "price_cad": 50
+    }
+   ],
+   "sizes": false,
    "lengths": true,
    "layout": "groups",
    "no_extensions": true,
@@ -918,8 +1009,41 @@
     "fr": "",
     "en": ""
    },
-   "addons": [],
-   "sizes": true,
+   "addons": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage simple",
+      "en": "Simple wash"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
+     },
+     "price_cad": 90
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
+     },
+     "price_cad": 50
+    }
+   ],
+   "sizes": false,
    "lengths": true,
    "layout": "ladder",
    "no_extensions": true,
@@ -1004,34 +1128,18 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Shampooing préparatoire",
-      "en": "Prep shampoo"
+      "fr": "Lavage simple",
+      "en": "Simple wash"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
      },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Finitions (boucles, baby hairs…)",
-      "en": "Finishing (curls, baby hairs…)"
-     },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Accessoires décoratifs",
-      "en": "Hair accessories"
-     },
-     "price_cad": null
+     "price_cad": 50
     }
    ],
    "sizes": true,
@@ -1106,7 +1214,40 @@
     "fr": "",
     "en": ""
    },
-   "addons": [],
+   "addons": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage simple",
+      "en": "Simple wash"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
+     },
+     "price_cad": 90
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
+     },
+     "price_cad": 50
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
+     },
+     "price_cad": 50
+    }
+   ],
    "sizes": true,
    "lengths": false,
    "layout": "list",
@@ -1275,34 +1416,26 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Shampooing préparatoire",
-      "en": "Prep shampoo"
+      "fr": "Lavage simple",
+      "en": "Simple wash"
      },
-     "price_cad": null
+     "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
      },
-     "price_cad": null
+     "price_cad": 90
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Finitions (boucles, baby hairs…)",
-      "en": "Finishing (curls, baby hairs…)"
+      "fr": "Défaire la coiffure actuelle",
+      "en": "Take down current style"
      },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Accessoires décoratifs",
-      "en": "Hair accessories"
-     },
-     "price_cad": null
+     "price_cad": 50
     }
    ],
    "sizes": false,
@@ -1611,6 +1744,17 @@
   {
    "status": "READY",
    "q": {
+    "fr": "Serai-je seule au studio ?",
+    "en": "Will I be the only client in the studio?"
+   },
+   "a": {
+    "fr": "Oui. Dior reçoit une seule cliente à la fois, sur rendez-vous : le temps réservé vous est entièrement consacré, sans attente.",
+    "en": "Yes. Dior welcomes one client at a time, by appointment only: the time you book is entirely yours, with no waiting."
+   }
+  },
+  {
+   "status": "READY",
+   "q": {
     "fr": "Combien coûte une coiffure ?",
     "en": "How much does a style cost?"
    },
@@ -1637,8 +1781,8 @@
     "en": "Do you braid children’s hair?"
    },
    "a": {
-    "fr": "Oui : tresses avec perles, nattes et box braids pour enfants.",
-    "en": "Yes: braids with beads, cornrows and box braids for kids."
+    "fr": "Oui : twists, tresses, ponytails, Fulani et knotless pour enfants. Les tarifs sont détaillés sur la page Tarifs.",
+    "en": "Yes: twists, braids, ponytails, Fulani and knotless styles for kids. Prices are listed on the Prices page."
    }
   },
   {
@@ -1648,8 +1792,8 @@
     "en": "Do you braid men’s hair?"
    },
    "a": {
-    "fr": "Oui, notamment les cornrows et stitch braids. Indiquez le style souhaité dans votre demande.",
-    "en": "Yes, including cornrows and stitch braids. Just describe the style you want in your request."
+    "fr": "Oui : cornrows, box braids, twists et retie de locs. Indiquez le style souhaité dans votre demande.",
+    "en": "Yes: cornrows, box braids, twists and locs retie. Just describe the style you want in your request."
    }
   },
   {

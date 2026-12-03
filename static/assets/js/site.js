@@ -112,19 +112,25 @@
     var PH = L === 'fr' ? 'Sélectionner un style' : 'Select a style', PP = L === 'fr' ? 'Sur devis' : 'Price upon consultation', DP = L === 'fr' ? 'Durée à confirmer' : 'Duration to be confirmed';
     var estUpd = function () {
       var s = SV.filter(function (x) { return x.id === selS.value; })[0]; if (!s) return;
-      var v = s.variations.filter(function (x) { return x.name === selV.value; })[0];
-      var p = v && v.price != null ? v.price : s.price, du = v && v.dur ? v.dur : s.dur;
-      d.getElementById('est-price').textContent = p != null && p !== '' ? (L === 'fr' ? 'À partir de ' : 'From ') + money(p) : PP;
+      var v = s.variations.filter(function (x) { return x.name === selV.value; })[0], p, from, du = v && v.dur ? v.dur : s.dur;
+      if (v) { p = v.price; from = !!v.from; }
+      else {
+        var ps = s.variations.filter(function (x) { return x.price != null && x.price !== ''; }).map(function (x) { return +x.price; });
+        p = ps.length ? Math.min.apply(null, ps) : s.price; from = true;
+      }
+      var add = 0;
+      [].forEach.call(opts.querySelectorAll('input:checked'), function (c) { var a = s.addons.filter(function (x) { return x.name === c.value; })[0]; if (a && a.price != null && a.price !== '') add += +a.price; });
+      d.getElementById('est-price').textContent = p != null && p !== '' ? (from ? (L === 'fr' ? 'À partir de ' : 'From ') : '') + money(+p + add) : PP;
       d.getElementById('est-dur').textContent = dur(du) || DP;
     };
     var fillEst = function () {
       var s = SV.filter(function (x) { return x.id === selS.value; })[0]; if (!s) return;
       selV.innerHTML = '<option value="">' + esc(PH) + '</option>' + s.variations.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('');
-      opts.innerHTML = s.addons.length ? s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"> ' + esc(a.name) + '</label>'; }).join('') : '<span class="hint">—</span>';
+      opts.innerHTML = s.addons.length ? s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"> ' + esc(a.name) + (money(a.price) ? ' <small>+' + esc(money(a.price)) + '</small>' : '') + '</label>'; }).join('') : '<span class="hint">—</span>';
       est.querySelector('select[name=length]').disabled = !s.lengths;
       estUpd();
     };
-    selS.addEventListener('change', fillEst); selV.addEventListener('change', estUpd);
+    selS.addEventListener('change', fillEst); selV.addEventListener('change', estUpd); opts.addEventListener('change', estUpd);
     fillEst();
   }
 
@@ -149,7 +155,7 @@
     var s = svc(), vc = d.getElementById('var-choices'), ac = d.getElementById('addon-choices'), an = d.getElementById('addon-none');
     if (!s) return;
     vc.innerHTML = s.variations.length ? s.variations.map(function (v) {
-      var extra = [money(v.price), dur(v.dur)].filter(Boolean).join(' · ');
+      var extra = [v.price != null && v.price !== '' ? (v.from ? T.from + ' ' : '') + money(v.price) : '', dur(v.dur)].filter(Boolean).join(' · ');
       return '<label><input type="radio" name="variation" value="' + esc(v.name) + '"><span>' + esc(v.name) + (extra ? ' · ' + esc(extra) : '') + '</span></label>';
     }).join('') : '<span class="hint">' + esc(T.variation_none) + '</span>';
     ac.innerHTML = s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"><span>' + esc(a.name + (money(a.price) ? ' · +' + money(a.price) : '')) + '</span></label>'; }).join('');
@@ -234,14 +240,15 @@
     var s = svc(); if (!s) return null;
     var v = variation(s), base = v && v.price != null ? v.price : s.price, du = v && v.dur ? v.dur : s.dur, add = 0;
     checked('addons').forEach(function (n) { var a = s.addons.filter(function (x) { return x.name === n; })[0]; if (a && a.price != null && a.price !== '') add += +a.price; });
-    return { price: base != null && base !== '' ? +base + add : null, dur: du };
+    return { price: base != null && base !== '' ? +base + add : null, dur: du, from: !v || !!v.from };
   }
+  function priceText(e1) { return e1 && e1.price != null ? (e1.from ? T.from + ' ' : '') + money(e1.price) : T.price_pending; }
   function setRow(k, v) { var r = d.querySelector('[data-row="' + k + '"] dd'); if (r) r.textContent = v || '—'; }
   function summaryText() {
     var lines = [T.status_request, ''], s = svc(), v = variation(s), e1 = estimate();
     [[T.summary_service, s && s.name], [T.summary_variation, v && v.name], [T.summary_style, val('style')], [T.summary_length, val('length')], [T.summary_size, val('size')],
      [T.summary_addons, checked('addons').join(', ')], [T.summary_date, dateText()]].forEach(function (r) { if (r[1]) lines.push(r[0] + ': ' + r[1]); });
-    if (e1) lines.push((L === 'fr' ? 'Tarif' : 'Price') + ': ' + (e1.price != null ? T.from + ' ' + money(e1.price) : T.price_pending));
+    if (e1) lines.push((L === 'fr' ? 'Tarif' : 'Price') + ': ' + priceText(e1));
     lines.push('', T.name_label + ': ' + val('name'), T.phone_label + ': ' + val('phone'), T.email_label + ': ' + val('email'));
     if (val('notes')) lines.push('', T.notes_label + ': ' + val('notes'));
     return lines.join('\n');
@@ -252,11 +259,11 @@
     var s = svc(), v = variation(s), e1 = estimate();
     setRow('service', s ? s.name : ''); setRow('style', v ? v.name : (val('style') ? val('style').slice(0, 40) : ''));
     setRow('length', [val('length'), val('size')].filter(Boolean).join(' · ')); setRow('options', checked('addons').join(', ')); setRow('date', dateText());
-    d.getElementById('sum-price').textContent = e1 && e1.price != null ? T.from + ' ' + money(e1.price) : T.price_pending;
+    d.getElementById('sum-price').textContent = priceText(e1);
     d.getElementById('sum-dur').textContent = (e1 && dur(e1.dur)) || T.duration_pending;
     d.getElementById('by-mail').href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(cfg.subject + (val('name') ? ' — ' + val('name') : '')) + '&body=' + encodeURIComponent(summaryText());
     if (mb) {
-      d.getElementById('mbar-t').textContent = s ? s.name + ' · ' + (e1.price != null ? T.from + ' ' + money(e1.price) : T.price_pending) : T.mobile_choose;
+      d.getElementById('mbar-t').textContent = s ? s.name + ' · ' + priceText(e1) : T.mobile_choose;
       d.getElementById('mbar-b').textContent = nextStep() ? T.continue : T.send;
     }
   }
@@ -296,6 +303,8 @@
     render(); if (tried) validate();
   });
   form.addEventListener('input', function () { render(); if (tried) validate(); });
+  var fp = $('inspiration'), fn = d.getElementById('f-photo-name'), fn0 = fn ? fn.textContent : '';
+  fp && fn && fp.addEventListener('change', function () { fn.textContent = fp.files[0] ? fp.files[0].name : fn0; });
 
   // prefill from estimator / "book this service" links
   var qs = q.get('service');

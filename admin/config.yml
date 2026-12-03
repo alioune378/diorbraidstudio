@@ -975,6 +975,27 @@
          "name": "lengths",
          "widget": "boolean",
          "default": true
+        },
+        {
+         "label": "Titre SEO (onglet du navigateur / Google) — facultatif",
+         "name": "seo_title",
+         "widget": "object",
+         "required": false,
+         "collapsed": true,
+         "fields": [
+          {
+           "label": "Français",
+           "name": "fr",
+           "widget": "string",
+           "required": false
+          },
+          {
+           "label": "English",
+           "name": "en",
+           "widget": "string",
+           "required": false
+          }
+         ]
         }
        ]
       },
