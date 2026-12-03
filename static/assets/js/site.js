@@ -359,7 +359,7 @@
       service: s.id, variation: val('variation'), style: val('style'), length: val('length'), size: val('size'), addons: checked('addons'),
       date: mode === 'slots' ? slotDate : d.getElementById('f-date').value, time: mode === 'slots' ? slotTime : '', time_pref: mode === 'slots' ? '' : val('time_pref'),
       name: val('name'), phone: val('phone'), email: val('email'), contact_pref: val('contact_pref'), notes: val('notes'),
-      consent: $('consent').checked, lang: L, photo: !!pd, photo_data: pd || undefined, company: val('company'), request_key: reqKey
+      consent: $('consent').checked, newsletter: !!(form.elements.newsletter && form.elements.newsletter.checked), lang: L, photo: !!pd, photo_data: pd || undefined, company: val('company'), request_key: reqKey
     };
     function done() { sending = false; btn.disabled = false; btn.innerHTML = label; }
     fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -486,5 +486,35 @@
       if (btn) btn.href = c.book + encodeURIComponent(c.names[String(k.base.w)] || '');
     }
     r.addEventListener('input', upd); upd();
+  });
+})();
+
+/* mailing list signup ("La liste Dior") */
+(function () {
+  'use strict';
+  var d = document, L = d.body.getAttribute('data-lang') || 'fr';
+  var M = L === 'fr'
+    ? { ok: 'Merci ! Vous êtes inscrite à la liste Dior.', email: 'Indiquez une adresse courriel valide.', consent: 'Cochez la case pour confirmer votre inscription.', err: 'L’inscription n’a pas fonctionné. Réessayez un peu plus tard.', sending: 'Inscription…' }
+    : { ok: 'Thank you! You’re on the Dior list.', email: 'Enter a valid email address.', consent: 'Tick the box to confirm your sign-up.', err: 'Sign-up didn’t work. Please try again a little later.', sending: 'Signing up…' };
+  d.querySelectorAll('form[data-nl]').forEach(function (f) {
+    var msg = f.querySelector('.nl-msg'), btn = f.querySelector('button'), busy = false;
+    function say(t, bad) { msg.textContent = t; msg.classList.toggle('bad', !!bad); }
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (busy) return;
+      var email = (f.elements.email.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say(M.email, true); f.elements.email.focus(); return; }
+      if (!f.elements.consent.checked) { say(M.consent, true); return; }
+      busy = true; var lab = btn.textContent; btn.disabled = true; btn.textContent = M.sending; say('');
+      fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, consent: true, lang: L, source: f.getAttribute('data-nl') + ':' + location.pathname, company: f.elements.company.value }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+        .catch(function () { return { s: 0, j: {} }; })
+        .then(function (res) {
+          busy = false; btn.disabled = false; btn.textContent = lab;
+          if (res.s === 200) { f.classList.add('done'); f.elements.email.value = ''; f.elements.consent.checked = false; say(M.ok); }
+          else if (res.s === 422) say(res.j.error === 'consent' ? M.consent : M.email, true);
+          else say(M.err, true);
+        });
+    });
   });
 })();

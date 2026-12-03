@@ -2,6 +2,7 @@
 const core = require('./_lib/core');
 const S = require('./_lib/store');
 const mail = require('./_lib/mail');
+const subs = require('./_lib/subs');
 const { json, parse } = require('./_lib/http');
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'method' });
@@ -45,6 +46,7 @@ exports.handler = async (event) => {
     await st.setJSON('appt/' + a.id, a);
     const res = { ok: true, id: a.id, ref: a.ref, status: a.status, mode: slotsMode ? 'slots' : 'preference' };
     if (key) await st.setJSON('idem/' + key, res);
+    if ((b.newsletter === true || b.newsletter === 'yes') && a.email) { try { await subs.add(st, { email: a.email, name: a.name, lang: a.lang, source: 'reservation' }); } catch (e) { /* booking still succeeds */ } }
     const emailed = await mail.notifyClient(a.status === 'confirmed' ? 'confirmed' : 'received', a);
     await mail.notifyOwner(a);
     return json(200, Object.assign({ emailed }, res));

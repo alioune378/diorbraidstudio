@@ -227,7 +227,20 @@
     "pick_hint": "Touchez une photo pour choisir votre prestation · faites glisser pour voir les 11 prestations.",
     "send_by_text": "Envoyer par texto",
     "by_text_btn": "Par texto",
-    "ref_label": "Votre numéro de demande :"
+    "ref_label": "Votre numéro de demande :",
+    "nl_k": "La liste Dior",
+    "nl_title": "Nouveautés, conseils et disponibilités",
+    "nl_journal_title": "Recevez les conseils de Dior",
+    "nl_text": "Les nouveaux articles du journal, les annonces du studio et les disponibilités, quelques fois par mois. Désabonnement en tout temps.",
+    "nl_ph": "Votre courriel",
+    "nl_btn": "M’inscrire",
+    "nl_consent": "J’accepte de recevoir les courriels de Dior Braid Studio (nouvelles, conseils, disponibilités et offres). Je peux me désabonner en tout temps. Dior Braid Studio, Laval (QC) · 438 922-9243.",
+    "nl_booking": "Oui, je veux recevoir les nouvelles et disponibilités de Dior Braid Studio par courriel (désabonnement en tout temps).",
+    "nl_ok": "Merci ! Vous êtes inscrite à la liste Dior.",
+    "nl_err_email": "Indiquez une adresse courriel valide.",
+    "nl_err_consent": "Cochez la case pour confirmer votre inscription.",
+    "nl_err": "L’inscription n’a pas fonctionné. Réessayez un peu plus tard.",
+    "nl_sending": "Inscription…"
   },
   "en": {
     "lang_name": "English",
@@ -457,6 +470,19 @@
     "pick_hint": "Tap a photo to choose your service · swipe to see all 11 services.",
     "send_by_text": "Send by text",
     "by_text_btn": "By text",
-    "ref_label": "Your request number:"
+    "ref_label": "Your request number:",
+    "nl_k": "The Dior list",
+    "nl_title": "News, tips and openings",
+    "nl_journal_title": "Get Dior’s hair tips",
+    "nl_text": "New journal articles, studio announcements and openings, a few times a month. Unsubscribe anytime.",
+    "nl_ph": "Your email",
+    "nl_btn": "Sign up",
+    "nl_consent": "I agree to receive emails from Dior Braid Studio (news, tips, openings and offers). I can unsubscribe at any time. Dior Braid Studio, Laval (QC) · 438-922-9243.",
+    "nl_booking": "Yes, send me news and openings from Dior Braid Studio by email (unsubscribe anytime).",
+    "nl_ok": "Thank you! You’re on the Dior list.",
+    "nl_err_email": "Enter a valid email address.",
+    "nl_err_consent": "Tick the box to confirm your sign-up.",
+    "nl_err": "Sign-up didn’t work. Please try again a little later.",
+    "nl_sending": "Signing up…"
   }
 }

@@ -282,6 +282,17 @@ def header(page, l):
 """
 
 
+def nl_form(l, where):
+    """Mailing-list signup (CASL: unticked consent box, sender identified, unsubscribe anytime)."""
+    return f"""<form class="nl-form" data-nl="{where}" novalidate>
+ <div class="nl-row"><label class="sr" for="nl-{where}">{e(t(l, 'email_label'))}</label><input id="nl-{where}" type="email" name="email" autocomplete="email" inputmode="email" placeholder="{e(t(l, 'nl_ph'))}" maxlength="160" required>
+ <button class="btn small" type="submit">{e(t(l, 'nl_btn'))}</button></div>
+ <p class="sr"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
+ <label class="check nl-ok"><input type="checkbox" name="consent" value="yes"><span>{e(t(l, 'nl_consent'))}</span></label>
+ <p class="nl-msg" role="status" aria-live="polite"></p>
+</form>"""
+
+
 def footer(page, l):
     wa = whatsapp()
     soc = " · ".join(f'<a href="{e(s["url"])}" rel="noopener">{e(s["network"])}</a>' for s in socials())
@@ -290,6 +301,7 @@ def footer(page, l):
     return f"""</main>
 <footer class="foot-s esp">
  <div class="wrap">
+  <div class="nl"><div><span class="k">{e(t(l, 'nl_k'))}</span><h3>{e(t(l, 'nl_title'))}</h3><p>{e(t(l, 'nl_text'))}</p></div>{nl_form(l, 'foot')}</div>
   <div class="foot-grid">
    <div class="fl"><img class="logo" src="/assets/brand/logo-full-white.webp" alt="{e(B['name'])} — Luxury Braiding Experience" width="900" height="888" loading="lazy" decoding="async"></div>
    <div><h4>{e(t(l, 'contact_title'))}</h4><p><a href="tel:{B['phone_href']}">{e(B['phone'])}</a></p>{f'<p><a href="{wa}" rel="noopener">WhatsApp</a></p>' if wa else ''}{f'<p>{soc}</p>' if soc else ''}</div>
@@ -683,7 +695,7 @@ def page_journal(l):
     cards = "".join(f'<article class="jr-card rv"><div class="in"><div class="arch">{img_tag(imgs[i % len(imgs)], "", insp=False, l=l, w=400, h=530)}</div><div class="body"><span class="badge">{e(t(l, "journal_draft"))}</span><h3>{e(tr(x, l))}</h3></div></div></article>' for i, x in enumerate(S["journal"]["topics"]))
     body = "".join(f'<article class="sd" style="display:block"><h2>{e(tr(a["title"], l))}</h2><div class="txt">{tr(a.get("body"), l)}</div></article>' for a in arts)
     return phero(l, t(l, "journal_kicker"), t(l, "journal_title"), "", t(l, "journal_page_intro"), "", STUDIO_ARCH(l)) + f"""
-<section class="jr"><div class="wrap">{body}<h2 class="sr">{e(t(l, 'journal_draft'))}</h2><div class="jr-grid">{cards}</div></div></section>
+<section class="jr"><div class="wrap">{body}<div class="nl nl-light rv"><div><span class="k">{e(t(l, 'nl_k'))}</span><h2 class="h">{e(t(l, 'nl_journal_title'))}</h2><p class="txt">{e(t(l, 'nl_text'))}</p></div>{nl_form(l, 'journal')}</div><h2 class="sr">{e(t(l, 'journal_draft'))}</h2><div class="jr-grid">{cards}</div></div></section>
 """ + final_cta(l)
 
 
@@ -764,6 +776,7 @@ def page_booking(l):
    <div class="grp"><span class="lab">{e(t(l, 'contact_pref'))}</span><div class="pills"><label><input type="radio" name="contact_pref" value="{e(t(l, 'by_phone'))}" checked><span>{e(t(l, 'by_phone'))}</span></label><label><input type="radio" name="contact_pref" value="{e(t(l, 'by_email'))}"><span>{e(t(l, 'by_email'))}</span></label></div></div>
    <div class="field"><label for="f-notes">{e(t(l, 'notes_label'))}</label><textarea id="f-notes" name="notes" maxlength="1500"></textarea></div>
    <label class="check"><input type="checkbox" name="consent" value="yes" id="f-consent"><span>{e(t(l, 'consent'))}</span></label>
+   <label class="check"><input type="checkbox" name="newsletter" value="yes" id="f-news"><span>{e(t(l, 'nl_booking'))}</span></label>
    <p class="err" id="e-consent" role="alert"></p>
   </div>
  </form>
@@ -1116,7 +1129,7 @@ def build():
           "background_color": "#F7F1E8", "theme_color": "#2A1A12",
           "icons": [{"src": "/assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
     # language redirects (server-side, keeps SEO URLs clean)
-    rd = ["/api/availability  /.netlify/functions/availability  200", "/api/request  /.netlify/functions/request  200", "/api/owner  /.netlify/functions/owner  200",
+    rd = ["/api/availability  /.netlify/functions/availability  200", "/api/request  /.netlify/functions/request  200", "/api/owner  /.netlify/functions/owner  200", "/api/subscribe  /.netlify/functions/subscribe  200",
           "/gestion  /gestion/  301", "/  /en/  302!  Language=en", "/  /fr/  302!", "/fr/*  /fr/404.html  404", "/en/*  /en/404.html  404"]
     write("_redirects", "\n".join(rd) + "\n")
     print(f"built {len(urls)} pages into dist/")

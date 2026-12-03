@@ -871,3 +871,28 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 .done-ref{font-family:var(--label);letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--gold-txt);margin:6px 0 10px}.done-ref b{font-size:17px;color:var(--ink);letter-spacing:.16em}
 .summary .tax{font-size:13.5px;color:#CDB89C;margin:10px 0 0;line-height:1.4}
 .est-tax{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 0}
+
+/* mailing list — "La liste Dior" */
+.nl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,4vw,60px);align-items:center;padding:clamp(26px,4vw,44px) 0;margin-bottom:clamp(26px,4vw,44px);border-bottom:1px solid rgba(235,207,146,.25)}
+.nl h3{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.6vw,34px);color:#FBF1E0;margin:10px 0 6px}
+.nl p{margin:0;color:#DCC9B1;font-size:16px}
+.nl-row{display:flex;gap:10px}
+.nl-row input{flex:1;min-width:0;height:50px;border:0;border-radius:999px;padding:0 20px;font-size:17px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(235,207,146,.6)}
+.nl-row input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--gold)}
+.nl-row .btn{min-height:50px;flex:none}
+.nl-form .check{font-size:13.5px;line-height:1.45;margin:12px 0 0;color:#CDB89C}
+.nl-form .check input{margin-top:3px;flex:none;accent-color:#C99A4E;width:18px;height:18px}
+.nl-msg{min-height:1.4em;margin:8px 0 0!important;font-size:15px;color:var(--gold-lt)!important}
+.nl-msg.bad{color:#F0B7A4!important}
+.nl-light{border:0;border-radius:28px;padding:clamp(24px,4vw,44px);margin:0 0 clamp(30px,5vw,60px);background:var(--ivory);box-shadow:inset 0 0 0 1px rgba(201,154,78,.45)}
+.nl-light h2{font-size:clamp(28px,3.2vw,42px);margin:10px 0 8px}
+.nl-light .nl-form .check{color:var(--muted)}
+.nl-light .nl-msg{color:var(--gold-txt)!important}
+.nl-light .nl-msg.bad{color:#9A3B22!important}
+@media (max-width:720px){
+  .nl{grid-template-columns:1fr}
+  .nl-row{flex-direction:column}
+  .nl-row .btn{width:100%}
+}
+.nl-light p,.nl-light .txt{color:var(--muted)}.nl-light h2,.nl-light .h{color:var(--ink)}.nl-light .nl-form .check{color:var(--muted)}
+@media (max-width:720px){.nl-row input{flex:none;width:100%;height:52px}}

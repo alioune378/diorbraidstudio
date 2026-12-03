@@ -59,7 +59,7 @@
   function svcName(id) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
   function svcVar(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0] || null : null; }
   function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
-  function renderAll() { renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); }
+  function renderAll() { renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); loadSubs(); }
 
   // ---------------------------------------------------------------- messages to clients
   function msgText(a, kind) {
@@ -229,6 +229,29 @@
     }).join('') : '<p class="empty">Aucune cliente pour le moment.</p>';
   }
   d.getElementById('client-q').addEventListener('input', renderClients);
+
+  // ---------------------------------------------------------------- mailing list
+  var SUBS = [];
+  function loadSubs() {
+    return api('GET', 'subscribers').then(function (j) {
+      SUBS = j.subscribers || [];
+      d.getElementById('sub-count').textContent = '(' + SUBS.length + ')';
+      d.getElementById('sub-list').innerHTML = SUBS.length ? SUBS.map(function (x) {
+        return '<div class="cardx"><div class="row-between" style="margin:0"><span><b>' + esc(x.email) + '</b>' + (x.name ? ' · ' + esc(x.name) : '') + ' · ' + (x.lang === 'en' ? 'EN' : 'FR') + ' · depuis le ' + fmtDate((x.since || '').slice(0, 10)) + '</span><button class="ghost sm danger" data-unsub="' + esc(x.key) + '">Retirer</button></div></div>';
+      }).join('') : '<p class="empty">Personne n’est encore inscrit.</p>';
+    });
+  }
+  d.getElementById('sub-list').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-unsub]'); if (!b) return;
+    if (!confirm('Retirer cette adresse de la liste ?')) return;
+    api('POST', 'unsubscribe', { key: b.getAttribute('data-unsub') }).then(function (j) { if (j.ok) { toast('Adresse retirée de la liste.'); loadSubs(); } });
+  });
+  d.getElementById('sub-export').addEventListener('click', function () {
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var rows = [['EMAIL', 'PRENOM', 'LANGUE', 'INSCRIPTION', 'CONSENTEMENT_DATE', 'CONSENTEMENT_SOURCE', 'CONSENTEMENT_TEXTE']].concat(SUBS.map(function (x) { return [x.email, x.name, x.lang, x.since, x.consent_at, x.source, x.consent_text]; }));
+    var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(','); }).join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = d.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'liste-dior-' + today() + '.csv'; d.body.appendChild(a); a.click(); a.remove();
+  });
 
   // ---------------------------------------------------------------- actions
   function find(id) { return DATA.appointments.filter(function (a) { return a.id === id; })[0]; }

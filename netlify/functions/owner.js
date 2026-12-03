@@ -3,6 +3,7 @@
 const core = require('./_lib/core');
 const S = require('./_lib/store');
 const mail = require('./_lib/mail');
+const subs = require('./_lib/subs');
 const { json, parse } = require('./_lib/http');
 
 function authorised(context) {
@@ -52,6 +53,18 @@ exports.handler = async (event, context) => {
         const services = core.services().map(x => ({ id: x.id, name: x.name.fr, duration_min: x.duration_min || null,
           variations: (x.variations || []).map(v => ({ name: v.name.fr, name_en: v.name.en, duration_min: v.duration_min || null, price_cad: v.price_cad == null ? null : v.price_cad })) }));
         return json(200, { appointments: list, blocks, settings, services, email: mail.configured() });
+      }
+      case 'subscribers': {
+        const list = (await S.listJSON(st, 'sub/')).filter(x => x.status === 'subscribed')
+          .map(x => ({ key: subs.key(x.email).slice(4), email: x.email, name: x.name, lang: x.lang, since: x.first_at, consent_at: x.consent && x.consent.at, source: x.consent && x.consent.source, consent_text: x.consent && x.consent.text, brevo: !!x.brevo }));
+        list.sort((x, y) => (y.since || '').localeCompare(x.since || ''));
+        return json(200, { subscribers: list });
+      }
+      case 'unsubscribe': {
+        const k = 'sub/' + String(body.key || '').replace(/[^a-f0-9]/g, '');
+        const x = await st.get(k, { type: 'json' }); if (!x) return json(404, { error: 'not_found' });
+        x.status = 'unsubscribed'; x.history = (x.history || []).concat([{ at: new Date().toISOString(), what: 'unsubscribed', by: user.email }]);
+        await st.setJSON(k, x); return json(200, { ok: true });
       }
       case 'photo': {
         const ph = await st.get('photo/' + String(q.id || body.id).replace(/[^\w-]/g, ''), { type: 'json' });
