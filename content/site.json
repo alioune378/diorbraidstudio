@@ -22,10 +22,10 @@
    }
   },
   "hours": {
-   "status": "PENDING",
+   "status": "READY",
    "text": {
-    "fr": "",
-    "en": ""
+    "fr": "Tous les jours, 10 h – 20 h, sur rendez-vous",
+    "en": "Every day, 10 a.m. – 8 p.m., by appointment"
    }
   },
   "social": [

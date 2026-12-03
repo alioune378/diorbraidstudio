@@ -4,7 +4,8 @@ const SITE = require('../../../content/site.json');
 const TZ = 'America/Toronto';
 
 const DEFAULT_SETTINGS = {
-  weekly: { '0': [], '1': [], '2': [], '3': [], '4': [], '5': [], '6': [] }, // 0 = Sunday; [["09:00","17:00"]]
+  // 0 = Sunday. Studio default: every day 10:00–20:00 (Dior can change or block days from /gestion)
+  weekly: { '0': [['10:00', '20:00']], '1': [['10:00', '20:00']], '2': [['10:00', '20:00']], '3': [['10:00', '20:00']], '4': [['10:00', '20:00']], '5': [['10:00', '20:00']], '6': [['10:00', '20:00']] },
   step: 30,          // minutes between proposed start times
   buffer: 15,        // minutes kept free after each appointment
   lead_hours: 24,    // minimum notice

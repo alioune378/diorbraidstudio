@@ -7,8 +7,8 @@ exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
   try {
     const st = store(event);
-    const settings = await getSettings(st);
-    if (!settings || !core.hasHours(core.mergeSettings(settings))) return json(200, { mode: 'preference' });
+    const settings = core.mergeSettings(await getSettings(st)); // studio defaults apply until Dior saves her own
+    if (!core.hasHours(settings)) return json(200, { mode: 'preference' });
     const [appts, blocks] = await Promise.all([listJSON(st, 'appt/'), listJSON(st, 'block/')]);
     const av = core.availability({ settings, appts, blocks, serviceId: q.service, variation: q.variation, from: q.from, days: Math.min(Number(q.days) || 42, 92) });
     return json(200, av);
