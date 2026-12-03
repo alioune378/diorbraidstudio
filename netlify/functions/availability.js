@@ -14,6 +14,6 @@ exports.handler = async (event) => {
     return json(200, av);
   } catch (e) {
     console.error(e);
-    return json(503, { error: 'unavailable' });
+    return json(503, { error: 'unavailable', code: String((e && e.name) || 'Error') + ': ' + String((e && e.message) || '').slice(0, 160) });
   }
 };
