@@ -55,8 +55,8 @@
   "deposit": {
    "status": "READY",
    "text": {
-    "fr": "Un dépôt de 30 $ est demandé pour chaque rendez-vous, par virement Interac, une fois votre rendez-vous confirmé par Dior.",
-    "en": "A $30 deposit is required for every appointment, by Interac e-Transfer, once Dior has confirmed your appointment."
+    "fr": "Un dépôt de 30 $ est demandé pour chaque rendez-vous, par virement Interac au 438 922-9243, une fois votre rendez-vous confirmé par Dior. Il est déduit du prix final.",
+    "en": "A $30 deposit is required for every appointment, by Interac e-Transfer to 438-922-9243, once Dior has confirmed your appointment. It is deducted from the final price."
    }
   },
   "cancellation_policy": {
