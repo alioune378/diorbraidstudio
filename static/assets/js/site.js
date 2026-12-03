@@ -383,3 +383,71 @@
     window.addEventListener('resize', upd); upd();
   });
 })();
+
+/* price menu: search, category highlight, retie calculator */
+(function () {
+  'use strict';
+  var d = document, L = d.body.getAttribute('data-lang') || 'fr';
+  function money(v) { var n = Math.round(v); return L === 'fr' ? n.toLocaleString('fr-CA').replace(/ | /g, ' ') + ' $' : '$' + n.toLocaleString('en-CA'); }
+
+  // search
+  var q = d.getElementById('pm-q');
+  if (q) {
+    var cats = [].slice.call(d.querySelectorAll('[data-cat]')), none = d.getElementById('pm-none');
+    var norm = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+    q.addEventListener('input', function () {
+      var t = norm(q.value.trim()), any = false;
+      cats.forEach(function (c) {
+        var items = c.querySelectorAll('[data-q]'), hit = 0;
+        var catText = norm(c.querySelector('h2').textContent);
+        items.forEach(function (it) {
+          var ok = !t || norm(it.getAttribute('data-q')).indexOf(t) > -1 || catText.indexOf(t) > -1;
+          it.style.display = ok ? '' : 'none'; if (ok) hit++;
+        });
+        var show = !t || hit > 0 || catText.indexOf(t) > -1;
+        c.hidden = !show; if (show) any = true;
+        c.querySelectorAll('.pm-scale').forEach(function (s) { s.style.display = t ? 'none' : ''; });
+      });
+      if (none) none.hidden = any;
+    });
+  }
+
+  // highlight current category in the jump bar
+  var jump = d.querySelector('.pm-jump');
+  if (jump && 'IntersectionObserver' in window) {
+    var links = {}; jump.querySelectorAll('a').forEach(function (a) { links[a.getAttribute('data-jump')] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var a = links[en.target.id]; if (!a) return;
+        jump.querySelectorAll('a.on').forEach(function (x) { x.classList.remove('on'); });
+        a.classList.add('on');
+        var r = a.offsetLeft - jump.clientWidth / 2 + a.clientWidth / 2; jump.scrollTo({ left: r, behavior: 'smooth' });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    d.querySelectorAll('[data-cat]').forEach(function (c) { io.observe(c); });
+  }
+
+  // retie calculator
+  d.querySelectorAll('[data-retie]').forEach(function (box) {
+    var c; try { c = JSON.parse(box.getAttribute('data-retie')); } catch (e) { return; }
+    var r = box.querySelector('input[type=range]'), out = box.querySelector('.rt-w'), price = box.querySelector('.rt-p b'),
+        f = box.querySelector('.rt-f'), g = box.querySelector('.rt-loc'), btn = box.querySelector('.btn');
+    var pts = c.pts.sort(function (a, b) { return a.w - b.w; }), last = pts[pts.length - 1];
+    function calc(w) {
+      if (w > last.w) return { p: last.p + (w - last.w) * c.extra, base: last, extra: w - last.w };
+      for (var i = 0; i < pts.length; i++) if (w <= pts[i].w) return { p: pts[i].p, base: pts[i], extra: 0 };
+      return { p: last.p, base: last, extra: 0 };
+    }
+    function upd() {
+      var w = +r.value, k = calc(w), min = +r.min, max = +r.max;
+      out.textContent = w + ' ' + (w > 1 ? c.weeks : c.week);
+      price.textContent = money(k.p);
+      f.textContent = k.extra ? money(k.base.p) + ' + ' + k.extra + ' × ' + money(c.extra) : (w < k.base.w ? '≤ ' + k.base.w + ' ' + c.weeks : '');
+      r.style.setProperty('--p', ((w - min) / (max - min) * 100) + '%');
+      g && g.style.setProperty('--g', (10 + (w - min) / (max - min) * 60) + '%');
+      if (btn) btn.href = c.book + encodeURIComponent(c.names[String(k.base.w)] || '');
+    }
+    r.addEventListener('input', upd); upd();
+  });
+})();

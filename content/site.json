@@ -154,41 +154,79 @@
    "id": "locs",
    "status": "READY",
    "name": {
-    "fr": "Microlocs & Locs",
-    "en": "Microlocs & Locs"
+    "fr": "Microlocs",
+    "en": "Microlocs"
    },
    "description": {
-    "fr": "Installation et entretien de microlocs et de locs, réalisés avec précision.",
-    "en": "Installation and maintenance of microlocs and locs, done with precision."
+    "fr": "Des microlocs pensées selon vos cheveux : tout commence par une consultation personnalisée, puis l’installation et l’entretien régulier.",
+    "en": "Microlocs designed around your hair: it all starts with a personal consultation, then the installation and regular upkeep."
    },
    "image": "/assets/work/micro-braids-curly-l.webp",
    "variations": [
     {
      "status": "READY",
      "name": {
-      "fr": "Installation de microlocs",
-      "en": "Microlocs installation"
+      "fr": "Consultation microlocs",
+      "en": "Microlocs consultation"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 20,
+     "duration_min": 30,
+     "kind": "consult"
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Installation de locs",
-      "en": "Locs installation"
+      "fr": "Installation sans extensions",
+      "en": "Installation without extensions"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 600,
+     "duration_min": null,
+     "kind": "install",
+     "from": true
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Resserrage / entretien",
-      "en": "Retwist / maintenance"
+      "fr": "Installation avec extensions",
+      "en": "Installation with extensions"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 1300,
+     "duration_min": null,
+     "kind": "install",
+     "from": true
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie — 4 semaines",
+      "en": "Retie — 4 weeks"
+     },
+     "price_cad": 130,
+     "duration_min": null,
+     "kind": "retie",
+     "weeks": 4
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie — 6 semaines",
+      "en": "Retie — 6 weeks"
+     },
+     "price_cad": 160,
+     "duration_min": null,
+     "kind": "retie",
+     "weeks": 6
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie — 8 semaines",
+      "en": "Retie — 8 weeks"
+     },
+     "price_cad": 190,
+     "duration_min": null,
+     "kind": "retie",
+     "weeks": 8
     }
    ],
    "duration_min": null,
@@ -232,57 +270,90 @@
      "price_cad": null
     }
    ],
-   "sizes": true,
-   "lengths": true
+   "sizes": false,
+   "lengths": true,
+   "layout": "journey",
+   "no_extensions": true,
+   "notes": [
+    {
+     "fr": "Consultation virtuelle possible : envoyez des photos récentes de vos cheveux avant le rendez-vous.",
+     "en": "Virtual consultation available: send recent photos of your hair before the appointment."
+    }
+   ],
+   "retie_extra_week": 15
   },
   {
    "id": "braids",
    "status": "READY",
    "name": {
-    "fr": "Tresses & Nattes",
-    "en": "Braids & Cornrows"
+    "fr": "Knotless & twists",
+    "en": "Knotless & twists"
    },
    "description": {
-    "fr": "Tresses et nattes collées, des plus classiques aux motifs les plus graphiques.",
-    "en": "Braids and cornrows, from timeless classics to graphic patterns."
+    "fr": "Knotless braids et twists, de large à extra small : plus la tresse est fine, plus le travail est minutieux.",
+    "en": "Knotless braids and twists, from large to extra small: the finer the braid, the more detailed the work."
    },
    "image": "/assets/work/boho-knotless-parts-l.webp",
    "variations": [
     {
      "status": "READY",
      "name": {
-      "fr": "Box braids",
-      "en": "Box braids"
+      "fr": "Large — knotless ou twist",
+      "en": "Large — knotless or twist"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 90,
+     "duration_min": null,
+     "scale": 1
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Knotless",
-      "en": "Knotless braids"
+      "fr": "Large medium — knotless ou twist",
+      "en": "Large medium — knotless or twist"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 2
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Cornrows / stitch braids",
-      "en": "Cornrows / stitch braids"
+      "fr": "Medium — knotless ou twist",
+      "en": "Medium — knotless or twist"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 3
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Boho / goddess braids",
-      "en": "Boho / goddess braids"
+      "fr": "Small medium — knotless ou twist",
+      "en": "Small medium — knotless or twist"
      },
-     "price_cad": null,
-     "duration_min": null
+     "price_cad": 120,
+     "duration_min": null,
+     "scale": 4
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small — knotless ou twist",
+      "en": "Small — knotless or twist"
+     },
+     "price_cad": 150,
+     "duration_min": null,
+     "scale": 5
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Extra small — knotless ou twist",
+      "en": "Extra small — knotless or twist"
+     },
+     "price_cad": 200,
+     "duration_min": null,
+     "scale": 6
     }
    ],
    "duration_min": null,
@@ -327,7 +398,218 @@
     }
    ],
    "sizes": true,
-   "lengths": true
+   "lengths": true,
+   "layout": "ladder",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "cornrows",
+   "status": "READY",
+   "name": {
+    "fr": "Cornrows & stitch",
+    "en": "Cornrows & stitch"
+   },
+   "description": {
+    "fr": "Stitch braids nettes et graphiques, lemonade braids et nattes pour perruque.",
+    "en": "Clean, graphic stitch braids, lemonade braids and cornrows for wigs."
+   },
+   "image": "/assets/work/stitch-spiral-l.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "2 stitch cornrows / braids",
+      "en": "2 stitch cornrows / braids"
+     },
+     "price_cad": 60,
+     "duration_min": null,
+     "lines": 2
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "4 stitch cornrows / braids",
+      "en": "4 stitch cornrows / braids"
+     },
+     "price_cad": 70,
+     "duration_min": null,
+     "lines": 4
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "6 stitch",
+      "en": "6 stitch"
+     },
+     "price_cad": 80,
+     "duration_min": null,
+     "lines": 6
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "8 stitch",
+      "en": "8 stitch"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "lines": 8
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "10 stitch",
+      "en": "10 stitch"
+     },
+     "price_cad": 110,
+     "duration_min": null,
+     "lines": 10
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "10 cornrows pour perruque",
+      "en": "10 cornrows for a wig"
+     },
+     "price_cad": 60,
+     "duration_min": null,
+     "group": {
+      "fr": "Autres nattes",
+      "en": "Other cornrows"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small braid",
+      "en": "Small braid"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "group": {
+      "fr": "Autres nattes",
+      "en": "Other cornrows"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lemonade braid",
+      "en": "Lemonade braid"
+     },
+     "price_cad": 110,
+     "duration_min": null,
+     "group": {
+      "fr": "Autres nattes",
+      "en": "Other cornrows"
+     }
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [],
+   "sizes": false,
+   "lengths": true,
+   "layout": "stitch",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "fulani",
+   "status": "READY",
+   "name": {
+    "fr": "Fulani",
+    "en": "Fulani"
+   },
+   "description": {
+    "fr": "Les tresses Fulani, du jumbo à l’extra small, jusqu’au bob.",
+    "en": "Fulani braids, from jumbo to extra small — bob included."
+   },
+   "image": "/assets/work/knotless-copper-curls-l.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani jumbo",
+      "en": "Fulani jumbo"
+     },
+     "price_cad": 80,
+     "duration_min": null,
+     "scale": 1
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani medium",
+      "en": "Fulani medium"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 3
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani bob",
+      "en": "Fulani bob"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "group": {
+      "fr": "Style",
+      "en": "Style"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani small medium",
+      "en": "Fulani small medium"
+     },
+     "price_cad": 120,
+     "duration_min": null,
+     "scale": 4
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small Fulani",
+      "en": "Small Fulani"
+     },
+     "price_cad": 120,
+     "duration_min": null,
+     "scale": 5
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani extra small",
+      "en": "Fulani extra small"
+     },
+     "price_cad": 150,
+     "duration_min": null,
+     "scale": 6
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [],
+   "sizes": true,
+   "lengths": true,
+   "layout": "ladder",
+   "no_extensions": true,
+   "notes": []
   },
   {
    "id": "twists",
@@ -337,34 +619,34 @@
     "en": "Twists"
    },
    "description": {
-    "fr": "Twists réalisés avec soin, pour un style protecteur élégant.",
-    "en": "Carefully crafted twists for an elegant protective style."
+    "fr": "Marley, Passion et Senegalese twists, pour un rendu souple et naturel.",
+    "en": "Marley, Passion and Senegalese twists, for a soft, natural finish."
    },
    "image": "/assets/work/twists-parts-l.webp",
    "variations": [
     {
      "status": "READY",
      "name": {
-      "fr": "Senegalese twists",
-      "en": "Senegalese twists"
+      "fr": "Marley twist (medium)",
+      "en": "Marley twist (medium)"
      },
-     "price_cad": null,
+     "price_cad": 100,
      "duration_min": null
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Passion twists",
-      "en": "Passion twists"
+      "fr": "Passion twist (medium)",
+      "en": "Passion twist (medium)"
      },
-     "price_cad": null,
+     "price_cad": 100,
      "duration_min": null
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Vanilles (two-strand twists)",
-      "en": "Two-strand twists"
+      "fr": "Senegalese twist",
+      "en": "Senegalese twist"
      },
      "price_cad": null,
      "duration_min": null
@@ -412,7 +694,543 @@
     }
    ],
    "sizes": true,
-   "lengths": true
+   "lengths": true,
+   "layout": "list",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "fauxlocs",
+   "status": "READY",
+   "name": {
+    "fr": "Jumbo, soft & butterfly locs",
+    "en": "Jumbo, soft & butterfly locs"
+   },
+   "description": {
+    "fr": "Jumbo braids, soft locs et butterfly locs : du volume, de la légèreté et du style.",
+    "en": "Jumbo braids, soft locs and butterfly locs: volume, lightness and style."
+   },
+   "image": "/assets/work/blonde-boho-curls-l.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Knotless jumbo braid",
+      "en": "Knotless jumbo braid"
+     },
+     "price_cad": 90,
+     "duration_min": null,
+     "group": {
+      "fr": "Jumbo",
+      "en": "Jumbo"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Jumbo twist",
+      "en": "Jumbo twist"
+     },
+     "price_cad": 90,
+     "duration_min": null,
+     "group": {
+      "fr": "Jumbo",
+      "en": "Jumbo"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Soft locs — large medium",
+      "en": "Soft locs — large medium"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 2,
+     "group": {
+      "fr": "Soft locs",
+      "en": "Soft locs"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Soft locs — medium",
+      "en": "Soft locs — medium"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 3,
+     "group": {
+      "fr": "Soft locs",
+      "en": "Soft locs"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Soft locs — small medium",
+      "en": "Soft locs — small medium"
+     },
+     "price_cad": 280,
+     "duration_min": null,
+     "scale": 4,
+     "group": {
+      "fr": "Soft locs",
+      "en": "Soft locs"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Soft locs — small",
+      "en": "Soft locs — small"
+     },
+     "price_cad": 320,
+     "duration_min": null,
+     "scale": 5,
+     "group": {
+      "fr": "Soft locs",
+      "en": "Soft locs"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Butterfly locs — large medium",
+      "en": "Butterfly locs — large medium"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 2,
+     "group": {
+      "fr": "Butterfly locs",
+      "en": "Butterfly locs"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Butterfly locs — medium",
+      "en": "Butterfly locs — medium"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 3,
+     "group": {
+      "fr": "Butterfly locs",
+      "en": "Butterfly locs"
+     }
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [],
+   "sizes": true,
+   "lengths": true,
+   "layout": "groups",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "ponytail",
+   "status": "READY",
+   "name": {
+    "fr": "Ponytail",
+    "en": "Ponytail"
+   },
+   "description": {
+    "fr": "Queues de cheval tressées, du large stitch à l’extra small.",
+    "en": "Braided ponytails, from large stitch to extra small."
+   },
+   "image": "/assets/work/box-braids-l.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Ponytail — large stitch",
+      "en": "Ponytail — large stitch"
+     },
+     "price_cad": 80,
+     "duration_min": null,
+     "scale": 1
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Ponytail — single braids",
+      "en": "Ponytail — single braids"
+     },
+     "price_cad": 80,
+     "duration_min": null,
+     "scale": 1
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Ponytail — medium stitch",
+      "en": "Ponytail — medium stitch"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 3
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Ponytail — medium classic",
+      "en": "Ponytail — medium classic"
+     },
+     "price_cad": 100,
+     "duration_min": null,
+     "scale": 3
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small ponytail",
+      "en": "Small ponytail"
+     },
+     "price_cad": 120,
+     "duration_min": null,
+     "scale": 5
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Extra small ponytail",
+      "en": "Extra small ponytail"
+     },
+     "price_cad": 150,
+     "duration_min": null,
+     "scale": 6
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [],
+   "sizes": true,
+   "lengths": true,
+   "layout": "ladder",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "kids",
+   "status": "READY",
+   "name": {
+    "fr": "Tresses enfants",
+    "en": "Kids braids"
+   },
+   "description": {
+    "fr": "Des coiffures douces et soignées pour les plus jeunes.",
+    "en": "Gentle, neat styles for little ones."
+   },
+   "image": "/assets/work/kids-curly-box-l.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Twists / braids (sans extensions)",
+      "en": "Twists / braids (no extensions)"
+     },
+     "price_cad": 90,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Ponytail enfant (sans extensions)",
+      "en": "Kid’s ponytail (no extensions)"
+     },
+     "price_cad": 90,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Deux ponytails tressés (sans extensions)",
+      "en": "Kid’s two ponytail braids (no extensions)"
+     },
+     "price_cad": 110,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani enfant",
+      "en": "Kid’s Fulani"
+     },
+     "price_cad": 110,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Knotless medium enfant",
+      "en": "Kid’s medium knotless"
+     },
+     "price_cad": 90,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Twists medium enfant",
+      "en": "Kid’s medium twists"
+     },
+     "price_cad": 90,
+     "duration_min": null
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Shampooing préparatoire",
+      "en": "Prep shampoo"
+     },
+     "price_cad": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Soin profond / hydratation",
+      "en": "Deep conditioning"
+     },
+     "price_cad": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Finitions (boucles, baby hairs…)",
+      "en": "Finishing (curls, baby hairs…)"
+     },
+     "price_cad": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Accessoires décoratifs",
+      "en": "Hair accessories"
+     },
+     "price_cad": null
+    }
+   ],
+   "sizes": true,
+   "lengths": true,
+   "layout": "list",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "men",
+   "status": "READY",
+   "name": {
+    "fr": "Tresses hommes",
+    "en": "Men’s braids"
+   },
+   "description": {
+    "fr": "Cornrows, box braids, twists et retie de locs pour hommes.",
+    "en": "Cornrows, box braids, twists and locs retie for men."
+   },
+   "image": "/assets/work/men-stitch-cornrows-l.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "4 à 7 cornrows / braids",
+      "en": "4 to 7 cornrows / braids"
+     },
+     "price_cad": 60,
+     "duration_min": 90
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "8 à 10 cornrows / braids",
+      "en": "8 to 10 cornrows / braids"
+     },
+     "price_cad": 100,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Twists / braids (sans extension)",
+      "en": "Twists / braids (no extensions)"
+     },
+     "price_cad": 100,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Box braids homme",
+      "en": "Men’s box braids"
+     },
+     "price_cad": 100,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie de locs medium",
+      "en": "Medium locs retie"
+     },
+     "price_cad": 100,
+     "duration_min": null
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [],
+   "sizes": true,
+   "lengths": false,
+   "layout": "list",
+   "no_extensions": true,
+   "notes": []
+  },
+  {
+   "id": "treatments",
+   "status": "READY",
+   "name": {
+    "fr": "Soins & retouches",
+    "en": "Care & touch-ups"
+   },
+   "description": {
+    "fr": "Lavages, soins, coupe des pointes, retouches et défaire une coiffure.",
+    "en": "Washes, treatments, trims, touch-ups and take-downs."
+   },
+   "image": "/assets/studio/studio-m.webp",
+   "variations": [
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage simple",
+      "en": "Simple wash"
+     },
+     "price_cad": 50,
+     "duration_min": null,
+     "group": {
+      "fr": "Soins capillaires",
+      "en": "Hair care"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage traitement",
+      "en": "Treatment wash"
+     },
+     "price_cad": 90,
+     "duration_min": null,
+     "group": {
+      "fr": "Soins capillaires",
+      "en": "Hair care"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Taille des pointes",
+      "en": "Trim hair ends"
+     },
+     "price_cad": 50,
+     "duration_min": 60,
+     "group": {
+      "fr": "Autres services",
+      "en": "Other services"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire soft ou butterfly locs",
+      "en": "Take down soft or butterfly locs"
+     },
+     "price_cad": 100,
+     "duration_min": 90,
+     "group": {
+      "fr": "Autres services",
+      "en": "Other services"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Défaire une coiffure",
+      "en": "Take down a hairstyle"
+     },
+     "price_cad": 50,
+     "duration_min": 60,
+     "group": {
+      "fr": "Autres services",
+      "en": "Other services"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retouche (2 lignes devant, 2 derrière)",
+      "en": "Touch up (2 rows front, 2 back)"
+     },
+     "price_cad": 50,
+     "duration_min": null,
+     "group": {
+      "fr": "Autres services",
+      "en": "Other services"
+     }
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Autre — envoyez une photo du style",
+      "en": "Other — send a photo of the style"
+     },
+     "price_cad": null,
+     "duration_min": null,
+     "group": {
+      "fr": "Autres services",
+      "en": "Other services"
+     }
+    }
+   ],
+   "duration_min": null,
+   "price_cad": null,
+   "preparation": {
+    "status": "PENDING",
+    "fr": "",
+    "en": ""
+   },
+   "addons": [],
+   "sizes": false,
+   "lengths": false,
+   "layout": "groups",
+   "no_extensions": false,
+   "notes": []
   },
   {
    "id": "tissage",
@@ -488,145 +1306,25 @@
     }
    ],
    "sizes": false,
-   "lengths": true
-  },
-  {
-   "id": "kids",
-   "status": "READY",
-   "name": {
-    "fr": "Tresses enfants",
-    "en": "Kids Braids"
-   },
-   "description": {
-    "fr": "Des coiffures adaptées aux enfants, réalisées avec douceur et patience.",
-    "en": "Styles adapted for children, done gently and patiently."
-   },
-   "image": "/assets/work/kids-curly-box-l.webp",
-   "variations": [
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Tresses avec perles",
-      "en": "Braids with beads"
-     },
-     "price_cad": null,
-     "duration_min": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Cornrows enfants",
-      "en": "Kids cornrows"
-     },
-     "price_cad": null,
-     "duration_min": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Box braids enfants",
-      "en": "Kids box braids"
-     },
-     "price_cad": null,
-     "duration_min": null
-    }
-   ],
-   "duration_min": null,
-   "price_cad": null,
-   "preparation": {
-    "status": "PENDING",
-    "fr": "",
-    "en": ""
-   },
-   "addons": [
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Shampooing préparatoire",
-      "en": "Prep shampoo"
-     },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
-     },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Finitions (boucles, baby hairs…)",
-      "en": "Finishing (curls, baby hairs…)"
-     },
-     "price_cad": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Accessoires décoratifs",
-      "en": "Hair accessories"
-     },
-     "price_cad": null
-    }
-   ],
-   "sizes": true,
-   "lengths": true
-  },
-  {
-   "id": "treatments",
-   "status": "READY",
-   "name": {
-    "fr": "Soins capillaires",
-    "en": "Hair Treatments"
-   },
-   "description": {
-    "fr": "Des soins pour préparer, nourrir et protéger vos cheveux.",
-    "en": "Treatments to prepare, nourish and protect your hair."
-   },
-   "image": "/assets/studio/studio-m.webp",
-   "variations": [
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Soin profond / hydratation",
-      "en": "Deep conditioning"
-     },
-     "price_cad": null,
-     "duration_min": null
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Lavage & préparation",
-      "en": "Wash & prep"
-     },
-     "price_cad": null,
-     "duration_min": null
-    }
-   ],
-   "duration_min": null,
-   "price_cad": null,
-   "preparation": {
-    "status": "PENDING",
-    "fr": "",
-    "en": ""
-   },
-   "addons": [],
-   "sizes": false,
-   "lengths": false
+   "lengths": true,
+   "layout": "list",
+   "no_extensions": false,
+   "notes": []
   }
  ],
  "gallery": {
   "categories": [
    "locs",
    "braids",
+   "cornrows",
+   "fulani",
    "twists",
-   "tissage",
+   "fauxlocs",
+   "ponytail",
    "kids",
-   "treatments"
+   "men",
+   "treatments",
+   "tissage"
   ],
   "items": [
    {
@@ -649,7 +1347,7 @@
     "inspiration": false,
     "image": "/assets/work/stitch-spiral-l.webp",
     "thumb": "/assets/work/stitch-spiral-s.webp",
-    "category": "braids",
+    "category": "cornrows",
     "caption": {
      "fr": "Stitch braids en spirale",
      "en": "Spiral stitch braids"
@@ -679,7 +1377,7 @@
     "inspiration": false,
     "image": "/assets/work/men-cornrows-top-l.webp",
     "thumb": "/assets/work/men-cornrows-top-s.webp",
-    "category": "braids",
+    "category": "men",
     "caption": {
      "fr": "Cornrows homme",
      "en": "Men’s cornrows"
@@ -694,7 +1392,7 @@
     "inspiration": false,
     "image": "/assets/work/blonde-boho-curls-l.webp",
     "thumb": "/assets/work/blonde-boho-curls-s.webp",
-    "category": "braids",
+    "category": "fauxlocs",
     "caption": {
      "fr": "Boho knotless blondes bouclées",
      "en": "Blonde curly boho knotless"
@@ -724,7 +1422,7 @@
     "inspiration": false,
     "image": "/assets/work/micro-braids-curly-l.webp",
     "thumb": "/assets/work/micro-braids-curly-s.webp",
-    "category": "braids",
+    "category": "locs",
     "caption": {
      "fr": "Micro-tresses bouclées",
      "en": "Curly micro braids"
@@ -739,7 +1437,7 @@
     "inspiration": false,
     "image": "/assets/work/men-stitch-cornrows-l.webp",
     "thumb": "/assets/work/men-stitch-cornrows-s.webp",
-    "category": "braids",
+    "category": "men",
     "caption": {
      "fr": "Stitch cornrows homme",
      "en": "Men’s stitch cornrows"
@@ -844,7 +1542,7 @@
     "inspiration": false,
     "image": "/assets/work/men-cornrows-ponytail-l.webp",
     "thumb": "/assets/work/men-cornrows-ponytail-s.webp",
-    "category": "braids",
+    "category": "men",
     "caption": {
      "fr": "Cornrows & queue tressée",
      "en": "Cornrows with braided ponytail"
@@ -859,7 +1557,7 @@
     "inspiration": false,
     "image": "/assets/work/knotless-copper-curls-l.webp",
     "thumb": "/assets/work/knotless-copper-curls-s.webp",
-    "category": "braids",
+    "category": "fulani",
     "caption": {
      "fr": "Longueurs bouclées",
      "en": "Curly lengths"
@@ -917,8 +1615,8 @@
     "en": "How much does a style cost?"
    },
    "a": {
-    "fr": "Le prix dépend du style, de la longueur et de la taille des tresses. Dior vous confirme le tarif avant votre rendez-vous.",
-    "en": "The price depends on the style, length and size of the braids. Dior confirms the price with you before your appointment."
+    "fr": "Tous nos tarifs sont affichés sur la page Tarifs. Le prix dépend du style et de la taille des tresses ; les extensions ne sont pas incluses. Dior vous confirme le tarif final avant votre rendez-vous.",
+    "en": "All our prices are listed on the Prices page. The price depends on the style and braid size; extensions are not included. Dior confirms the final price with you before your appointment."
    }
   },
   {

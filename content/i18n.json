@@ -208,7 +208,10 @@
     "story_kicker": "Notre histoire",
     "story_sub": "Du Sénégal à Laval, en passant par New York et le Michigan",
     "discover_story": "Découvrir notre parcours",
-    "languages_label": "Langues"
+    "languages_label": "Langues",
+    "nav_prices": "Tarifs",
+    "meta_prices": "Tarifs — tresses, microlocs, Fulani et twists à Laval | Dior Braid Studio",
+    "meta_prices_desc": "La carte des tarifs de Dior Braid Studio à Laval : microlocs, knotless, Fulani, stitch, twists, soft locs, tresses enfants et hommes. Prix clairs, réservation en ligne."
   },
   "en": {
     "lang_name": "English",
@@ -419,6 +422,9 @@
     "story_kicker": "Our story",
     "story_sub": "From Senegal to Laval, by way of New York and Michigan",
     "discover_story": "Discover our story",
-    "languages_label": "Languages"
+    "languages_label": "Languages",
+    "nav_prices": "Prices",
+    "meta_prices": "Prices — braids, microlocs, Fulani and twists in Laval | Dior Braid Studio",
+    "meta_prices_desc": "Dior Braid Studio’s price menu in Laval: microlocs, knotless, Fulani, stitch, twists, soft locs, kids’ and men’s braids. Clear prices, online booking."
   }
 }

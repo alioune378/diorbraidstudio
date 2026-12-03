@@ -18,17 +18,20 @@ ROUTES = {  # page id -> slug per language
     "home":     {"fr": "",            "en": ""},
     "atelier":  {"fr": "atelier",     "en": "atelier"},
     "services": {"fr": "prestations", "en": "services"},
+    "prices":   {"fr": "tarifs",      "en": "prices"},
     "gallery":  {"fr": "galerie",     "en": "gallery"},
     "booking":  {"fr": "reservation", "en": "booking"},
     "journal":  {"fr": "conseils",    "en": "journal"},
 }
 SVC_SLUG = {"braids": {"fr": "tresses", "en": "braids"}, "kids": {"fr": "enfants", "en": "kids"},
-            "treatments": {"fr": "soins", "en": "treatments"}, "tissage": {"fr": "tissage", "en": "weave"}}
+            "treatments": {"fr": "soins", "en": "treatments"}, "tissage": {"fr": "tissage", "en": "weave"},
+            "cornrows": {"fr": "nattes-stitch", "en": "cornrows-stitch"}, "fulani": {"fr": "fulani", "en": "fulani"},
+            "fauxlocs": {"fr": "jumbo-soft-butterfly-locs", "en": "jumbo-soft-butterfly-locs"}, "ponytail": {"fr": "ponytail", "en": "ponytail"}, "men": {"fr": "hommes", "en": "men"}}
 NAV = ["home", "atelier", "services", "gallery", "journal"]
 BASE = S["business"]["site_url"].rstrip("/")
 B = S["business"]
 BK = S["booking"]
-ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"]
 V = str(int(os.path.getmtime(os.path.join(ROOT, "static/assets/css/site.css"))))
 
 
@@ -77,7 +80,9 @@ def svc_list():
 
 
 def svc_price(s, l):
-    prices = [s.get("price_cad")] + [v.get("price_cad") for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
+    vs = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
+    main = [v for v in vs if v.get("kind") not in ("consult", "retie")] or vs
+    prices = [s.get("price_cad")] + [v.get("price_cad") for v in main]
     prices = [p for p in prices if p not in (None, "")]
     if not prices:
         return T[l]["price_pending"]
@@ -115,7 +120,7 @@ GO = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d
 
 
 # ------------------------------------------------------------------ shared bits
-NAV = ["home", "services", "atelier", "gallery", "booking"]
+NAV = ["home", "services", "prices", "atelier", "gallery", "booking"]
 INSP = bool(S.get("inspiration_images", {}).get("enabled"))
 ARR = '<svg width="20" height="10" viewBox="0 0 20 10" aria-hidden="true"><path d="M0 5h18M14 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 GO = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
@@ -457,7 +462,7 @@ def page_services(l):
     addon_names = [tr(a["name"], l) for a in first.get("addons", [])] or addons
     opts = "".join(f'<label><input type="checkbox" name="addons" value="{e(a)}"> {e(a)}</label>' for a in addon_names)
     return phero(l, t(l, "services_kicker"), t(l, "services_page_title"), t(l, "services_page_sub"), t(l, "services_page_intro"),
-                 f'<div class="hero-cta"><a class="btn" href="#estimateur">{e(t(l, "estimator_cta"))} {ARR}</a><span class="loc">{PIN} Laval, Québec</span></div>', STUDIO_ARCH(l)) + f"""
+                 f'<div class="hero-cta"><a class="btn" href="{url("prices", l)}">{TAG} {e(PM[l]["see_menu"])} {ARR}</a><a class="btn ghost" href="#estimateur">{e(t(l, "estimator_cta"))}</a></div>', STUDIO_ARCH(l)) + f"""
 <section class="svc-band esp">
  <div class="wrap">
   <div class="band-title"><span class="k" style="gap:0">{e(t(l, 'services_main'))}</span></div>
@@ -568,7 +573,7 @@ def page_service(s, l):
     chips_h = "".join('<span class="chip">' + e(tr(a["name"], l)) + '</span>' for a in adds)
     addh = f'<div class="rv" style="margin-top:28px"><span class="k">{e(x["addons"])}</span><div class="chips">{chips_h}</div></div>' if adds else ""
     hero_img = f'<div class="arch">{img_tag(svc_img(s), tr(s["name"], l), l=l, lazy=False)}</div>'
-    cta = f'<div class="hero-cta"><a class="btn" href="{book}">{e(t(l, "book_this"))} {ARR}</a></div>'
+    cta = f'<div class="hero-cta"><a class="btn" href="{book}">{e(t(l, "book_this"))} {ARR}</a><a class="more" href="{url("prices", l)}#{s["id"]}">{e(PM[l]["see_menu"])} {GO}</a></div>'
     facts = f'<dl class="facts lite"><div>{TAG}<span><dt>{e(x["price"])}</dt><dd>{e(svc_price(s, l))}</dd></span></div><div>{HOUR}<span><dt>{e(x["duration"])}</dt><dd>{e(svc_dur(s, l))}</dd></span></div></dl>'
     return phero(l, t(l, "services_kicker"), e(tr(s["name"], l)), "", tr(s["description"], l), facts + cta, hero_img) + f"""
 <section class="svd"><div class="wrap svd-grid">
@@ -748,9 +753,272 @@ def page_booking(l):
 """
 
 
-PAGES = {"home": page_home, "atelier": page_atelier, "services": page_services,
+# ------------------------------------------------------------------ price menu (carte des tarifs)
+PM = {
+    "fr": {"kicker": "Carte des tarifs", "title": "Nos <em>tarifs</em>", "sub": "Clairs, détaillés, sans surprise.",
+           "intro": "Trouvez votre style, voyez son prix d’un coup d’œil et réservez en un geste. Chaque tarif mène directement à la réservation.",
+           "keys_t": "Comment lire la carte",
+           "keys": [("tag", "Le prix du travail", "Les tarifs couvrent le travail de Dior. Les extensions (mèches) ne sont pas incluses, sauf mention."),
+                    ("ladder", "Plus fin = plus de temps", "Plus la tresse est petite, plus elle demande de temps et de minutie : le prix suit la finesse."),
+                    ("check", "Confirmé avant le rendez-vous", "Dior confirme toujours le tarif final avec vous avant votre rendez-vous.")],
+           "cad": "Prix en dollars canadiens", "search": "Trouver un style", "search_ph": "Ex. : Fulani, knotless, retie…",
+           "none": "Aucun style ne correspond. Essayez un autre mot, ou envoyez-nous une photo du style souhaité.",
+           "noext": "Extensions non incluses", "from": "À partir de", "quote": "Sur devis", "book": "Réserver",
+           "thick": "Plus grosses · plus rapide", "fine": "Plus fines · plus minutieux", "lines": "lignes", "line": "ligne",
+           "j_steps": ["Consultation", "Installation", "Entretien (retie)"],
+           "j_consult": "Obligatoire pour toute nouvelle cliente", "j_define": "Ensemble, on définit :",
+           "size": "Taille", "length": "Longueur", "colors": "Couleurs", "technique": "Technique",
+           "sizes": "Petites ou moyennes", "inch": "po", "techs": "Mini-torsades (micro twists) ou tresses",
+           "colnames": ["Noir", "Brun", "Blond", "Bordeaux"],
+           "no_ext": "Sans extensions", "with_ext": "Avec extensions", "day": "Prévoyez 1 journée complète — jusqu’à 2 jours selon la longueur, la taille et la densité.",
+           "retie_q": "Depuis combien de temps date votre dernier retie ?", "weeks": "semaines", "week": "semaine",
+           "retie_extra": "par semaine supplémentaire après 8 semaines", "retie_tip": "Astuce : un retie toutes les 4 à 6 semaines garde vos locs nettes… et coûte moins cher.",
+           "regrowth": "Repousse", "unsure_t": "Votre style n’est pas sur la carte ?", "unsure": "Envoyez une photo du style que vous voulez : Dior vous répond avec un prix.",
+           "send_photo": "Envoyer une photo", "dur": "Durée", "see_menu": "Voir la carte des tarifs", "jump": "Aller à"},
+    "en": {"kicker": "Price menu", "title": "Our <em>prices</em>", "sub": "Clear, detailed, no surprises.",
+           "intro": "Find your style, see its price at a glance and book in one tap. Every price leads straight to booking.",
+           "keys_t": "How to read the menu",
+           "keys": [("tag", "Price of the work", "Prices cover Dior’s work. Extensions (hair) are not included unless stated."),
+                    ("ladder", "Finer = more time", "The smaller the braid, the more time and detail it takes: the price follows the size."),
+                    ("check", "Confirmed before your visit", "Dior always confirms the final price with you before your appointment.")],
+           "cad": "Prices in Canadian dollars", "search": "Find a style", "search_ph": "E.g. Fulani, knotless, retie…",
+           "none": "No style matches. Try another word, or send us a photo of the style you want.",
+           "noext": "Extensions not included", "from": "From", "quote": "On quote", "book": "Book",
+           "thick": "Bigger · quicker", "fine": "Finer · more detailed", "lines": "rows", "line": "row",
+           "j_steps": ["Consultation", "Installation", "Upkeep (retie)"],
+           "j_consult": "Required for every new client", "j_define": "Together, we decide:",
+           "size": "Size", "length": "Length", "colors": "Colours", "technique": "Technique",
+           "sizes": "Small or medium", "inch": "in", "techs": "Micro twists or braids",
+           "colnames": ["Black", "Brown", "Blonde", "Burgundy"],
+           "no_ext": "Without extensions", "with_ext": "With extensions", "day": "Plan a full day — up to 2 days depending on length, size and density.",
+           "retie_q": "How long since your last retie?", "weeks": "weeks", "week": "week",
+           "retie_extra": "per extra week after 8 weeks", "retie_tip": "Tip: a retie every 4 to 6 weeks keeps your locs neat… and costs less.",
+           "regrowth": "Regrowth", "unsure_t": "Your style isn’t on the menu?", "unsure": "Send a photo of the style you want: Dior will reply with a price.",
+           "send_photo": "Send a photo", "dur": "Duration", "see_menu": "See the price menu", "jump": "Jump to"},
+}
+SIZE_LBL = {1: ("Large", "Large"), 2: ("Large medium", "Large medium"), 3: ("Medium", "Medium"), 4: ("Small medium", "Small medium"),
+            5: ("Small", "Small"), 6: ("Extra small", "Extra small")}
+KEY_ICO = {
+    "tag": TAG,
+    "ladder": '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 4v14M8 6v12M12.5 8v10M16.5 10v8M20 12v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    "check": '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m6.8 11.3 2.9 2.8 5.6-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+}
+
+
+def strands_svg(scale):
+    """Braid-thickness pictogram: more, thinner strands as the size gets finer."""
+    n = [3, 4, 5, 7, 9, 12][max(1, min(6, int(scale))) - 1]
+    w = [7, 5.6, 4.4, 3.2, 2.4, 1.7][max(1, min(6, int(scale))) - 1]
+    paths = []
+    for i in range(n):
+        x = 9 + 42 * (i + 0.5) / n
+        paths.append(f'<path d="M{x:.1f} 6q2.6 5.5 0 11t0 11 0 11 0 11 0 11" />')
+    return (f'<svg class="pm-strands" viewBox="0 0 60 66" aria-hidden="true"><g fill="none" stroke="url(#pmg)" stroke-width="{w}" stroke-linecap="round">'
+            + "".join(paths) + "</g></svg>")
+
+
+def stitch_svg(n):
+    """Top-of-head view with n stitch rows."""
+    rows = []
+    for i in range(n):
+        x = 12 + 36 * (i + 0.5) / n
+        bend = (x - 30) * 0.35
+        rows.append(f'<path d="M{x:.1f} 12Q{x + bend:.1f} 38 {x + bend * 0.55:.1f} 64"/>')
+    return ('<svg class="pm-skull" viewBox="0 0 60 76" aria-hidden="true"><ellipse cx="30" cy="38" rx="26" ry="33" fill="#F6E7C1" stroke="#C99A4E" stroke-width="1"/>'
+            f'<g fill="none" stroke="#2B1810" stroke-width="2.2" stroke-dasharray="3.2 2.2" stroke-linecap="round">{"".join(rows)}</g></svg>')
+
+
+PM_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E6326"/><stop offset=".45" stop-color="#E7C886"/><stop offset="1" stop-color="#A97A35"/></linearGradient></defs></svg>'
+
+
+def pm_price(v, l, s=None):
+    p = v.get("price_cad")
+    if p in (None, ""):
+        return f'<span class="q">{e(PM[l]["quote"])}</span>'
+    pre = f'<small>{e(PM[l]["from"])}</small>' if v.get("from") else ""
+    return f'{pre}<b>{e(money(p, l))}</b>'
+
+
+def pm_book(s, v, l):
+    return url("booking", l) + "?service=" + s["id"] + "&amp;variation=" + urllib.parse.quote(tr(v["name"], l))
+
+
+def pm_q(s, v, l):
+    """Search text: both languages, so 'tresses' and 'braids' both find it."""
+    return e(" ".join([tr(s["name"], "fr"), tr(s["name"], "en"), tr(v["name"], "fr"), tr(v["name"], "en"),
+                       tr(v.get("group") or {}, "fr"), tr(v.get("group") or {}, "en")]).lower())
+
+
+def pm_row(s, v, l, ico=""):
+    d = f'<span class="pm-dur">{HOUR} {e(dur(v.get("duration_min"), l))}</span>' if v.get("duration_min") else ""
+    return (f'<li class="pm-row" data-q="{pm_q(s, v, l)}"><a href="{pm_book(s, v, l)}">{ico}<span class="nm">{e(tr(v["name"], l))}{d}</span>'
+            f'<span class="dots" aria-hidden="true"></span><span class="pr">{pm_price(v, l)}</span><span class="go" aria-label="{e(PM[l]["book"])}">{GO}</span></a></li>')
+
+
+def pm_tile(s, v, l, art, label):
+    return (f'<li class="pm-tile" data-q="{pm_q(s, v, l)}"><a href="{pm_book(s, v, l)}" aria-label="{e(tr(v["name"], l))} — {e(money(v.get("price_cad"), l) or PM[l]["quote"])}">'
+            f'{art}<span class="pm-lb">{e(label)}</span><span class="pr">{pm_price(v, l)}</span><span class="pm-bk">{e(PM[l]["book"])} {GO}</span></a></li>')
+
+
+def short_size(s, v, l):
+    sc = v.get("scale")
+    if sc and sc in SIZE_LBL:
+        base = SIZE_LBL[sc][0 if l == "fr" else 1]
+        nm = tr(v["name"], l).lower()
+        if "jumbo" in nm: return "Jumbo"
+        if "single" in nm: return "Single braids"
+        if "classic" in nm: return base + " classic"
+        if "stitch" in nm and "ponytail" in nm: return base + " stitch"
+        return base
+    return tr(v["name"], l)
+
+
+def pm_ladder(s, vs, l, group_title=None):
+    lad = [v for v in vs if v.get("scale")]
+    rest = [v for v in vs if not v.get("scale")]
+    out = ""
+    if lad:
+        tiles = "".join(pm_tile(s, v, l, strands_svg(v["scale"]), short_size(s, v, l)) for v in lad)
+        out += (f'<div class="pm-ladder">{f"<h4>{e(group_title)}</h4>" if group_title else ""}<ol class="pm-tiles" style="--n:{len(lad)}">{tiles}</ol>'
+                f'<div class="pm-scale" aria-hidden="true"><span>{e(PM[l]["thick"])}</span><i></i><span>{e(PM[l]["fine"])}</span></div></div>')
+    if rest:
+        out += f'<ul class="pm-list">{"".join(pm_row(s, v, l) for v in rest)}</ul>'
+    return out
+
+
+def pm_stitch(s, vs, l):
+    st = [v for v in vs if v.get("lines")]
+    rest = [v for v in vs if not v.get("lines")]
+    P = PM[l]
+    tiles = "".join(pm_tile(s, v, l, stitch_svg(v["lines"]), f'{v["lines"]} {P["lines"] if v["lines"] > 1 else P["line"]}') for v in st)
+    out = f'<div class="pm-ladder"><ol class="pm-tiles stitch" style="--n:{len(st)}">{tiles}</ol></div>' if st else ""
+    if rest:
+        g = tr(rest[0].get("group") or {}, l)
+        out += f'{f"<h4 class=pm-sub>{e(g)}</h4>" if g else ""}<ul class="pm-list">{"".join(pm_row(s, v, l) for v in rest)}</ul>'
+    return out
+
+
+def pm_groups(s, vs, l):
+    order, groups = [], {}
+    for v in vs:
+        k = tr(v.get("group") or {}, l)
+        if k not in groups:
+            order.append(k); groups[k] = []
+        groups[k].append(v)
+    out = []
+    for k in order:
+        g = groups[k]
+        if all(v.get("scale") for v in g) and len(g) > 1:
+            out.append(pm_ladder(s, g, l, group_title=k))
+        else:
+            out.append(f'<div class="pm-grp">{f"<h4 class=pm-sub>{e(k)}</h4>" if k else ""}<ul class="pm-list">{"".join(pm_row(s, v, l) for v in g)}</ul></div>')
+    return f'<div class="pm-groups">{"".join(out)}</div>'
+
+
+def pm_journey(s, vs, l):
+    P = PM[l]
+    cons = [v for v in vs if v.get("kind") == "consult"]
+    inst = [v for v in vs if v.get("kind") == "install"]
+    ret = sorted([v for v in vs if v.get("kind") == "retie" and v.get("price_cad") not in (None, "")], key=lambda v: v.get("weeks") or 0)
+    extra = s.get("retie_extra_week")
+    sw = "".join(f'<span class="sw" style="--c:{c}"><i></i>{e(n)}</span>' for c, n in zip(["#1B1410", "#5A3A24", "#C9A26A", "#6D1A2A"], P["colnames"]))
+    lens = "".join(f'<span class="len"><i style="height:{12 + n * 2.6:.0f}px"></i>{n} {P["inch"]}</span>' for n in (10, 14, 18))
+    step1 = ""
+    if cons:
+        c = cons[0]
+        step1 = f"""<li class="pm-step" data-q="{pm_q(s, c, l)}"><span class="medal">01</span><h4>{e(P['j_steps'][0])}</h4>
+<p class="pm-big">{pm_price(c, l)}{f'<span class="pm-dur">{HOUR} {e(dur(c.get("duration_min"), l))}</span>' if c.get('duration_min') else ''}</p>
+<p class="pm-badge">{e(P['j_consult'])}</p>
+<p class="pm-mini">{e(P['j_define'])}</p>
+<dl class="pm-def"><div><dt>{e(P['size'])}</dt><dd>{e(P['sizes'])}</dd></div><div><dt>{e(P['length'])}</dt><dd class="lens">{lens}</dd></div>
+<div><dt>{e(P['colors'])}</dt><dd class="sws">{sw}</dd></div><div><dt>{e(P['technique'])}</dt><dd>{e(P['techs'])}</dd></div></dl>
+<a class="btn small" href="{pm_book(s, c, l)}">{e(P['book'])} {ARR}</a></li>"""
+    step2 = ""
+    if inst:
+        boxes = "".join(f'<a class="pm-opt" href="{pm_book(s, v, l)}" data-q="{pm_q(s, v, l)}"><span>{e(P["no_ext"] if i == 0 else P["with_ext"])}</span>{pm_price(v, l)}<span class="pm-bk">{e(P["book"])} {GO}</span></a>' for i, v in enumerate(inst))
+        step2 = f"""<li class="pm-step"><span class="medal">02</span><h4>{e(P['j_steps'][1])}</h4><div class="pm-opts">{boxes}</div>
+<p class="pm-mini">{HOUR} {e(P['day'])}</p></li>"""
+    step3 = ""
+    if ret:
+        pts = [{"w": v["weeks"], "p": v["price_cad"]} for v in ret]
+        cfg = json.dumps({"pts": pts, "extra": extra or 0, "max": 16, "lang": l, "week": P["week"], "weeks": P["weeks"],
+                          "book": url("booking", l) + "?service=" + s["id"] + "&variation=",
+                          "names": {str(v["weeks"]): tr(v["name"], l) for v in ret}})
+        first = ret[0]
+        step3 = f"""<li class="pm-step pm-retie" data-q="{e('retie resserrement entretien maintenance ' + ' '.join(tr(v['name'], l) for v in ret).lower())}"><span class="medal">03</span><h4>{e(P['j_steps'][2])}</h4>
+<div class="rt" data-retie='{e(cfg)}'>
+ <label class="rt-q" for="rt-range">{e(P['retie_q'])}</label>
+ <div class="rt-body">
+  <div class="rt-col" aria-hidden="true"><div class="rt-loc"><span class="rt-new"></span></div><span class="rt-cap"><i></i>{e(P['regrowth'])}</span></div>
+  <div class="rt-ctl">
+   <output class="rt-w" for="rt-range">{first['weeks']} {e(P['weeks'])}</output>
+   <input id="rt-range" type="range" min="{first['weeks']}" max="16" step="1" value="{first['weeks']}">
+   <div class="rt-ticks" aria-hidden="true"><span>4</span><span>8</span><span>12</span><span>16</span></div>
+   <p class="rt-p"><b>{e(money(first['price_cad'], l))}</b></p>
+   <p class="rt-f"></p>
+   <a class="btn small" href="{pm_book(s, first, l)}">{e(P['book'])} {ARR}</a>
+  </div>
+ </div>
+ <ul class="rt-steps">{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks"])} · {e(money(v["price_cad"], l))}</li>' for v in ret)}{f'<li><b>+{e(money(extra, l))}</b> {e(P["retie_extra"])}</li>' if extra else ''}</ul>
+ <p class="pm-mini">{e(P['retie_tip'])}</p>
+</div></li>"""
+    return f'<ol class="pm-journey">{step1}{step2}{step3}</ol>'
+
+
+def pm_from(s, l):
+    vs = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY" and v.get("price_cad") not in (None, "")]
+    main = [v for v in vs if v.get("kind") not in ("consult", "retie")] or vs
+    return f'{PM[l]["from"]} {money(min(v["price_cad"] for v in main), l)}' if main else PM[l]["quote"]
+
+
+def page_prices(l):
+    P = PM[l]
+    svcs = [s for s in svc_list() if any(v.get("status", "READY") == "READY" for v in s.get("variations", []))]
+    keys = "".join(f'<li class="rv"><span class="ki">{KEY_ICO[k]}</span><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>' for k, a, b in P["keys"])
+    jump = "".join(f'<a href="#{s["id"]}" data-jump="{s["id"]}">{e(tr(s["name"], l))}</a>' for s in svcs)
+    cats = []
+    for i, s in enumerate(svcs):
+        vs = [v for v in s["variations"] if v.get("status", "READY") == "READY"]
+        lay = s.get("layout", "list")
+        body = {"ladder": pm_ladder, "stitch": pm_stitch, "groups": pm_groups, "journey": pm_journey}.get(lay, lambda s, vs, l: f'<ul class="pm-list">{"".join(pm_row(s, v, l) for v in vs)}</ul>')(s, vs, l)
+        notes = "".join(f'<li>{e(tr(n, l))}</li>' for n in s.get("notes", []) if tr(n, l))
+        img = svc_img(s).replace("-l.webp", "-s.webp") if "/work/" in svc_img(s) else svc_img(s)
+        cats.append(f"""
+<section class="pm-cat{' wide' if lay == 'journey' else ''}" id="{s['id']}" data-cat>
+ <header class="pm-head rv">
+  <div class="pm-pic arch">{img_tag(img, tr(s['name'], l), l=l, w=400, h=530)}</div>
+  <div>
+   <span class="num">{ROMAN[i] if i < len(ROMAN) else i + 1}</span>
+   <h2>{e(tr(s['name'], l))}</h2>
+   <p class="txt">{e(tr(s['description'], l))}</p>
+   <p class="pm-meta"><span class="pm-from">{e(pm_from(s, l))}</span>{f'<span class="pm-ext">{e(P["noext"])}</span>' if s.get('no_extensions') else ''}</p>
+  </div>
+ </header>
+ <div class="pm-body">{body}{f'<ul class="pm-notes">{notes}</ul>' if notes else ''}</div>
+</section>""")
+    return phero(l, P["kicker"], P["title"], P["sub"], P["intro"],
+                 f'<div class="hero-cta"><a class="btn" href="#carte">{e(P["kicker"])} {ARR}</a><span class="loc">{TAG} {e(P["cad"])}</span></div>', STUDIO_ARCH(l)) + f"""
+{PM_DEFS}
+<section class="pm-keys esp"><div class="wrap">
+ <h2 class="k">{e(P['keys_t'])}</h2>
+ <ul>{keys}</ul>
+</div></section>
+<div class="pm-bar" id="carte"><div class="wrap">
+ <label class="pm-search"><span class="sr">{e(P['search'])}</span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m12 12 4.5 4.5" stroke="currentColor" stroke-width="1.4"/></svg><input type="search" id="pm-q" placeholder="{e(P['search_ph'])}" autocomplete="off"></label>
+ <nav class="pm-jump" aria-label="{e(P['jump'])}">{jump}</nav>
+</div></div>
+<div class="pm-wrap"><div class="wrap">
+ {''.join(cats)}
+ <p class="pm-none" id="pm-none" hidden>{e(P['none'])}</p>
+ <aside class="pm-unsure esp rv"><div><h2 class="h">{e(P['unsure_t'])}</h2><p class="txt">{e(P['unsure'])}</p></div><a class="btn" href="{url('booking', l)}">{e(P['send_photo'])} {ARR}</a></aside>
+</div></div>
+""" + final_cta(l)
+
+
+
+PAGES = {"home": page_home, "atelier": page_atelier, "services": page_services, "prices": page_prices,
          "gallery": page_gallery, "booking": page_booking, "journal": page_journal}
-META = {"home": ("meta_home", "meta_home_desc"), "atelier": ("meta_atelier", None), "services": ("meta_services", None),
+META = {"home": ("meta_home", "meta_home_desc"), "atelier": ("meta_atelier", None), "services": ("meta_services", None), "prices": ("meta_prices", "meta_prices_desc"),
         "gallery": ("meta_gallery", None), "booking": ("meta_booking", None), "journal": ("meta_journal", None)}
 
 
