@@ -718,11 +718,12 @@ def page_booking(l):
 
   <div class="step" id="s1"><div class="step-h"><span class="medal">01</span><div><h2>{e(t(l, 'step_service'))}</h2><p>{e(t(l, 'choose_service'))}</p></div></div>
    <fieldset style="border:0;margin:0;padding:0"><legend class="sr">{e(t(l, 'choose_service'))}</legend><div class="pick">{pick}</div></fieldset>
+   <p class="hint pick-hint">{e(t(l, 'pick_hint'))}</p>
    <p class="err" id="e-service" role="alert"></p>
   </div>
 
   <div class="step" id="s2"><div class="step-h"><span class="medal">02</span><div><h2>{e(t(l, 'step_style'))}</h2><p>{e(t(l, 'style_step_sub'))}</p></div></div>
-   <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><div class="pills" id="var-choices"><span class="hint">{e(t(l, 'choose_service_first'))}</span></div></div>
+   <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><div class="pills" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div></div>
    <div class="grp" id="len-wrap"><span class="lab">{e(t(l, 'length_label'))}</span>{pills('length', ['len_short', 'len_medium', 'len_long', 'len_xlong'])}</div>
    <div class="grp" id="size-wrap"><span class="lab">{e(t(l, 'size_label'))}</span>{pills('size', ['size_small', 'size_medium', 'size_large'])}</div>
    <div class="grp"><span class="lab">{e(t(l, 'addons_label'))}</span><div class="pills" id="addon-choices"></div><p class="hint" id="addon-none">{e(t(l, 'addons_none'))}</p></div>

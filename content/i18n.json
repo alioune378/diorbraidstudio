@@ -223,7 +223,8 @@
     "meta_booking_desc": "Demandez votre rendez-vous en ligne chez Dior Braid Studio, studio privé de tressage à Laval. Une cliente à la fois ; Dior confirme chaque rendez-vous personnellement.",
     "meta_journal_desc": "Conseils d’entretien des tresses et des microlocs, préparation avant le rendez-vous : le journal de Dior Braid Studio à Laval.",
     "photo_choose": "Choisir une photo",
-    "avail_first": "Choisissez d’abord une prestation : le calendrier affichera ensuite les disponibilités de Dior."
+    "avail_first": "Choisissez d’abord une prestation : le calendrier affichera ensuite les disponibilités de Dior.",
+    "pick_hint": "Touchez une photo pour choisir votre prestation · faites glisser pour voir les 11 prestations."
   },
   "en": {
     "lang_name": "English",
@@ -449,6 +450,7 @@
     "meta_booking_desc": "Request your appointment online at Dior Braid Studio, a private braiding studio in Laval. One client at a time; Dior confirms every appointment personally.",
     "meta_journal_desc": "Braid and microlocs care tips and how to prepare for your appointment: the Dior Braid Studio journal, Laval.",
     "photo_choose": "Choose a photo",
-    "avail_first": "Choose a service first: the calendar will then show Dior’s available times."
+    "avail_first": "Choose a service first: the calendar will then show Dior’s available times.",
+    "pick_hint": "Tap a photo to choose your service · swipe to see all 11 services."
   }
 }
