@@ -150,7 +150,7 @@
     }
    }
   ],
-  "image": "/assets/work/men-cornrows-top-l.webp",
+  "image": "/assets/work/men-cornrows-top-p-l.webp",
   "headline": {
    "fr": "L’Excellence du Geste, <em>la Beauté du Détail</em>",
    "en": "Excellence in Every Gesture, <em>Beauty in Every Detail</em>"
@@ -168,7 +168,7 @@
     "fr": "Des microlocs pensées selon vos cheveux : tout commence par une consultation personnalisée, puis l’installation et l’entretien régulier.",
     "en": "Microlocs designed around your hair: it all starts with a personal consultation, then the installation and regular upkeep."
    },
-   "image": "/assets/work/micro-braids-curly-l.webp",
+   "image": "/assets/work/micro-braids-curly-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -288,7 +288,7 @@
     "fr": "Knotless braids et twists, de large à extra small : plus la tresse est fine, plus le travail est minutieux.",
     "en": "Knotless braids and twists, from large to extra small: the finer the braid, the more detailed the work."
    },
-   "image": "/assets/work/knotless-medium-parts-l.webp",
+   "image": "/assets/work/knotless-medium-parts-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -563,7 +563,7 @@
     "fr": "Les tresses Fulani, du jumbo à l’extra small, jusqu’au bob.",
     "en": "Fulani braids, from jumbo to extra small — bob included."
    },
-   "image": "/assets/work/knotless-copper-curls-l.webp",
+   "image": "/assets/work/knotless-copper-curls-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -687,7 +687,7 @@
     "fr": "Marley, Passion et Senegalese twists, pour un rendu souple et naturel.",
     "en": "Marley, Passion and Senegalese twists, for a soft, natural finish."
    },
-   "image": "/assets/work/twists-stitch-side-l.webp",
+   "image": "/assets/work/twists-stitch-side-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -775,7 +775,7 @@
     "fr": "Jumbo braids, soft locs et butterfly locs : du volume, de la légèreté et du style.",
     "en": "Jumbo braids, soft locs and butterfly locs: volume, lightness and style."
    },
-   "image": "/assets/work/blonde-boho-curls-l.webp",
+   "image": "/assets/work/blonde-boho-curls-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -946,7 +946,7 @@
     "fr": "Queues de cheval tressées, du large stitch à l’extra small.",
     "en": "Braided ponytails, from large stitch to extra small."
    },
-   "image": "/assets/work/box-braids-l.webp",
+   "image": "/assets/work/box-braids-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -1067,7 +1067,7 @@
     "fr": "Des coiffures douces et soignées pour les plus jeunes.",
     "en": "Gentle, neat styles for little ones."
    },
-   "image": "/assets/work/kids-curly-box-l.webp",
+   "image": "/assets/work/kids-curly-box-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -1166,7 +1166,7 @@
     "fr": "Cornrows, box braids, twists et retie de locs pour hommes.",
     "en": "Cornrows, box braids, twists and locs retie for men."
    },
-   "image": "/assets/work/men-stitch-cornrows-l.webp",
+   "image": "/assets/work/men-stitch-cornrows-p-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -1500,8 +1500,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/knotless-medium-parts-l.webp",
-    "thumb": "/assets/work/knotless-medium-parts-s.webp",
+    "image": "/assets/work/knotless-medium-parts-p-l.webp",
+    "thumb": "/assets/work/knotless-medium-parts-p-s.webp",
     "category": "braids",
     "caption": {
      "fr": "Knotless medium, séparations nettes",
@@ -1515,8 +1515,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/stitch-feedin-top-l.webp",
-    "thumb": "/assets/work/stitch-feedin-top-s.webp",
+    "image": "/assets/work/stitch-feedin-top-p-l.webp",
+    "thumb": "/assets/work/stitch-feedin-top-p-s.webp",
     "category": "cornrows",
     "caption": {
      "fr": "Nattes stitch vues de dessus",
@@ -1530,8 +1530,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/boho-knotless-curls-l.webp",
-    "thumb": "/assets/work/boho-knotless-curls-s.webp",
+    "image": "/assets/work/boho-knotless-curls-p-l.webp",
+    "thumb": "/assets/work/boho-knotless-curls-p-s.webp",
     "category": "braids",
     "caption": {
      "fr": "Boho knotless bouclées",
@@ -1545,8 +1545,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/twists-stitch-side-l.webp",
-    "thumb": "/assets/work/twists-stitch-side-s.webp",
+    "image": "/assets/work/twists-stitch-side-p-l.webp",
+    "thumb": "/assets/work/twists-stitch-side-p-s.webp",
     "category": "twists",
     "caption": {
      "fr": "Twists avec côté en stitch",
@@ -1560,8 +1560,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/boho-knotless-highlights-l.webp",
-    "thumb": "/assets/work/boho-knotless-highlights-s.webp",
+    "image": "/assets/work/boho-knotless-highlights-p-l.webp",
+    "thumb": "/assets/work/boho-knotless-highlights-p-s.webp",
     "category": "braids",
     "caption": {
      "fr": "Boho knotless méchées",
@@ -1575,8 +1575,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/stitch-spiral-l.webp",
-    "thumb": "/assets/work/stitch-spiral-s.webp",
+    "image": "/assets/work/stitch-spiral-p-l.webp",
+    "thumb": "/assets/work/stitch-spiral-p-s.webp",
     "category": "cornrows",
     "caption": {
      "fr": "Stitch braids en spirale",
@@ -1590,8 +1590,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/twists-parts-l.webp",
-    "thumb": "/assets/work/twists-parts-s.webp",
+    "image": "/assets/work/twists-parts-p-l.webp",
+    "thumb": "/assets/work/twists-parts-p-s.webp",
     "category": "twists",
     "caption": {
      "fr": "Twists, séparations nettes",
@@ -1605,8 +1605,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/men-cornrows-top-l.webp",
-    "thumb": "/assets/work/men-cornrows-top-s.webp",
+    "image": "/assets/work/men-cornrows-top-p-l.webp",
+    "thumb": "/assets/work/men-cornrows-top-p-s.webp",
     "category": "men",
     "caption": {
      "fr": "Cornrows homme",
@@ -1620,8 +1620,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/blonde-boho-curls-l.webp",
-    "thumb": "/assets/work/blonde-boho-curls-s.webp",
+    "image": "/assets/work/blonde-boho-curls-p-l.webp",
+    "thumb": "/assets/work/blonde-boho-curls-p-s.webp",
     "category": "fauxlocs",
     "caption": {
      "fr": "Boho knotless blondes bouclées",
@@ -1635,8 +1635,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/micro-braids-curly-l.webp",
-    "thumb": "/assets/work/micro-braids-curly-s.webp",
+    "image": "/assets/work/micro-braids-curly-p-l.webp",
+    "thumb": "/assets/work/micro-braids-curly-p-s.webp",
     "category": "locs",
     "caption": {
      "fr": "Micro-tresses bouclées",
@@ -1650,8 +1650,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/men-stitch-cornrows-l.webp",
-    "thumb": "/assets/work/men-stitch-cornrows-s.webp",
+    "image": "/assets/work/men-stitch-cornrows-p-l.webp",
+    "thumb": "/assets/work/men-stitch-cornrows-p-s.webp",
     "category": "men",
     "caption": {
      "fr": "Stitch cornrows homme",
@@ -1665,8 +1665,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/twists-ombre-l.webp",
-    "thumb": "/assets/work/twists-ombre-s.webp",
+    "image": "/assets/work/twists-ombre-p-l.webp",
+    "thumb": "/assets/work/twists-ombre-p-s.webp",
     "category": "twists",
     "caption": {
      "fr": "Twists ombrées",
@@ -1680,8 +1680,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/kids-curly-box-l.webp",
-    "thumb": "/assets/work/kids-curly-box-s.webp",
+    "image": "/assets/work/kids-curly-box-p-l.webp",
+    "thumb": "/assets/work/kids-curly-box-p-s.webp",
     "category": "kids",
     "caption": {
      "fr": "Box braids enfant, pointes bouclées",
@@ -1695,8 +1695,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/box-braids-l.webp",
-    "thumb": "/assets/work/box-braids-s.webp",
+    "image": "/assets/work/box-braids-p-l.webp",
+    "thumb": "/assets/work/box-braids-p-s.webp",
     "category": "braids",
     "caption": {
      "fr": "Box braids classiques",
@@ -1710,8 +1710,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/boho-knotless-parts-l.webp",
-    "thumb": "/assets/work/boho-knotless-parts-s.webp",
+    "image": "/assets/work/boho-knotless-parts-p-l.webp",
+    "thumb": "/assets/work/boho-knotless-parts-p-s.webp",
     "category": "braids",
     "caption": {
      "fr": "Boho knotless, séparations",
@@ -1725,8 +1725,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/mini-twists-l.webp",
-    "thumb": "/assets/work/mini-twists-s.webp",
+    "image": "/assets/work/mini-twists-p-l.webp",
+    "thumb": "/assets/work/mini-twists-p-s.webp",
     "category": "twists",
     "caption": {
      "fr": "Mini twists",
@@ -1740,8 +1740,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/men-cornrows-ponytail-l.webp",
-    "thumb": "/assets/work/men-cornrows-ponytail-s.webp",
+    "image": "/assets/work/men-cornrows-ponytail-p-l.webp",
+    "thumb": "/assets/work/men-cornrows-ponytail-p-s.webp",
     "category": "men",
     "caption": {
      "fr": "Cornrows & queue tressée",
@@ -1755,8 +1755,8 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/knotless-copper-curls-l.webp",
-    "thumb": "/assets/work/knotless-copper-curls-s.webp",
+    "image": "/assets/work/knotless-copper-curls-p-l.webp",
+    "thumb": "/assets/work/knotless-copper-curls-p-s.webp",
     "category": "fulani",
     "caption": {
      "fr": "Longueurs bouclées",
