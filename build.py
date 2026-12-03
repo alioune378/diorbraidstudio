@@ -1003,7 +1003,11 @@ def pm_from(s, l):
 def page_prices(l):
     P = PM[l]
     svcs = [s for s in svc_list() if any(v.get("status", "READY") == "READY" for v in s.get("variations", []))]
-    keys = "".join(f'<li class="rv"><span class="ki">{KEY_ICO[k]}</span><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>' for k, a, b in P["keys"])
+    klist = list(P["keys"])
+    pol = [tr(BK[k].get("text"), l) for k in ("deposit", "cancellation_policy") if ready(BK.get(k, {})) and tr(BK[k].get("text"), l)]
+    if pol:
+        klist.append(("check", "Dépôt & annulation" if l == "fr" else "Deposit & cancellation", " ".join(pol)))
+    keys = "".join(f'<li class="rv"><span class="ki">{KEY_ICO[k]}</span><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>' for k, a, b in klist)
     jump = "".join(f'<a href="#{s["id"]}" data-jump="{s["id"]}">{e(tr(s["name"], l))}</a>' for s in svcs)
     cats = []
     for i, s in enumerate(svcs):

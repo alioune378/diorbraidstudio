@@ -674,7 +674,7 @@ body{background:linear-gradient(rgba(251,245,234,.55),rgba(251,245,234,.55)),url
 /* ===== price menu (carte des tarifs) ===== */
 .pm-keys{padding:clamp(34px,5vw,60px) 0}
 .pm-keys .k{margin:0 0 22px}
-.pm-keys ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,34px)}
+.pm-keys ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(14px,2.4vw,34px)}
 .pm-keys li{display:flex;gap:16px;align-items:flex-start}
 .pm-keys .ki{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;border:1px solid rgba(235,207,146,.55);color:var(--gold-lt)}
 .pm-keys h3{font-family:var(--display);font-weight:500;font-size:21px;margin:2px 0 4px;color:#FBF1E0}

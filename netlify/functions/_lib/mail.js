@@ -33,7 +33,10 @@ function compose(kind, a) {
   const w = when(a, a.lang);
   const inline = ['received', 'declined', 'cancelled'].includes(kind) ? (w ? (a.lang === 'en' ? ` on ${w}` : ` le ${w}`) : '') : w;
   const body = L[kind][1].replace('{name}', a.name).replace('{service}', a.service_name).replace('{when}', inline);
-  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}\n\n${B.phone} · ${B.email}\n${L.sign}` };
+  const lang = a.lang === 'en' ? 'en' : 'fr', BK = SITE.booking || {};
+  const pol = ['deposit', 'cancellation_policy'].map(k => BK[k] && BK[k].status === 'READY' && BK[k].text && (BK[k].text[lang] || BK[k].text.fr)).filter(Boolean);
+  const policy = ['received', 'confirmed', 'rescheduled'].includes(kind) && pol.length ? '\n\n' + pol.join('\n') : '';
+  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${policy}\n\n${B.phone} · ${B.email}\n${L.sign}` };
 }
 function configured() { return !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM); }
 async function send(to, subject, text) {

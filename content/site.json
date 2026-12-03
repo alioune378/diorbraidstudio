@@ -53,17 +53,17 @@
   "scheduler_name": "Square Appointments",
   "scheduler_url": "",
   "deposit": {
-   "status": "PENDING",
+   "status": "READY",
    "text": {
-    "fr": "",
-    "en": ""
+    "fr": "Un dépôt de 30 $ est demandé pour chaque rendez-vous, par virement Interac, une fois votre rendez-vous confirmé par Dior.",
+    "en": "A $30 deposit is required for every appointment, by Interac e-Transfer, once Dior has confirmed your appointment."
    }
   },
   "cancellation_policy": {
-   "status": "PENDING",
+   "status": "READY",
    "text": {
-    "fr": "",
-    "en": ""
+    "fr": "Toute annulation ou modification doit être faite au moins 48 h avant le rendez-vous. Passé ce délai, le dépôt n’est pas remboursé.",
+    "en": "Any cancellation or change must be made at least 48 hours before the appointment. After that, the deposit is non-refundable."
    }
   }
  },
@@ -180,7 +180,7 @@
       "en": "Installation without extensions"
      },
      "price_cad": 600,
-     "duration_min": null,
+     "duration_min": 600,
      "kind": "install",
      "from": true
     },
@@ -191,7 +191,7 @@
       "en": "Installation with extensions"
      },
      "price_cad": 1300,
-     "duration_min": null,
+     "duration_min": 600,
      "kind": "install",
      "from": true
     },
@@ -202,7 +202,7 @@
       "en": "Retie — 4 weeks"
      },
      "price_cad": 130,
-     "duration_min": null,
+     "duration_min": 240,
      "kind": "retie",
      "weeks": 4
     },
@@ -213,7 +213,7 @@
       "en": "Retie — 6 weeks"
      },
      "price_cad": 160,
-     "duration_min": null,
+     "duration_min": 270,
      "kind": "retie",
      "weeks": 6
     },
@@ -224,7 +224,7 @@
       "en": "Retie — 8 weeks"
      },
      "price_cad": 190,
-     "duration_min": null,
+     "duration_min": 300,
      "kind": "retie",
      "weeks": 8
     }
@@ -300,7 +300,7 @@
       "en": "Large medium — knotless or twist"
      },
      "price_cad": 100,
-     "duration_min": null,
+     "duration_min": 180,
      "scale": 2
     },
     {
@@ -310,7 +310,7 @@
       "en": "Medium — knotless or twist"
      },
      "price_cad": 100,
-     "duration_min": null,
+     "duration_min": 240,
      "scale": 3
     },
     {
@@ -320,7 +320,7 @@
       "en": "Small medium — knotless or twist"
      },
      "price_cad": 120,
-     "duration_min": null,
+     "duration_min": 300,
      "scale": 4
     },
     {
@@ -330,7 +330,7 @@
       "en": "Small — knotless or twist"
      },
      "price_cad": 150,
-     "duration_min": null,
+     "duration_min": 330,
      "scale": 5
     },
     {
@@ -340,7 +340,7 @@
       "en": "Extra small — knotless or twist"
      },
      "price_cad": 200,
-     "duration_min": null,
+     "duration_min": 390,
      "scale": 6
     }
    ],
@@ -565,7 +565,7 @@
       "en": "Fulani jumbo"
      },
      "price_cad": 80,
-     "duration_min": null,
+     "duration_min": 150,
      "scale": 1
     },
     {
@@ -575,7 +575,7 @@
       "en": "Fulani medium"
      },
      "price_cad": 100,
-     "duration_min": null,
+     "duration_min": 210,
      "scale": 3
     },
     {
@@ -598,7 +598,7 @@
       "en": "Fulani small medium"
      },
      "price_cad": 120,
-     "duration_min": null,
+     "duration_min": 270,
      "scale": 4
     },
     {
@@ -608,7 +608,7 @@
       "en": "Small Fulani"
      },
      "price_cad": 120,
-     "duration_min": null,
+     "duration_min": 300,
      "scale": 5
     },
     {
@@ -1069,7 +1069,7 @@
       "en": "Twists / braids (no extensions)"
      },
      "price_cad": 90,
-     "duration_min": null
+     "duration_min": 90
     },
     {
      "status": "READY",
@@ -1078,7 +1078,7 @@
       "en": "Kid’s ponytail (no extensions)"
      },
      "price_cad": 90,
-     "duration_min": null
+     "duration_min": 150
     },
     {
      "status": "READY",
@@ -1087,7 +1087,7 @@
       "en": "Kid’s two ponytail braids (no extensions)"
      },
      "price_cad": 110,
-     "duration_min": null
+     "duration_min": 180
     },
     {
      "status": "READY",
@@ -1096,7 +1096,7 @@
       "en": "Kid’s Fulani"
      },
      "price_cad": 110,
-     "duration_min": null
+     "duration_min": 180
     },
     {
      "status": "READY",
@@ -1204,7 +1204,7 @@
       "en": "Medium locs retie"
      },
      "price_cad": 100,
-     "duration_min": null
+     "duration_min": 120
     }
    ],
    "duration_min": null,
