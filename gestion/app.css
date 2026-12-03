@@ -91,3 +91,4 @@ dialog::backdrop{background:rgba(20,11,7,.6)}
 }
 
 a.ghost{color:var(--esp)}
+.cardx.proposed{border-left:4px solid #7B5EA7}.badge.proposed{background:#ECE4F5;color:#5B3F86}.ev.proposed{background:#ECE4F5;outline:1px dashed #7B5EA7}

@@ -868,3 +868,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 #pick-first[hidden]{display:none}
 .pick-hint{margin:10px 0 0;font-family:var(--display);font-style:italic;color:var(--gold-txt)}
 #var-choices a.hint{color:var(--gold-txt);text-decoration:underline;text-underline-offset:3px}
+.done-ref{font-family:var(--label);letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--gold-txt);margin:6px 0 10px}.done-ref b{font-size:17px;color:var(--ink);letter-spacing:.16em}
+.summary .tax{font-size:13.5px;color:#CDB89C;margin:10px 0 0;line-height:1.4}
+.est-tax{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 0}

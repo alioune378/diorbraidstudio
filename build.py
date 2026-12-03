@@ -510,6 +510,7 @@ def page_services(l):
     <div class="est-col"><span class="medal">04</span><h3>{e(t(l, 'addons_label'))}</h3><p>{e(t(l, 'addons_optional'))}</p><div class="opts">{opts}</div></div>
    </div>
    <div class="est-foot"><button class="btn" type="submit">{CAL} {e(t(l, 'estimate_go'))} {ARR}</button><div class="meta"><span id="est-price">{e(t(l, 'price_pending'))}</span><span aria-hidden="true">|</span><span id="est-dur">{e(t(l, 'duration_pending'))}</span></div></div>
+   <p class="est-tax">{e(tax_note(l))}</p>
   </form>
  </div>
 </section>
@@ -525,6 +526,11 @@ def svc_payload(l):
                     "variations": [{"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from"))} for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
                     "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad")} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
+
+
+def tax_note(l):
+    tn = BK.get("tax_note", {})
+    return tr(tn.get("text"), l) if ready(tn) else ""
 
 
 def policies(l):
@@ -761,7 +767,7 @@ def page_booking(l):
    <p class="err" id="e-consent" role="alert"></p>
   </div>
  </form>
- <div class="result" id="done" hidden tabindex="-1"><span class="k" id="done-k">{e(t(l, 'status_request'))}</span><h2 id="done-h">{e(t(l, 'done_title'))}</h2><p id="done-p">{e(t(l, 'done_text'))}</p><div class="row"><a class="btn ghost" href="{url('home', l)}">{e(t(l, 'nav_home'))}</a></div></div>
+ <div class="result" id="done" hidden tabindex="-1"><span class="k" id="done-k">{e(t(l, 'status_request'))}</span><h2 id="done-h">{e(t(l, 'done_title'))}</h2><p class="done-ref" id="done-ref" hidden>{e(t(l, 'ref_label'))} <b></b></p><p id="done-p">{e(t(l, 'done_text'))}</p><div class="row"><a class="btn ghost" href="{url('home', l)}">{e(t(l, 'nav_home'))}</a></div></div>
  <div class="result" id="fail" hidden tabindex="-1"><h2>{e(t(l, 'fail_title'))}</h2><p>{e(t(l, 'fail_text'))}</p><div class="row"><a class="btn" id="mailto" href="sms:{B['phone_href']}">{SMS} {e(t(l, 'send_by_text'))}</a><a class="btn ghost" href="tel:{B['phone_href']}">{e(B['phone'])}</a></div></div>
  </div>
  <aside class="summary esp" aria-live="polite">
@@ -769,6 +775,7 @@ def page_booking(l):
   <span class="status" id="sum-status">{e(t(l, 'status_request'))}</span>
   <dl id="sum">{sumrows}</dl>
   <div class="money"><div>{TAG}<span><b id="sum-price">{e(t(l, 'price_pending'))}</b><small>{e(t(l, 'price_pending_alt'))}</small></span></div><div>{HOUR}<span><b id="sum-dur">{e(t(l, 'duration_pending'))}</b><small>{e(t(l, 'duration_pending_alt'))}</small></span></div></div>
+  <p class="tax">{e(tax_note(l))}</p>
   <div class="actions">
    <button class="btn" type="submit" form="bk" id="send">{CAL} {e(t(l, 'send'))} {ARR}</button>
    {f'<a class="btn ghost" id="wa" href="{wa}" rel="noopener">WhatsApp</a>' if wa else ''}
@@ -1030,7 +1037,7 @@ def page_prices(l):
  <div class="pm-body">{body}{f'<ul class="pm-notes">{notes}</ul>' if notes else ''}</div>
 </section>""")
     return phero(l, P["kicker"], P["title"], P["sub"], P["intro"],
-                 f'<div class="hero-cta"><a class="btn" href="#carte">{e(P["kicker"])} {ARR}</a><span class="loc">{TAG} {e(P["cad"])}</span></div>', STUDIO_ARCH(l)) + f"""
+                 f'<div class="hero-cta"><a class="btn" href="#carte">{e(P["kicker"])} {ARR}</a><span class="loc">{TAG} {e(tax_note(l) or P["cad"])}</span></div>', STUDIO_ARCH(l)) + f"""
 {PM_DEFS}
 <section class="pm-keys esp"><div class="wrap">
  <h2 class="k">{e(P['keys_t'])}</h2>

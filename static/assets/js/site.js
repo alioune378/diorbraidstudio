@@ -323,6 +323,24 @@
 
   // ---- submit: booking API first (server-side availability + double-booking protection), then Netlify Form (notification + photo)
   var sending = false;
+  function newKey() { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  var reqKey = newKey(); // one key per filled-in form: a double tap or retry never creates a second request
+  form.addEventListener('change', function (ev) { if (!sending && ev.target.name !== 'consent') reqKey = newKey(); });
+  // inspiration photo: resized in the browser (max 1600 px, JPEG) and stored privately with the request
+  function photoData(file) {
+    return new Promise(function (res) {
+      if (!file) return res('');
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = d.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        try { res(c.toDataURL('image/jpeg', 0.82)); } catch (e) { res(''); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(''); };
+      img.src = url;
+    });
+  }
   form.addEventListener('submit', function (ev) {
     ev.preventDefault(); tried = true;
     if (sending) return;
@@ -332,11 +350,16 @@
     form.elements.summary.value = summaryText();
     var btn = d.getElementById('send'), label = btn.innerHTML;
     sending = true; btn.disabled = true; btn.textContent = T.sending;
-    var s = svc(), payload = {
+    var s = svc(), file = $('inspiration').files[0];
+    photoData(file).then(function (pd) { submitNow(s, pd); });
+  });
+  function submitNow(s, pd) {
+    var btn = d.getElementById('send'), label = btn.innerHTML;
+    var payload = {
       service: s.id, variation: val('variation'), style: val('style'), length: val('length'), size: val('size'), addons: checked('addons'),
       date: mode === 'slots' ? slotDate : d.getElementById('f-date').value, time: mode === 'slots' ? slotTime : '', time_pref: mode === 'slots' ? '' : val('time_pref'),
       name: val('name'), phone: val('phone'), email: val('email'), contact_pref: val('contact_pref'), notes: val('notes'),
-      consent: $('consent').checked, lang: L, photo: !!$('inspiration').files[0], company: val('company')
+      consent: $('consent').checked, lang: L, photo: !!pd, photo_data: pd || undefined, company: val('company'), request_key: reqKey
     };
     function done() { sending = false; btn.disabled = false; btn.innerHTML = label; }
     fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -349,18 +372,21 @@
         form.elements.booking_status.value = stored ? res.j.status : 'not-stored';
         form.elements.booking_id.value = res.j.id || '';
         var fd = new FormData(form);
-        if (!$('inspiration').files[0]) fd.delete('inspiration');
+        fd.delete('inspiration'); // the photo is stored privately with the request, not in the notification
+        var ref = stored ? res.j.ref : '';
         var ctl = 'AbortController' in window ? new AbortController() : null, timer = setTimeout(function () { ctl && ctl.abort(); }, 45000);
         return fetch(location.pathname, { method: 'POST', body: fd, signal: ctl ? ctl.signal : undefined })
-          .then(function (r) { clearTimeout(timer); if (!r.ok && !stored) throw 0; show('done', confirmed); })
-          .catch(function () { clearTimeout(timer); if (stored) show('done', confirmed); else show('fail'); })
+          .then(function (r) { clearTimeout(timer); if (!r.ok && !stored) throw 0; show('done', confirmed, ref); })
+          .catch(function () { clearTimeout(timer); if (stored) show('done', confirmed, ref); else show('fail'); })
           .then(done);
       });
-  });
-  function show(id, confirmed) {
+  }
+  function show(id, confirmed, ref) {
     var el = d.getElementById(id);
     if (id === 'done') {
       form.hidden = true; d.getElementById('fail').hidden = true; mb && mb.classList.remove('show');
+      var rf = d.getElementById('done-ref');
+      if (ref && rf) { rf.hidden = false; rf.querySelector('b').textContent = ref; }
       if (confirmed) { d.getElementById('done-k').textContent = T.status_confirmed; d.getElementById('done-h').textContent = T.done_title_confirmed; d.getElementById('done-p').textContent = T.done_text_confirmed; d.getElementById('sum-status').textContent = T.status_confirmed; }
     }
     if (id === 'fail') d.getElementById('mailto').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());

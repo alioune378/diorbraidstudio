@@ -8,12 +8,24 @@ exports.handler = async (event) => {
   const b = parse(event); if (!b) return json(400, { error: 'json' });
   if (b.company) return json(200, { ok: true, status: 'pending' }); // honeypot
   const { errs, data } = core.validateRequest(b);
+  // inspiration photo (resized in the browser): JPEG/PNG/WebP data URL, max ~3 MB
+  let photo = null;
+  if (b.photo_data) {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.photo_data));
+    if (!m || m[2].length > 4200000) errs.push('photo'); else photo = { type: m[1], data: m[2] };
+  }
   if (errs.length) return json(422, { error: 'invalid', fields: errs });
+  const key = /^[a-z0-9]{12,40}$/i.test(b.request_key || '') ? b.request_key : '';
   try {
     const st = S.store(event);
+    if (key) { // same submission sent twice (double tap, retry): answer with the first result, store nothing new
+      const prev = await st.get('idem/' + key, { type: 'json' });
+      if (prev) return json(200, Object.assign({ duplicate: true }, prev));
+    }
     const settings = core.mergeSettings(await S.getSettings(st));
     const slotsMode = core.hasHours(settings);
     const a = Object.assign({ id: S.newId(), created: new Date().toISOString(), status: 'pending', history: [] }, data);
+    a.ref = core.refOf(a.id);
     a.duration = core.serviceDuration(a.service, a.variation);
     if (slotsMode) {
       if (!a.date || !a.time) return json(422, { error: 'invalid', fields: ['slot'] });
@@ -29,10 +41,13 @@ exports.handler = async (event) => {
       a.locks = [];
     }
     a.history.push({ at: a.created, what: a.status === 'confirmed' ? 'booked' : 'requested' });
+    if (photo) { await st.setJSON('photo/' + a.id, photo); a.photo = true; }
     await st.setJSON('appt/' + a.id, a);
+    const res = { ok: true, id: a.id, ref: a.ref, status: a.status, mode: slotsMode ? 'slots' : 'preference' };
+    if (key) await st.setJSON('idem/' + key, res);
     const emailed = await mail.notifyClient(a.status === 'confirmed' ? 'confirmed' : 'received', a);
     await mail.notifyOwner(a);
-    return json(200, { ok: true, id: a.id, status: a.status, mode: slotsMode ? 'slots' : 'preference', emailed });
+    return json(200, Object.assign({ emailed }, res));
   } catch (e) {
     console.error(e);
     return json(503, { error: 'unavailable' });

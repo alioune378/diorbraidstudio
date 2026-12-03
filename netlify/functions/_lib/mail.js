@@ -9,6 +9,7 @@ const T = {
     declined: ['Votre demande de rendez-vous', 'Bonjour {name}, Dior n’est malheureusement pas disponible pour « {service} »{when}. N’hésitez pas à proposer une autre date.'],
     rescheduled: ['Votre rendez-vous a été déplacé', 'Bonjour {name}, votre rendez-vous « {service} » a été déplacé au {when}.'],
     cancelled: ['Votre rendez-vous est annulé', 'Bonjour {name}, votre rendez-vous « {service} »{when} est annulé. Contactez Dior pour en fixer un autre.'],
+    proposed: ['Dior vous propose un autre horaire', 'Bonjour {name}, Dior n’est pas disponible au moment demandé pour « {service} » et vous propose le {when}. Répondez par texto ou appelez pour accepter ; le créneau vous est réservé en attendant.'],
     reminder: ['Rappel : votre rendez-vous de demain', 'Bonjour {name}, petit rappel : votre rendez-vous « {service} » a lieu le {when}. À demain !'],
     sign: 'Dior Braid Studio — Laval, Québec'
   },
@@ -18,6 +19,7 @@ const T = {
     declined: ['About your appointment request', 'Hello {name}, unfortunately Dior is not available for “{service}”{when}. Feel free to suggest another date.'],
     rescheduled: ['Your appointment has been moved', 'Hello {name}, your “{service}” appointment has been moved to {when}.'],
     cancelled: ['Your appointment is cancelled', 'Hello {name}, your “{service}” appointment{when} has been cancelled. Contact Dior to book another time.'],
+    proposed: ['Dior suggests another time', 'Hello {name}, Dior is not available at the requested time for “{service}” and suggests {when} instead. Reply by text or call to accept; the slot is held for you in the meantime.'],
     reminder: ['Reminder: your appointment tomorrow', 'Hello {name}, a quick reminder: your “{service}” appointment is on {when}. See you tomorrow!'],
     sign: 'Dior Braid Studio — Laval, Québec'
   }
@@ -36,7 +38,10 @@ function compose(kind, a) {
   const lang = a.lang === 'en' ? 'en' : 'fr', BK = SITE.booking || {};
   const pol = ['deposit', 'cancellation_policy'].map(k => BK[k] && BK[k].status === 'READY' && BK[k].text && (BK[k].text[lang] || BK[k].text.fr)).filter(Boolean);
   const policy = ['received', 'confirmed', 'rescheduled'].includes(kind) && pol.length ? '\n\n' + pol.join('\n') : '';
-  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${policy}\n\n${B.phone}\n${L.sign}` };
+  const money = v => lang === 'en' ? '$' + v + ' CAD' : v + ' $ CA';
+  const ref = a.ref ? (lang === 'en' ? '\nReference: ' : '\nRéférence : ') + a.ref : '';
+  const price = a.price_confirmed != null && ['confirmed', 'rescheduled', 'proposed'].includes(kind) ? (lang === 'en' ? '\nConfirmed price: ' : '\nTarif confirmé : ') + money(a.price_confirmed) : '';
+  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${ref}${price}${policy}\n\n${B.phone}\n${L.sign}` };
 }
 function configured() { return !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM); }
 async function send(to, subject, text) {
@@ -53,9 +58,9 @@ async function notifyClient(kind, a) { if (!a.email) return false; const m = com
 async function notifyOwner(a) {
   const to = process.env.OWNER_EMAIL; // set privately in Netlify env vars (never in the public repo)
   if (!to) return false;
-  const lines = [`Nouvelle demande — ${a.service_name}${a.variation ? ' / ' + a.variation : ''}`, `Cliente : ${a.name}`, `Tél : ${a.phone || '—'} · Courriel : ${a.email || '—'}`,
+  const lines = [`Nouvelle demande ${a.ref || ''} — ${a.service_name}${a.variation ? ' / ' + a.variation : ''}`, `Cliente : ${a.name}`, `Tél : ${a.phone || '—'} · Courriel : ${a.email || '—'}`,
     `Date : ${a.date || '—'} ${a.time || a.time_pref || ''}`, `Style : ${a.style || '—'}`, `Longueur / taille : ${a.length || '—'} / ${a.size || '—'}`,
-    `Options : ${(a.addons || []).join(', ') || '—'}`, `Statut : ${a.status}`, '', `Gérer : ${B.site_url}/gestion/`];
-  return send(to, `Nouvelle demande de rendez-vous — ${a.name}`, lines.join('\n'));
+    `Options : ${(a.addons || []).join(', ') || '—'}`, `Photo : ${a.photo ? 'oui (voir le tableau de bord)' : 'non'}`, `Statut : ${a.status}`, '', `Gérer : ${B.site_url}/gestion/`];
+  return send(to, `Nouvelle demande de rendez-vous ${a.ref || ''} — ${a.name}`, lines.join('\n'));
 }
 module.exports = { compose, configured, notifyClient, notifyOwner, when };

@@ -54,7 +54,7 @@ function busyIntervals(appts, blocks, settings, ignoreId) {
   const out = [];
   for (const a of appts) {
     if (a.id === ignoreId || !a.date || !a.time) continue;
-    if (a.status === 'confirmed') out.push([abs(a.date, toMin(a.time)), abs(a.date, toMin(a.time)) + Number(a.duration || settings.step) + Number(settings.buffer || 0)]);
+    if (a.status === 'confirmed' || a.status === 'proposed') out.push([abs(a.date, toMin(a.time)), abs(a.date, toMin(a.time)) + Number(a.duration || settings.step) + Number(settings.buffer || 0)]);
     else if (a.status === 'pending') out.push([abs(a.date, toMin(a.time)), abs(a.date, toMin(a.time)) + Number(a.duration || settings.step)]);
   }
   for (const b of blocks) {
@@ -129,9 +129,10 @@ function validateRequest(b) {
       addons: Array.isArray(b.addons) ? b.addons.map(x => clean(x, 80)).slice(0, 10) : [],
       date: isDate(b.date) ? b.date : '', time: isTime(b.time) ? b.time : '', time_pref: clean(b.time_pref, 40),
       name, phone, email, contact_pref: clean(b.contact_pref, 40), notes: clean(b.notes, 1500), lang,
-      photo: !!b.photo
+      photo: !!(b.photo || b.photo_data)
     }
   };
 }
 
-module.exports = { TZ, DEFAULT_SETTINGS, mergeSettings, hasHours, availability, slotIsAvailable, lockKeys, validateRequest, serviceDuration, service, services, toMin, fromMin, isDate, isTime, addDays, nowLocal, clean, busyIntervals, overlaps, abs };
+function refOf(id) { return 'DB-' + String(id || '').slice(-8, -2).toUpperCase(); }
+module.exports = { refOf, TZ, DEFAULT_SETTINGS, mergeSettings, hasHours, availability, slotIsAvailable, lockKeys, validateRequest, serviceDuration, service, services, toMin, fromMin, isDate, isTime, addDays, nowLocal, clean, busyIntervals, overlaps, abs };

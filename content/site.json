@@ -65,6 +65,13 @@
     "fr": "Toute annulation ou modification doit être faite au moins 48 h avant le rendez-vous. Passé ce délai, le dépôt n’est pas remboursé.",
     "en": "Any cancellation or change must be made at least 48 hours before the appointment. After that, the deposit is non-refundable."
    }
+  },
+  "tax_note": {
+   "status": "READY",
+   "text": {
+    "fr": "Prix en dollars canadiens ($ CA). Aucune taxe (TPS/TVQ) n’est ajoutée.",
+    "en": "Prices in Canadian dollars (CAD). No sales tax (GST/QST) is added."
+   }
   }
  },
  "home": {
@@ -281,7 +288,7 @@
     "fr": "Knotless braids et twists, de large à extra small : plus la tresse est fine, plus le travail est minutieux.",
     "en": "Knotless braids and twists, from large to extra small: the finer the braid, the more detailed the work."
    },
-   "image": "/assets/work/boho-knotless-parts-l.webp",
+   "image": "/assets/work/knotless-medium-parts-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -406,7 +413,7 @@
     "fr": "Stitch braids nettes et graphiques, lemonade braids et nattes pour perruque.",
     "en": "Clean, graphic stitch braids, lemonade braids and cornrows for wigs."
    },
-   "image": "/assets/work/stitch-spiral-l.webp",
+   "image": "/assets/work/stitch-spiral-buns-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -680,7 +687,7 @@
     "fr": "Marley, Passion et Senegalese twists, pour un rendu souple et naturel.",
     "en": "Marley, Passion and Senegalese twists, for a soft, natural finish."
    },
-   "image": "/assets/work/twists-parts-l.webp",
+   "image": "/assets/work/twists-stitch-side-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -1463,6 +1470,96 @@
    {
     "status": "READY",
     "inspiration": false,
+    "image": "/assets/work/stitch-spiral-buns-l.webp",
+    "thumb": "/assets/work/stitch-spiral-buns-s.webp",
+    "category": "cornrows",
+    "caption": {
+     "fr": "Stitch braids et chignons en spirale",
+     "en": "Stitch braids with spiral buns"
+    },
+    "alt": {
+     "fr": "Stitch braids et chignons en spirale — réalisation de Dior",
+     "en": "Stitch braids with spiral buns — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/knotless-stitch-front-l.webp",
+    "thumb": "/assets/work/knotless-stitch-front-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Knotless longues, devant en stitch",
+     "en": "Long knotless with stitch front"
+    },
+    "alt": {
+     "fr": "Knotless longues, devant en stitch — réalisation de Dior",
+     "en": "Long knotless with stitch front — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/knotless-medium-parts-l.webp",
+    "thumb": "/assets/work/knotless-medium-parts-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Knotless medium, séparations nettes",
+     "en": "Medium knotless with clean parts"
+    },
+    "alt": {
+     "fr": "Knotless medium, séparations nettes — réalisation de Dior",
+     "en": "Medium knotless with clean parts — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/stitch-feedin-top-l.webp",
+    "thumb": "/assets/work/stitch-feedin-top-s.webp",
+    "category": "cornrows",
+    "caption": {
+     "fr": "Nattes stitch vues de dessus",
+     "en": "Stitch cornrows, top view"
+    },
+    "alt": {
+     "fr": "Nattes stitch vues de dessus — réalisation de Dior",
+     "en": "Stitch cornrows, top view — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/boho-knotless-curls-l.webp",
+    "thumb": "/assets/work/boho-knotless-curls-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Boho knotless bouclées",
+     "en": "Curly boho knotless"
+    },
+    "alt": {
+     "fr": "Boho knotless bouclées — réalisation de Dior",
+     "en": "Curly boho knotless — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/twists-stitch-side-l.webp",
+    "thumb": "/assets/work/twists-stitch-side-s.webp",
+    "category": "twists",
+    "caption": {
+     "fr": "Twists avec côté en stitch",
+     "en": "Twists with a stitched side"
+    },
+    "alt": {
+     "fr": "Twists avec côté en stitch — réalisation de Dior",
+     "en": "Twists with a stitched side — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
     "image": "/assets/work/boho-knotless-highlights-l.webp",
     "thumb": "/assets/work/boho-knotless-highlights-s.webp",
     "category": "braids",
@@ -1533,21 +1630,6 @@
     "alt": {
      "fr": "Boho knotless blondes bouclées — réalisation de Dior",
      "en": "Blonde curly boho knotless — styled by Dior"
-    }
-   },
-   {
-    "status": "READY",
-    "inspiration": false,
-    "image": "/assets/work/knotless-copper-back-l.webp",
-    "thumb": "/assets/work/knotless-copper-back-s.webp",
-    "category": "braids",
-    "caption": {
-     "fr": "Boho knotless cuivrées",
-     "en": "Copper boho knotless"
-    },
-    "alt": {
-     "fr": "Boho knotless cuivrées — réalisation de Dior",
-     "en": "Copper boho knotless — styled by Dior"
     }
    },
    {
@@ -1658,21 +1740,6 @@
    {
     "status": "READY",
     "inspiration": false,
-    "image": "/assets/work/boho-knotless-copper-mirror-l.webp",
-    "thumb": "/assets/work/boho-knotless-copper-mirror-s.webp",
-    "category": "braids",
-    "caption": {
-     "fr": "Boho knotless cuivre & caramel",
-     "en": "Copper & caramel boho knotless"
-    },
-    "alt": {
-     "fr": "Boho knotless cuivre & caramel — réalisation de Dior",
-     "en": "Copper & caramel boho knotless — styled by Dior"
-    }
-   },
-   {
-    "status": "READY",
-    "inspiration": false,
     "image": "/assets/work/men-cornrows-ponytail-l.webp",
     "thumb": "/assets/work/men-cornrows-ponytail-s.webp",
     "category": "men",
@@ -1698,21 +1765,6 @@
     "alt": {
      "fr": "Longueurs bouclées — réalisation de Dior",
      "en": "Curly lengths — styled by Dior"
-    }
-   },
-   {
-    "status": "READY",
-    "inspiration": false,
-    "image": "/assets/work/twists-side-l.webp",
-    "thumb": "/assets/work/twists-side-s.webp",
-    "category": "twists",
-    "caption": {
-     "fr": "Twists, vue de profil",
-     "en": "Twists, side view"
-    },
-    "alt": {
-     "fr": "Twists, vue de profil — réalisation de Dior",
-     "en": "Twists, side view — styled by Dior"
     }
    }
   ]

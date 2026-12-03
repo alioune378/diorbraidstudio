@@ -6,7 +6,7 @@
   var view = 'week', cursor = today();
   var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  var STATUS = { pending: 'En attente', confirmed: 'Confirmé', declined: 'Refusé', cancelled: 'Annulé' };
+  var STATUS = { pending: 'En attente', proposed: 'Horaire proposé', confirmed: 'Confirmé', declined: 'Refusé', cancelled: 'Annulé' };
 
   function today() { var n = new Date(); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -57,25 +57,28 @@
     });
   }
   function svcName(id) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
-  function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
+  function svcVar(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0] || null : null; }
+  function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
   function renderAll() { renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); }
 
   // ---------------------------------------------------------------- messages to clients
   function msgText(a, kind) {
     var en = a.lang === 'en', when = a.date ? fmtDate(a.date, true) + (a.time ? (en ? ' at ' + a.time : ' à ' + fmtT(a.time)) : '') : '';
     var M = en ? {
-      confirm: 'Hello ' + a.name + ', your ' + a.service_name + ' appointment at Dior Braid Studio is confirmed for ' + when + '. See you soon!',
+      confirm: 'Hello ' + a.name + ', your ' + a.service_name + ' appointment at Dior Braid Studio is confirmed for ' + when + '.' + (a.price_confirmed != null ? ' Price: $' + a.price_confirmed + ' CAD.' : '') + ' Please send the $30 deposit by Interac e-Transfer to 438-922-9243 (deducted from the price). See you soon!',
+      propose: 'Hello ' + a.name + ', thank you for your ' + a.service_name + ' request. I am not available at that time, but I can offer you ' + when + '. Does that work for you?' + (a.price_confirmed != null ? ' Price: $' + a.price_confirmed + ' CAD.' : ''),
       decline: 'Hello ' + a.name + ', thank you for your request. Unfortunately I am not available' + (when ? ' on ' + when : '') + '. Could you suggest another date?',
       info: 'Hello ' + a.name + ', this is Dior from Dior Braid Studio about your ' + a.service_name + ' request.'
     } : {
-      confirm: 'Bonjour ' + a.name + ', votre rendez-vous « ' + a.service_name + ' » chez Dior Braid Studio est confirmé le ' + when + '. À bientôt !',
+      confirm: 'Bonjour ' + a.name + ', votre rendez-vous « ' + a.service_name + ' » chez Dior Braid Studio est confirmé le ' + when + '.' + (a.price_confirmed != null ? ' Tarif : ' + a.price_confirmed + ' $.' : '') + ' Merci d’envoyer le dépôt de 30 $ par virement Interac au 438 922-9243 (déduit du prix). À bientôt !',
+      propose: 'Bonjour ' + a.name + ', merci pour votre demande « ' + a.service_name + ' ». Je ne suis pas disponible à ce moment-là, mais je peux vous proposer le ' + when + '. Est-ce que cela vous convient ?' + (a.price_confirmed != null ? ' Tarif : ' + a.price_confirmed + ' $.' : ''),
       decline: 'Bonjour ' + a.name + ', merci pour votre demande. Malheureusement, je ne suis pas disponible' + (when ? ' le ' + when : '') + '. Pourriez-vous proposer une autre date ?',
       info: 'Bonjour ' + a.name + ', c’est Dior de Dior Braid Studio au sujet de votre demande « ' + a.service_name + ' ».'
     };
     return M[kind] || M.info;
   }
   function msgButtons(a, kind) {
-    var txt = msgText(a, kind || (a.status === 'confirmed' ? 'confirm' : 'info')), ph = (a.phone || '').replace(/[^\d+]/g, ''), out = '';
+    var txt = msgText(a, kind || (a.status === 'confirmed' ? 'confirm' : a.status === 'proposed' ? 'propose' : 'info')), ph = (a.phone || '').replace(/[^\d+]/g, ''), out = '';
     if (ph) { var intl = ph.replace(/^\+/, ''); if (intl.length === 10) intl = '1' + intl;
       out += '<a class="ghost sm" href="sms:' + esc(ph) + '?&body=' + encodeURIComponent(txt) + '">Texto</a>';
       out += '<a class="ghost sm" href="https://wa.me/' + intl + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">WhatsApp</a>';
@@ -87,19 +90,21 @@
   // ---------------------------------------------------------------- requests
   function apptCard(a, full) {
     var when = a.date ? fmtDate(a.date, true) + (a.time ? ' · ' + fmtT(a.time) : (a.time_pref ? ' · ' + esc(a.time_pref) + ' (souhait)' : ' (date souhaitée)')) : 'Date non précisée';
-    var rows = [['Cliente', a.name], ['Téléphone', a.phone], ['Courriel', a.email], ['Préférence', a.contact_pref], ['Style', [a.variation, a.style].filter(Boolean).join(' — ')],
-      ['Longueur / taille', [a.length, a.size].filter(Boolean).join(' / ')], ['Options', (a.addons || []).join(', ')], ['Photo', a.photo ? 'Oui — voir le courriel Netlify Forms' : ''],
-      ['Message', a.notes], ['Durée', a.status === 'confirmed' ? dur(a.duration) : ''], ['Langue', a.lang === 'en' ? 'English' : 'Français'], ['Note privée', a.owner_note]];
+    var rows = [['Référence', a.ref], ['Cliente', a.name], ['Téléphone', a.phone], ['Courriel', a.email], ['Préférence', a.contact_pref], ['Style', [a.variation, a.style].filter(Boolean).join(' — ')],
+      ['Longueur / taille', [a.length, a.size].filter(Boolean).join(' / ')], ['Options', (a.addons || []).join(', ')], ['Photo', a.photo ? 'Oui' : (a.photo_deleted ? 'Supprimée' : '')], ['Tarif confirmé', a.price_confirmed != null ? a.price_confirmed + ' $' : ''],
+      ['Message', a.notes], ['Durée', (a.status === 'confirmed' || a.status === 'proposed') ? dur(a.duration) : ''], ['Langue', a.lang === 'en' ? 'English' : 'Français'], ['Note privée', a.owner_note]];
     var acts = '';
-    if (a.status === 'pending') acts = '<button class="gold sm" data-act="confirm" data-id="' + a.id + '">Confirmer</button><button class="ghost sm danger" data-act="decline" data-id="' + a.id + '">Refuser</button>';
+    if (a.status === 'pending') acts = '<button class="gold sm" data-act="confirm" data-id="' + a.id + '">Confirmer</button><button class="ghost sm" data-act="propose" data-id="' + a.id + '">Proposer un autre horaire</button><button class="ghost sm danger" data-act="decline" data-id="' + a.id + '">Refuser</button>';
+    if (a.status === 'proposed') acts = '<button class="gold sm" data-act="confirm" data-id="' + a.id + '">Confirmer (acceptée)</button><button class="ghost sm" data-act="propose" data-id="' + a.id + '">Changer la proposition</button><button class="ghost sm danger" data-act="decline" data-id="' + a.id + '">Refuser</button>';
     if (a.status === 'confirmed') acts = '<button class="ghost sm" data-act="reschedule" data-id="' + a.id + '">Déplacer</button><button class="ghost sm danger" data-act="cancel" data-id="' + a.id + '">Annuler</button>';
+    if (a.photo) acts += '<button class="ghost sm" data-act="photo" data-id="' + a.id + '">Voir la photo</button>';
     acts += '<button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>';
     return '<article class="cardx ' + a.status + '"><div class="row-between" style="margin:0"><h3>' + esc(a.service_name || svcName(a.service)) + '</h3><span class="badge ' + a.status + '">' + STATUS[a.status] + '</span></div>' +
       '<div class="meta">' + when + '</div><dl class="kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       '<div class="acts">' + acts + msgButtons(a) + '</div></article>';
   }
   function renderReq() {
-    var list = DATA.appointments.filter(function (a) { return a.status === 'pending'; });
+    var list = DATA.appointments.filter(function (a) { return a.status === 'pending' || a.status === 'proposed'; });
     d.getElementById('c-req').textContent = list.length;
     d.getElementById('req-list').innerHTML = list.length ? list.map(function (a) { return apptCard(a); }).join('') : '<p class="empty">Aucune demande en attente.</p>';
   }
@@ -111,7 +116,7 @@
     var m = cursor.slice(0, 7); return [m + '-01', m + '-' + p2(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate())];
   }
   function evsOn(ds) {
-    var a = DATA.appointments.filter(function (x) { return x.date === ds && (x.status === 'confirmed' || x.status === 'pending'); })
+    var a = DATA.appointments.filter(function (x) { return x.date === ds && (x.status === 'confirmed' || x.status === 'pending' || x.status === 'proposed'); })
       .sort(function (x, y) { return (x.time || '99').localeCompare(y.time || '99'); });
     var b = DATA.blocks.filter(function (x) { return ds >= x.date && ds <= (x.end_date || x.date); });
     return { a: a, b: b };
@@ -231,15 +236,20 @@
     var b = ev.target.closest('[data-act]'); if (!b) return;
     var a = find(b.getAttribute('data-id')), act = b.getAttribute('data-act'); if (!a) return;
     if (d.getElementById('dlg').open) d.getElementById('dlg').close();
-    if (act === 'confirm' || act === 'reschedule') {
-      var dv = a.duration || svcDur(a.service, a.variation) || '';
-      dialog('<h2>' + (act === 'confirm' ? 'Confirmer' : 'Déplacer') + ' — ' + esc(a.name) + '</h2><p class="small">' + esc(a.service_name) + (a.time_pref ? ' · souhait : ' + esc(a.time_pref) : '') + '</p>' +
+    if (act === 'photo') {
+      api('GET', 'photo', null, '&id=' + encodeURIComponent(a.id)).then(function (j) { if (j.data) dialog('<h2>Photo — ' + esc(a.name) + '</h2><img alt="Photo d’inspiration" style="max-width:100%;border-radius:12px" src="data:' + esc(j.type) + ';base64,' + j.data + '">', null); else toast('Photo introuvable.'); });
+      return;
+    }
+    if (act === 'confirm' || act === 'reschedule' || act === 'propose') {
+      var dv = a.duration || svcDur(a.service, a.variation) || '', sv = svcVar(a.service, a.variation), pv = a.price_confirmed != null ? a.price_confirmed : (sv && sv.price_cad != null ? sv.price_cad : '');
+      dialog('<h2>' + (act === 'confirm' ? 'Confirmer' : act === 'propose' ? 'Proposer un autre horaire' : 'Déplacer') + ' — ' + esc(a.name) + '</h2><p class="small">' + esc(a.service_name) + (a.time_pref ? ' · souhait : ' + esc(a.time_pref) : '') + '</p>' +
         '<label>Date<input type="date" name="date" required value="' + (a.date || '') + '"></label><label>Heure<input type="time" name="time" required value="' + (a.time || '') + '"></label>' +
         '<label>Durée réelle (minutes)<input type="number" name="duration" min="15" max="720" step="15" required value="' + dv + '" placeholder="ex. 240"></label>' +
+        '<label>Tarif confirmé ($ CA, facultatif)<input type="number" name="price" min="0" max="5000" step="1" value="' + pv + '"></label>' +
         '<p class="small">Le créneau est vérifié : impossible de réserver deux clientes en même temps.</p>',
         function (f) {
-          return api('POST', act, { id: a.id, date: f.date.value, time: f.time.value, duration: +f.duration.value }).then(function (j) {
-            if (j.ok) { toast(act === 'confirm' ? 'Rendez-vous confirmé' + (j.emailed ? ' — courriel envoyé.' : '. Prévenez la cliente avec Texto / WhatsApp.') : 'Rendez-vous déplacé.'); load().then(function () { if (!j.emailed) dialog('<h2>Prévenir ' + esc(a.name) + '</h2><div class="acts">' + msgButtons(j.appointment, 'confirm') + '</div>', null); }); return true; }
+          return api('POST', act, { id: a.id, date: f.date.value, time: f.time.value, duration: +f.duration.value, price: f.price.value === '' ? '' : +f.price.value }).then(function (j) {
+            if (j.ok) { toast((act === 'confirm' ? 'Rendez-vous confirmé' : act === 'propose' ? 'Horaire proposé (créneau réservé en attendant)' : 'Rendez-vous déplacé') + (j.emailed ? ' — courriel envoyé.' : '. Prévenez la cliente avec Texto / WhatsApp.')); load().then(function () { if (!j.emailed) dialog('<h2>Prévenir ' + esc(a.name) + '</h2><div class="acts">' + msgButtons(j.appointment, act === 'propose' ? 'propose' : 'confirm') + '</div>', null); }); return true; }
             toast(j.error === 'conflict' ? 'Ce créneau chevauche un autre rendez-vous ou un temps bloqué.' : j.error === 'need_duration' ? 'Indiquez la durée.' : 'Date ou heure invalide.'); return false;
           });
         });

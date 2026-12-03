@@ -178,8 +178,8 @@
     "contact_step_sub": "Pour vous confirmer le rendez-vous",
     "by_email_btn": "Par courriel",
     "summary_alt": "Vérifiez avant l’envoi",
-    "price_pending_alt": "Tarif confirmé par Dior",
-    "duration_pending_alt": "Durée confirmée par Dior",
+    "price_pending_alt": "Estimation en $ CA — tarif final confirmé par Dior",
+    "duration_pending_alt": "Durée estimée — confirmée par Dior",
     "status_confirmed": "Rendez-vous confirmé",
     "done_title_confirmed": "Rendez-vous confirmé.",
     "done_text_confirmed": "Votre créneau est réservé. Envoyez le dépôt de 30 $ par virement Interac au 438 922-9243 (déduit du prix final). Dior vous communiquera l’adresse exacte du studio. Annulation gratuite jusqu’à 48 h avant le rendez-vous.",
@@ -226,7 +226,8 @@
     "avail_first": "Choisissez d’abord une prestation : le calendrier affichera ensuite les disponibilités de Dior.",
     "pick_hint": "Touchez une photo pour choisir votre prestation · faites glisser pour voir les 11 prestations.",
     "send_by_text": "Envoyer par texto",
-    "by_text_btn": "Par texto"
+    "by_text_btn": "Par texto",
+    "ref_label": "Votre numéro de demande :"
   },
   "en": {
     "lang_name": "English",
@@ -407,8 +408,8 @@
     "contact_step_sub": "So we can confirm your appointment",
     "by_email_btn": "By email",
     "summary_alt": "Review before sending",
-    "price_pending_alt": "Price confirmed by Dior",
-    "duration_pending_alt": "Duration confirmed by Dior",
+    "price_pending_alt": "Estimate in CAD — final price confirmed by Dior",
+    "duration_pending_alt": "Estimated duration — confirmed by Dior",
     "status_confirmed": "Appointment confirmed",
     "done_title_confirmed": "Appointment confirmed.",
     "done_text_confirmed": "Your time slot is booked. Please send the $30 deposit by Interac e-Transfer to 438-922-9243 (deducted from the final price). Dior will share the exact studio address. Free cancellation up to 48 hours before your appointment.",
@@ -455,6 +456,7 @@
     "avail_first": "Choose a service first: the calendar will then show Dior’s available times.",
     "pick_hint": "Tap a photo to choose your service · swipe to see all 11 services.",
     "send_by_text": "Send by text",
-    "by_text_btn": "By text"
+    "by_text_btn": "By text",
+    "ref_label": "Your request number:"
   }
 }

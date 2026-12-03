@@ -50,9 +50,14 @@ exports.handler = async (event, context) => {
         list.sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time) || x.created.localeCompare(y.created));
         const blocks = await S.listJSON(st, 'block/');
         const services = core.services().map(x => ({ id: x.id, name: x.name.fr, duration_min: x.duration_min || null,
-          variations: (x.variations || []).map(v => ({ name: v.name.fr, duration_min: v.duration_min || null })) }));
+          variations: (x.variations || []).map(v => ({ name: v.name.fr, name_en: v.name.en, duration_min: v.duration_min || null, price_cad: v.price_cad == null ? null : v.price_cad })) }));
         return json(200, { appointments: list, blocks, settings, services, email: mail.configured() });
       }
+      case 'photo': {
+        const ph = await st.get('photo/' + String(q.id || body.id).replace(/[^\w-]/g, ''), { type: 'json' });
+        return ph ? json(200, ph) : json(404, { error: 'not_found' });
+      }
+      case 'propose':
       case 'confirm':
       case 'reschedule': {
         const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
@@ -61,10 +66,16 @@ exports.handler = async (event, context) => {
         if (!core.isDate(date) || !core.isTime(time)) return json(422, { error: 'need_slot' });
         if (!(duration >= 15 && duration <= 720)) return json(422, { error: 'need_duration' });
         if (!(await place(a, date, time, duration))) return json(409, { error: 'conflict' });
-        const was = a.status; a.status = 'confirmed';
-        log(a, action === 'confirm' ? 'confirmed' : 'rescheduled', { date, time, duration });
+        const was = a.status;
+        if (body.price !== undefined && body.price !== '' && body.price !== null) {
+          const pr = Number(body.price); if (!(pr >= 0 && pr <= 5000)) return json(422, { error: 'price' });
+          a.price_confirmed = pr;
+        }
+        a.status = action === 'propose' ? 'proposed' : 'confirmed';
+        log(a, action === 'propose' ? 'proposed' : action === 'confirm' ? 'confirmed' : 'rescheduled', { date, time, duration, price: a.price_confirmed });
         await save(a);
-        const emailed = await mail.notifyClient(action === 'confirm' || was !== 'confirmed' ? 'confirmed' : 'rescheduled', a);
+        const kind = action === 'propose' ? 'proposed' : (action === 'confirm' || was !== 'confirmed') ? 'confirmed' : 'rescheduled';
+        const emailed = await mail.notifyClient(kind, a);
         return json(200, { ok: true, appointment: a, emailed });
       }
       case 'decline':
@@ -73,6 +84,7 @@ exports.handler = async (event, context) => {
         a.status = action === 'decline' ? 'declined' : 'cancelled';
         if (body.reason) a.reason = core.clean(body.reason, 500);
         await S.release(st, a.locks || [], a.id); a.locks = [];
+        if (a.photo) { await st.delete('photo/' + a.id); a.photo = false; a.photo_deleted = true; } // keep personal data only as long as needed
         log(a, a.status); await save(a);
         const emailed = await mail.notifyClient(action === 'decline' ? 'declined' : 'cancelled', a);
         return json(200, { ok: true, appointment: a, emailed });
