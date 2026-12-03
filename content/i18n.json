@@ -222,7 +222,8 @@
     "meta_gallery_desc": "Les réalisations de Dior : knotless, stitch braids, twists, microlocs et tresses enfants, réalisées dans son studio privé à Laval.",
     "meta_booking_desc": "Demandez votre rendez-vous en ligne chez Dior Braid Studio, studio privé de tressage à Laval. Une cliente à la fois ; Dior confirme chaque rendez-vous personnellement.",
     "meta_journal_desc": "Conseils d’entretien des tresses et des microlocs, préparation avant le rendez-vous : le journal de Dior Braid Studio à Laval.",
-    "photo_choose": "Choisir une photo"
+    "photo_choose": "Choisir une photo",
+    "avail_first": "Choisissez d’abord une prestation : le calendrier affichera ensuite les disponibilités de Dior."
   },
   "en": {
     "lang_name": "English",
@@ -447,6 +448,7 @@
     "meta_gallery_desc": "Dior’s work: knotless, stitch braids, twists, microlocs and kids’ braids, created in her private studio in Laval.",
     "meta_booking_desc": "Request your appointment online at Dior Braid Studio, a private braiding studio in Laval. One client at a time; Dior confirms every appointment personally.",
     "meta_journal_desc": "Braid and microlocs care tips and how to prepare for your appointment: the Dior Braid Studio journal, Laval.",
-    "photo_choose": "Choose a photo"
+    "photo_choose": "Choose a photo",
+    "avail_first": "Choose a service first: the calendar will then show Dior’s available times."
   }
 }

@@ -732,13 +732,14 @@ def page_booking(l):
   </div>
 
   <div class="step" id="s3"><div class="step-h"><span class="medal">03</span><div><h2>{e(t(l, 'step_date'))}</h2><p id="date-sub">{e(t(l, 'date_step_sub'))}</p></div></div>
+   <div class="notice" id="pick-first">{CAL}<span>{e(t(l, 'avail_first'))} <a href="#s1">{e(t(l, 'step_service'))} ↑</a></span></div>
    <div id="slots" hidden>
     <div class="cal">
      <div><div class="cal-head"><button type="button" class="cal-nav" data-m="-1" aria-label="{e(t(l, 'prev'))}">&#8249;</button><b id="cal-title"></b><button type="button" class="cal-nav" data-m="1" aria-label="{e(t(l, 'next'))}">&#8250;</button></div><div class="cal-grid" id="cal-grid" role="grid"></div></div>
      <div><span class="lab" style="font-family:var(--label);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)" id="times-title">{e(t(l, 'pick_day'))}</span><div class="times" id="times" style="margin-top:10px"></div></div>
     </div>
    </div>
-   <div id="pref">
+   <div id="pref" hidden>
     <div class="notice">{CAL}<span>{e(t(l, 'date_note'))}</span></div>
     <div class="field"><label for="f-date">{e(t(l, 'date_label'))}</label><input id="f-date" type="date" min="{today}"></div>
     <div class="grp"><span class="lab">{e(t(l, 'time_label'))}</span>{pills('time_pref', ['time_morning', 'time_afternoon', 'time_evening'])}</div>

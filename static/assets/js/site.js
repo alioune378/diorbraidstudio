@@ -173,7 +173,9 @@
   function loadAvailability() {
     var s = svc(), sub = d.getElementById('date-sub');
     slotDate = ''; slotTime = ''; $('date').value = ''; $('time').value = '';
-    if (!s) return;
+    var pf = d.getElementById('pick-first');
+    if (!s) { pf.hidden = false; d.getElementById('slots').hidden = true; d.getElementById('pref').hidden = true; return; }
+    pf.hidden = true;
     sub.textContent = T.loading;
     fetch('/api/availability?service=' + encodeURIComponent(s.id) + '&variation=' + encodeURIComponent(val('variation')) + '&days=92', { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
