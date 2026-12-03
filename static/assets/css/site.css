@@ -862,3 +862,6 @@ body{background:linear-gradient(rgba(251,245,234,.55),rgba(251,245,234,.55)),url
 .filepick label{cursor:pointer}
 .filepick input:focus-visible+label{outline:2px solid var(--gold-dk);outline-offset:3px}
 .filepick .fname{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+/* iOS Safari renders an empty date field with no height or hint */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:52px;line-height:1.3;text-align:left;background-color:#fff}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
