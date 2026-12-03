@@ -129,6 +129,7 @@ CAL = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect 
 TAG = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.5 2H17v6.5L9 16.5 2.5 10z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="13.5" cy="5.5" r="1.3" fill="currentColor"/></svg>'
 HOUR = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h10M5 18h10M6 2c0 5 8 5 8 8s-8 3-8 8M14 2c0 5-8 5-8 8s8 3 8 8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 MAIL = '<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 1.8 9 8l7.5-6.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+SMS = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3h12a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 15 13H8l-3.5 3v-3H3a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 3 3z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 TICK = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
 ICO = {  # summary icons
     "service": '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1c0 4 3 4 3 8s-3 4-3 6M8 1c0 4 3 4 3 8s-3 4-3 6M12 1c0 4 2 4 2 8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
@@ -206,7 +207,7 @@ def head(page, l, title, desc):
                            "itemOffered": {"@type": "Service", "name": f'{tr(sv["name"], l)} — {tr(v["name"], l)}', "url": BASE + url("svc:" + sv["id"], l)}})
     ld = {"@context": "https://schema.org", "@type": "HairSalon", "@id": BASE + "/#studio", "name": B["name"], "url": BASE + url("home", l),
           "description": T[l]["meta_home_desc"], "slogan": tr(B.get("tagline"), l),
-          "telephone": B["phone_href"], "email": B["email"], "image": BASE + "/assets/brand/og.jpg", "logo": BASE + "/assets/brand/logo-full.png",
+          "telephone": B["phone_href"], "image": BASE + "/assets/brand/og.jpg", "logo": BASE + "/assets/brand/logo-full.png",
           "priceRange": "$$", "currenciesAccepted": "CAD",
           "address": {"@type": "PostalAddress", "addressLocality": "Laval", "addressRegion": "QC", "addressCountry": "CA"},
           "sameAs": [s["url"] for s in socials()],
@@ -273,7 +274,6 @@ def header(page, l):
  <div class="foot">
   <a class="btn" href="{url('booking', l)}">{e(t(l, 'cta_book'))} {ARR}</a>
   <a href="tel:{B['phone_href']}">{e(B['phone'])}</a>
-  <a href="mailto:{B['email']}">{e(B['email'])}</a>
   {f'<a href="{wa}" rel="noopener">WhatsApp</a>' if wa else ''}
   <span>{e(location_text(l))} · {e(hours_text(l))}</span>
  </div>
@@ -292,7 +292,7 @@ def footer(page, l):
  <div class="wrap">
   <div class="foot-grid">
    <div class="fl"><img class="logo" src="/assets/brand/logo-full-white.webp" alt="{e(B['name'])} — Luxury Braiding Experience" width="900" height="888" loading="lazy" decoding="async"></div>
-   <div><h4>{e(t(l, 'contact_title'))}</h4><p><a href="tel:{B['phone_href']}">{e(B['phone'])}</a></p><p><a href="mailto:{B['email']}">{e(B['email'])}</a></p>{f'<p><a href="{wa}" rel="noopener">WhatsApp</a></p>' if wa else ''}{f'<p>{soc}</p>' if soc else ''}</div>
+   <div><h4>{e(t(l, 'contact_title'))}</h4><p><a href="tel:{B['phone_href']}">{e(B['phone'])}</a></p>{f'<p><a href="{wa}" rel="noopener">WhatsApp</a></p>' if wa else ''}{f'<p>{soc}</p>' if soc else ''}</div>
    <div><h4>{e(t(l, 'location_label'))}</h4><p>{e(location_text(l))}</p><p>{e(t(l, 'footer_note'))}</p><h4 style="margin-top:18px">{e(t(l, 'hours_label'))}</h4><p>{e(hours_text(l))}</p></div>
    <div><h4>Navigation</h4><nav aria-label="Footer">{nav}</nav></div>
   </div>
@@ -332,7 +332,7 @@ def reviews(l):
     items = [r for r in S.get("testimonials", []) if ready(r) and tr(r.get("text"), l).strip() and r.get("name")]
     if not items:
         return ""  # never show an empty or placeholder review section
-    mail = f"mailto:{e(B.get('email', ''))}?subject={urllib.parse.quote(R['mail_subj'])}"
+    mail = f"sms:{B['phone_href']}?&body={urllib.parse.quote(R['mail_subj'])}"
     def card(r):
         n = max(1, min(5, int(r.get("rating") or 5)))
         meta = " · ".join(x for x in [tr(r.get("service"), l), r.get("date") or ""] if x)
@@ -695,7 +695,7 @@ def page_booking(l):
             "name_label", "phone_label", "email_label", "notes_label", "status_request", "status_confirmed", "slot_taken",
             "no_slots", "pick_day", "pick_time", "loading", "consult_only", "continue", "send", "done_title", "done_text",
             "done_title_confirmed", "done_text_confirmed", "mobile_choose"]}
-    cfg = {"lang": l, "services": data, "t": T_JS, "email": B["email"], "subject": t(l, "mail_subject"),
+    cfg = {"lang": l, "services": data, "t": T_JS, "sms": B["phone_href"], "subject": t(l, "mail_subject"),
            "months": t(l, "months").split(","), "dows": t(l, "dows").split(",")}
     cfg_json = json.dumps(cfg, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
     wa = whatsapp()
@@ -762,7 +762,7 @@ def page_booking(l):
   </div>
  </form>
  <div class="result" id="done" hidden tabindex="-1"><span class="k" id="done-k">{e(t(l, 'status_request'))}</span><h2 id="done-h">{e(t(l, 'done_title'))}</h2><p id="done-p">{e(t(l, 'done_text'))}</p><div class="row"><a class="btn ghost" href="{url('home', l)}">{e(t(l, 'nav_home'))}</a></div></div>
- <div class="result" id="fail" hidden tabindex="-1"><h2>{e(t(l, 'fail_title'))}</h2><p>{e(t(l, 'fail_text'))}</p><div class="row"><a class="btn" id="mailto" href="mailto:{B['email']}">{MAIL} {e(t(l, 'send_by_email'))}</a><a class="btn ghost" href="tel:{B['phone_href']}">{e(B['phone'])}</a></div></div>
+ <div class="result" id="fail" hidden tabindex="-1"><h2>{e(t(l, 'fail_title'))}</h2><p>{e(t(l, 'fail_text'))}</p><div class="row"><a class="btn" id="mailto" href="sms:{B['phone_href']}">{SMS} {e(t(l, 'send_by_text'))}</a><a class="btn ghost" href="tel:{B['phone_href']}">{e(B['phone'])}</a></div></div>
  </div>
  <aside class="summary esp" aria-live="polite">
   <h2>{e(t(l, 'summary'))}</h2><span class="en">{e(t(l, 'summary_alt'))}</span><span class="fleuron"></span>
@@ -772,7 +772,7 @@ def page_booking(l):
   <div class="actions">
    <button class="btn" type="submit" form="bk" id="send">{CAL} {e(t(l, 'send'))} {ARR}</button>
    {f'<a class="btn ghost" id="wa" href="{wa}" rel="noopener">WhatsApp</a>' if wa else ''}
-   <a class="btn ghost" id="by-mail" href="mailto:{B['email']}">{MAIL} {e(t(l, 'by_email_btn'))}</a>
+   <a class="btn ghost" id="by-mail" href="sms:{B['phone_href']}">{SMS} {e(t(l, 'by_text_btn'))}</a>
   </div>
   <p class="direct">{e(t(l, 'or_contact'))} <a href="tel:{B['phone_href']}">{e(B['phone'])}</a></p>
  </aside>

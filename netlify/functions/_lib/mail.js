@@ -36,7 +36,7 @@ function compose(kind, a) {
   const lang = a.lang === 'en' ? 'en' : 'fr', BK = SITE.booking || {};
   const pol = ['deposit', 'cancellation_policy'].map(k => BK[k] && BK[k].status === 'READY' && BK[k].text && (BK[k].text[lang] || BK[k].text.fr)).filter(Boolean);
   const policy = ['received', 'confirmed', 'rescheduled'].includes(kind) && pol.length ? '\n\n' + pol.join('\n') : '';
-  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${policy}\n\n${B.phone} · ${B.email}\n${L.sign}` };
+  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${policy}\n\n${B.phone}\n${L.sign}` };
 }
 function configured() { return !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM); }
 async function send(to, subject, text) {
@@ -44,14 +44,15 @@ async function send(to, subject, text) {
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text, reply_to: B.email })
+      body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text, ...(process.env.OWNER_EMAIL ? { reply_to: process.env.OWNER_EMAIL } : {}) })
     });
     return r.ok;
   } catch (e) { return false; }
 }
 async function notifyClient(kind, a) { if (!a.email) return false; const m = compose(kind, a); return send(a.email, m.subject, m.text); }
 async function notifyOwner(a) {
-  const to = process.env.OWNER_EMAIL || B.email;
+  const to = process.env.OWNER_EMAIL; // set privately in Netlify env vars (never in the public repo)
+  if (!to) return false;
   const lines = [`Nouvelle demande — ${a.service_name}${a.variation ? ' / ' + a.variation : ''}`, `Cliente : ${a.name}`, `Tél : ${a.phone || '—'} · Courriel : ${a.email || '—'}`,
     `Date : ${a.date || '—'} ${a.time || a.time_pref || ''}`, `Style : ${a.style || '—'}`, `Longueur / taille : ${a.length || '—'} / ${a.size || '—'}`,
     `Options : ${(a.addons || []).join(', ') || '—'}`, `Statut : ${a.status}`, '', `Gérer : ${B.site_url}/gestion/`];

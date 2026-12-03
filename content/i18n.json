@@ -113,7 +113,7 @@
     "done_title": "Demande envoyée.",
     "done_text": "Merci ! Votre demande est bien reçue, mais votre rendez-vous n’est pas encore confirmé. Dior vous contactera pour le confirmer. Un dépôt de 30 $ par virement Interac au 438 922-9243 vous sera alors demandé (déduit du prix final) ; annulation gratuite jusqu’à 48 h avant le rendez-vous.",
     "fail_title": "L’envoi n’a pas fonctionné.",
-    "fail_text": "Votre demande n’a pas été transmise. Vous pouvez l’envoyer par courriel ou appeler Dior :",
+    "fail_text": "Votre demande n’a pas été transmise. Vous pouvez l’envoyer par texto ou appeler Dior :",
     "send_by_email": "Envoyer par courriel",
     "err_service": "Choisissez une prestation.",
     "err_name": "Indiquez votre nom.",
@@ -224,7 +224,9 @@
     "meta_journal_desc": "Conseils d’entretien des tresses et des microlocs, préparation avant le rendez-vous : le journal de Dior Braid Studio à Laval.",
     "photo_choose": "Choisir une photo",
     "avail_first": "Choisissez d’abord une prestation : le calendrier affichera ensuite les disponibilités de Dior.",
-    "pick_hint": "Touchez une photo pour choisir votre prestation · faites glisser pour voir les 11 prestations."
+    "pick_hint": "Touchez une photo pour choisir votre prestation · faites glisser pour voir les 11 prestations.",
+    "send_by_text": "Envoyer par texto",
+    "by_text_btn": "Par texto"
   },
   "en": {
     "lang_name": "English",
@@ -340,7 +342,7 @@
     "done_title": "Request sent.",
     "done_text": "Thank you! Your request has been received, but your appointment is not confirmed yet. Dior will contact you to confirm it. A $30 deposit by Interac e-Transfer to 438-922-9243 will then be requested (deducted from the final price); free cancellation up to 48 hours before your appointment.",
     "fail_title": "Sending didn’t work.",
-    "fail_text": "Your request was not delivered. You can send it by email or call Dior:",
+    "fail_text": "Your request was not delivered. You can send it by text or call Dior:",
     "send_by_email": "Send by email",
     "err_service": "Choose a service.",
     "err_name": "Enter your name.",
@@ -451,6 +453,8 @@
     "meta_journal_desc": "Braid and microlocs care tips and how to prepare for your appointment: the Dior Braid Studio journal, Laval.",
     "photo_choose": "Choose a photo",
     "avail_first": "Choose a service first: the calendar will then show Dior’s available times.",
-    "pick_hint": "Tap a photo to choose your service · swipe to see all 11 services."
+    "pick_hint": "Tap a photo to choose your service · swipe to see all 11 services.",
+    "send_by_text": "Send by text",
+    "by_text_btn": "By text"
   }
 }

@@ -263,7 +263,7 @@
     setRow('length', [val('length'), val('size')].filter(Boolean).join(' · ')); setRow('options', checked('addons').join(', ')); setRow('date', dateText());
     d.getElementById('sum-price').textContent = priceText(e1);
     d.getElementById('sum-dur').textContent = (e1 && dur(e1.dur)) || T.duration_pending;
-    d.getElementById('by-mail').href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(cfg.subject + (val('name') ? ' — ' + val('name') : '')) + '&body=' + encodeURIComponent(summaryText());
+    d.getElementById('by-mail').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());
     if (mb) {
       d.getElementById('mbar-t').textContent = s ? s.name + ' · ' + priceText(e1) : T.mobile_choose;
       d.getElementById('mbar-b').textContent = nextStep() ? T.continue : T.send;
@@ -363,7 +363,7 @@
       form.hidden = true; d.getElementById('fail').hidden = true; mb && mb.classList.remove('show');
       if (confirmed) { d.getElementById('done-k').textContent = T.status_confirmed; d.getElementById('done-h').textContent = T.done_title_confirmed; d.getElementById('done-p').textContent = T.done_text_confirmed; d.getElementById('sum-status').textContent = T.status_confirmed; }
     }
-    if (id === 'fail') d.getElementById('mailto').href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(cfg.subject + ' — ' + val('name')) + '&body=' + encodeURIComponent(summaryText());
+    if (id === 'fail') d.getElementById('mailto').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());
     el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 })();
