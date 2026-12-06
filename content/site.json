@@ -1859,6 +1859,126 @@
      "fr": "Longueurs bouclées — réalisation de Dior",
      "en": "Curly lengths — styled by Dior"
     }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/knotless-small-medium-l.webp",
+    "thumb": "/assets/styles/knotless-small-medium-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Small medium knotless braids",
+     "en": "Small medium knotless braids"
+    },
+    "alt": {
+     "fr": "Small medium knotless braids — exemple de style",
+     "en": "Small medium knotless braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/knotless-medium-l.webp",
+    "thumb": "/assets/styles/knotless-medium-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Medium knotless braids",
+     "en": "Medium knotless braids"
+    },
+    "alt": {
+     "fr": "Medium knotless braids — exemple de style",
+     "en": "Medium knotless braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/stitch-design-l.webp",
+    "thumb": "/assets/styles/stitch-design-s.webp",
+    "category": "cornrows",
+    "caption": {
+     "fr": "Stitch / cornrows avec design",
+     "en": "Stitch / cornrows with design"
+    },
+    "alt": {
+     "fr": "Stitch / cornrows avec design — exemple de style",
+     "en": "Stitch / cornrows with design — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/stitch-cornrows-l.webp",
+    "thumb": "/assets/styles/stitch-cornrows-s.webp",
+    "category": "cornrows",
+    "caption": {
+     "fr": "Stitch / cornrows braids",
+     "en": "Stitch / cornrows braids"
+    },
+    "alt": {
+     "fr": "Stitch / cornrows braids — exemple de style",
+     "en": "Stitch / cornrows braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/fulani-small-l.webp",
+    "thumb": "/assets/styles/fulani-small-s.webp",
+    "category": "fulani",
+    "caption": {
+     "fr": "Small Fulani braids",
+     "en": "Small Fulani braids"
+    },
+    "alt": {
+     "fr": "Small Fulani braids — exemple de style",
+     "en": "Small Fulani braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/fulani-bob-l.webp",
+    "thumb": "/assets/styles/fulani-bob-s.webp",
+    "category": "fulani",
+    "caption": {
+     "fr": "Fulani bob braids",
+     "en": "Fulani bob braids"
+    },
+    "alt": {
+     "fr": "Fulani bob braids — exemple de style",
+     "en": "Fulani bob braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/senegalese-twist-l.webp",
+    "thumb": "/assets/styles/senegalese-twist-s.webp",
+    "category": "twists",
+    "caption": {
+     "fr": "Large medium Senegalese twist",
+     "en": "Large medium Senegalese twist"
+    },
+    "alt": {
+     "fr": "Large medium Senegalese twist — exemple de style",
+     "en": "Large medium Senegalese twist — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/butterfly-locs-l.webp",
+    "thumb": "/assets/styles/butterfly-locs-s.webp",
+    "category": "fauxlocs",
+    "caption": {
+     "fr": "Butterfly locs",
+     "en": "Butterfly locs"
+    },
+    "alt": {
+     "fr": "Butterfly locs — exemple de style",
+     "en": "Butterfly locs — style example"
+    }
    }
   ]
  },
