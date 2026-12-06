@@ -102,6 +102,13 @@ exports.handler = async (event, context) => {
         const emailed = await mail.notifyClient(action === 'decline' ? 'declined' : 'cancelled', a);
         return json(200, { ok: true, appointment: a, emailed });
       }
+      case 'message': { // free message from Dior, sent as a branded studio e-mail
+        const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
+        const text = core.clean(body.text, 2000); if (!text) return json(422, { error: 'text' });
+        log(a, 'message', { text }); await save(a);
+        const emailed = await mail.notifyClient('message', a, text);
+        return json(200, { ok: true, appointment: a, emailed });
+      }
       case 'note': {
         const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
         a.owner_note = core.clean(body.note, 2000); await save(a);

@@ -54,6 +54,9 @@
       if (j._status === 401) { toast('Session expirée — reconnectez-vous.'); showLogin(); return; }
       if (j._status !== 200) { toast('Le service de réservation ne répond pas (' + j._status + ').'); return; }
       DATA = j; d.getElementById('mail-banner').hidden = !!j.email; renderAll();
+      // opened from the "new request" e-mail: go straight to that request
+      var m = /^#a=([\w-]+)/.exec(location.hash), a0 = m && find(m[1]);
+      if (a0) { dialog('<h2>' + esc(a0.name) + '</h2>' + apptCard(a0, true), null); history.replaceState(null, '', location.pathname); }
     });
   }
   function svcName(id) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
@@ -98,6 +101,7 @@
     if (a.status === 'proposed') acts = '<button class="gold sm" data-act="confirm" data-id="' + a.id + '">Confirmer (acceptée)</button><button class="ghost sm" data-act="propose" data-id="' + a.id + '">Changer la proposition</button><button class="ghost sm danger" data-act="decline" data-id="' + a.id + '">Refuser</button>';
     if (a.status === 'confirmed') acts = '<button class="ghost sm" data-act="reschedule" data-id="' + a.id + '">Déplacer</button><button class="ghost sm danger" data-act="cancel" data-id="' + a.id + '">Annuler</button>';
     if (a.photo) acts += '<button class="ghost sm" data-act="photo" data-id="' + a.id + '">Voir la photo</button>';
+    if (a.email && a.status !== 'cancelled' && a.status !== 'declined') acts += '<button class="ghost sm" data-act="message" data-id="' + a.id + '">Écrire à la cliente</button>';
     acts += '<button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>';
     return '<article class="cardx ' + a.status + '"><div class="row-between" style="margin:0"><h3>' + esc(a.service_name || svcName(a.service)) + '</h3><span class="badge ' + a.status + '">' + STATUS[a.status] + '</span></div>' +
       '<div class="meta">' + when + '</div><dl class="kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
@@ -282,6 +286,15 @@
         return api('POST', act, { id: a.id, reason: f.reason.value }).then(function (j) {
           if (j.ok) { toast(act === 'decline' ? 'Demande refusée.' : 'Rendez-vous annulé, le créneau est libéré.'); load().then(function () { if (!j.emailed) dialog('<h2>Prévenir ' + esc(a.name) + '</h2><div class="acts">' + msgButtons(j.appointment, 'decline') + '</div>', null); }); return true; }
           toast('Erreur, réessayez.'); return false;
+        });
+      });
+    }
+    if (act === 'message') {
+      dialog('<h2>Écrire à ' + esc(a.name) + '</h2><p class="small">La cliente reçoit un courriel aux couleurs du studio, signé Dior Braid Studio. Elle peut y répondre directement.</p><label>Votre message<textarea name="text" rows="5" required placeholder="Ex. : Pouvez-vous m’envoyer une photo de vos cheveux actuels ?"></textarea></label>', function (f) {
+        if (!f.text.value.trim()) return false;
+        return api('POST', 'message', { id: a.id, text: f.text.value }).then(function (j) {
+          if (j.ok && j.emailed) { toast('Message envoyé à ' + a.name + '.'); load(); return true; }
+          toast(j.ok ? 'Le courriel n’est pas encore activé — utilisez Texto pour l’instant.' : 'Envoi impossible.'); return !!j.ok;
         });
       });
     }
