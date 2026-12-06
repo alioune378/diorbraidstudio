@@ -429,6 +429,15 @@
       "en": "Medium knotless braids"
      },
      "variation": "Medium — knotless ou twist"
+    },
+    {
+     "image": "/assets/styles/knotless-boho-l.webp",
+     "thumb": "/assets/styles/knotless-boho-s.webp",
+     "caption": {
+      "fr": "Knotless boho braids",
+      "en": "Knotless boho braids"
+     },
+     "variation": null
     }
    ]
   },
@@ -599,6 +608,24 @@
       "en": "Stitch / cornrows braids"
      },
      "variation": null
+    },
+    {
+     "image": "/assets/styles/two-cornrows-l.webp",
+     "thumb": "/assets/styles/two-cornrows-s.webp",
+     "caption": {
+      "fr": "Deux cornrows",
+      "en": "Two cornrow braids"
+     },
+     "variation": "2 stitch cornrows / braids"
+    },
+    {
+     "image": "/assets/styles/cornrows-design-2-l.webp",
+     "thumb": "/assets/styles/cornrows-design-2-s.webp",
+     "caption": {
+      "fr": "Cornrows avec design",
+      "en": "Cornrows with design"
+     },
+     "variation": null
     }
    ]
   },
@@ -727,6 +754,15 @@
    "notes": [],
    "style_photos": [
     {
+     "image": "/assets/styles/dior-boho-fulani-l.webp",
+     "thumb": "/assets/styles/dior-boho-fulani-s.webp",
+     "caption": {
+      "fr": "Fulani avec design complexe",
+      "en": "Fulani braids with a complex design"
+     },
+     "variation": null
+    },
+    {
      "image": "/assets/styles/fulani-small-l.webp",
      "thumb": "/assets/styles/fulani-small-s.webp",
      "caption": {
@@ -848,6 +884,24 @@
      "caption": {
       "fr": "Large medium Senegalese twist",
       "en": "Large medium Senegalese twist"
+     },
+     "variation": "Senegalese twist"
+    },
+    {
+     "image": "/assets/styles/passion-twist-medium-l.webp",
+     "thumb": "/assets/styles/passion-twist-medium-s.webp",
+     "caption": {
+      "fr": "Passion twist medium",
+      "en": "Medium passion twist"
+     },
+     "variation": "Passion twist (medium)"
+    },
+    {
+     "image": "/assets/styles/senegalese-twist-2-l.webp",
+     "thumb": "/assets/styles/senegalese-twist-2-s.webp",
+     "caption": {
+      "fr": "Senegalese twist",
+      "en": "Senegalese twist"
      },
      "variation": "Senegalese twist"
     }
@@ -1024,6 +1078,15 @@
       "en": "Butterfly locs"
      },
      "variation": null
+    },
+    {
+     "image": "/assets/styles/soft-locs-l.webp",
+     "thumb": "/assets/styles/soft-locs-s.webp",
+     "caption": {
+      "fr": "Soft locs",
+      "en": "Soft locs"
+     },
+     "variation": null
     }
    ]
   },
@@ -1138,7 +1201,27 @@
    "lengths": true,
    "layout": "ladder",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "style_photos": [
+    {
+     "image": "/assets/styles/ponytail-stitch-l.webp",
+     "thumb": "/assets/styles/ponytail-stitch-s.webp",
+     "caption": {
+      "fr": "Ponytail stitch braids",
+      "en": "Stitch braid ponytail"
+     },
+     "variation": null
+    },
+    {
+     "image": "/assets/styles/ponytail-small-l.webp",
+     "thumb": "/assets/styles/ponytail-small-s.webp",
+     "caption": {
+      "fr": "Small ponytail braids",
+      "en": "Small braided ponytail"
+     },
+     "variation": "Small ponytail"
+    }
+   ]
   },
   {
    "id": "kids",
@@ -1351,7 +1434,18 @@
    "lengths": false,
    "layout": "list",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "style_photos": [
+    {
+     "image": "/assets/styles/men-twist-l.webp",
+     "thumb": "/assets/styles/men-twist-s.webp",
+     "caption": {
+      "fr": "Twists homme",
+      "en": "Men's twists"
+     },
+     "variation": "Twists / braids (sans extension)"
+    }
+   ]
   },
   {
    "id": "treatments",
@@ -1560,6 +1654,21 @@
    "tissage"
   ],
   "items": [
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/styles/dior-boho-fulani-l.webp",
+    "thumb": "/assets/styles/dior-boho-fulani-s.webp",
+    "category": "fulani",
+    "caption": {
+     "fr": "Fulani avec design complexe",
+     "en": "Fulani braids with a complex design"
+    },
+    "alt": {
+     "fr": "Fulani avec design complexe — réalisation de Dior",
+     "en": "Fulani braids with a complex design — styled by Dior"
+    }
+   },
    {
     "status": "READY",
     "inspiration": false,
@@ -1978,6 +2087,141 @@
     "alt": {
      "fr": "Butterfly locs — exemple de style",
      "en": "Butterfly locs — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/knotless-boho-l.webp",
+    "thumb": "/assets/styles/knotless-boho-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Knotless boho braids",
+     "en": "Knotless boho braids"
+    },
+    "alt": {
+     "fr": "Knotless boho braids — exemple de style",
+     "en": "Knotless boho braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/passion-twist-medium-l.webp",
+    "thumb": "/assets/styles/passion-twist-medium-s.webp",
+    "category": "twists",
+    "caption": {
+     "fr": "Passion twist medium",
+     "en": "Medium passion twist"
+    },
+    "alt": {
+     "fr": "Passion twist medium — exemple de style",
+     "en": "Medium passion twist — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/senegalese-twist-2-l.webp",
+    "thumb": "/assets/styles/senegalese-twist-2-s.webp",
+    "category": "twists",
+    "caption": {
+     "fr": "Senegalese twist",
+     "en": "Senegalese twist"
+    },
+    "alt": {
+     "fr": "Senegalese twist — exemple de style",
+     "en": "Senegalese twist — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/soft-locs-l.webp",
+    "thumb": "/assets/styles/soft-locs-s.webp",
+    "category": "fauxlocs",
+    "caption": {
+     "fr": "Soft locs",
+     "en": "Soft locs"
+    },
+    "alt": {
+     "fr": "Soft locs — exemple de style",
+     "en": "Soft locs — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/men-twist-l.webp",
+    "thumb": "/assets/styles/men-twist-s.webp",
+    "category": "men",
+    "caption": {
+     "fr": "Twists homme",
+     "en": "Men's twists"
+    },
+    "alt": {
+     "fr": "Twists homme — exemple de style",
+     "en": "Men's twists — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/ponytail-stitch-l.webp",
+    "thumb": "/assets/styles/ponytail-stitch-s.webp",
+    "category": "ponytail",
+    "caption": {
+     "fr": "Ponytail stitch braids",
+     "en": "Stitch braid ponytail"
+    },
+    "alt": {
+     "fr": "Ponytail stitch braids — exemple de style",
+     "en": "Stitch braid ponytail — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/ponytail-small-l.webp",
+    "thumb": "/assets/styles/ponytail-small-s.webp",
+    "category": "ponytail",
+    "caption": {
+     "fr": "Small ponytail braids",
+     "en": "Small braided ponytail"
+    },
+    "alt": {
+     "fr": "Small ponytail braids — exemple de style",
+     "en": "Small braided ponytail — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/two-cornrows-l.webp",
+    "thumb": "/assets/styles/two-cornrows-s.webp",
+    "category": "cornrows",
+    "caption": {
+     "fr": "Deux cornrows",
+     "en": "Two cornrow braids"
+    },
+    "alt": {
+     "fr": "Deux cornrows — exemple de style",
+     "en": "Two cornrow braids — style example"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": true,
+    "image": "/assets/styles/cornrows-design-2-l.webp",
+    "thumb": "/assets/styles/cornrows-design-2-s.webp",
+    "category": "cornrows",
+    "caption": {
+     "fr": "Cornrows avec design",
+     "en": "Cornrows with design"
+    },
+    "alt": {
+     "fr": "Cornrows avec design — exemple de style",
+     "en": "Cornrows with design — style example"
     }
    }
   ]
