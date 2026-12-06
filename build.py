@@ -703,7 +703,7 @@ def page_journal(l):
 def page_booking(l):
     sched = BK.get("mode") == "scheduler" and BK.get("scheduler_url")
     data = svc_payload(l)
-    pick = "".join(f"""<label><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"><span class="pc"><span class="arch" style="display:block">{img_tag(s['img'].replace('-l.webp', '-s.webp') if ('/inspiration/' in s['img'] or '/work/' in s['img']) else s['img'], '', l=l, w=400, h=530)}</span><b>{e(s['name'])}</b><span class="tick">{TICK}</span></span></label>""" for s in data)
+    pick = "".join(f"""<label><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"><span class="pc"><span class="arch" style="display:block">{img_tag(s['img'].replace('-l.webp', '-s.webp') if ('/inspiration/' in s['img'] or '/work/' in s['img'] or '/styles/' in s['img']) else s['img'], '', l=l, w=400, h=530)}</span><b>{e(s['name'])}</b><span class="tick">{TICK}</span></span></label>""" for s in data)
 
     def pills(name, keys, typ="radio"):
         return '<div class="pills">' + "".join(f'<label><input type="{typ}" name="{name}" value="{e(t(l, k))}"><span>{e(t(l, k))}</span></label>' for k in keys) + "</div>"
@@ -1082,7 +1082,7 @@ def page_prices(l):
         lay = s.get("layout", "list")
         body = {"ladder": pm_ladder, "stitch": pm_stitch, "groups": pm_groups, "journey": pm_journey}.get(lay, lambda s, vs, l: f'<ul class="pm-list">{"".join(pm_row(s, v, l) for v in vs)}</ul>')(s, vs, l)
         notes = "".join(f'<li>{e(tr(n, l))}</li>' for n in s.get("notes", []) if tr(n, l))
-        img = svc_img(s).replace("-l.webp", "-s.webp") if "/work/" in svc_img(s) else svc_img(s)
+        img = svc_img(s).replace("-l.webp", "-s.webp") if ("/work/" in svc_img(s) or "/styles/" in svc_img(s)) else svc_img(s)
         cats.append(f"""
 <section class="pm-cat{' wide' if lay == 'journey' else ''}" id="{s['id']}" data-cat>
  <header class="pm-head rv">

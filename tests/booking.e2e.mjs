@@ -24,8 +24,8 @@ async function fill(p, { name = 'Test Client', phone, consent = true, slot = tru
   await p.locator('#addon-choices input').first().click();
   if (slot) {
     await p.waitForSelector('#cal-grid button.av');
-    await p.locator('#cal-grid button.av').nth(n % 5).click();
-    await p.locator('#times button').nth((n * 3) % 8).click();
+    const days = p.locator('#cal-grid button.av'); await days.nth(n % Math.min(5, await days.count())).click();
+    await p.waitForSelector('#times button'); const times = p.locator('#times button'); await times.nth((n * 3) % (await times.count())).click();
   }
   if (name) await p.fill('#f-name', name);
   await p.fill('#f-phone', phone || '438 5' + String(RUN).padStart(2, '0') + ' ' + String(1000 + n));
