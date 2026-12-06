@@ -536,7 +536,7 @@ def svc_payload(l):
         out.append({"id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
                     "sizes": s.get("sizes", True), "lengths": s.get("lengths", True),
                     "variations": [{"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from"))} for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
-                    "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad")} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
+                    "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad"), "label": addon_label(a, l)} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
 
 
@@ -615,7 +615,7 @@ def page_service(s, l):
     rel = [(i, g) for i, g in enumerate(allg) if g.get("category") == s["id"]][:8]
     relh = "".join(f'<button type="button" data-lb="{i}" aria-label="{e(t(l, "enlarge"))} — {e(tr(g.get("caption"), l))}"><span class="arch" style="display:block">{img_tag(g.get("thumb") or g["image"], tr(g.get("alt"), l), l=l, w=400, h=533)}</span><span class="cap">{e(tr(g.get("caption"), l))}</span></button>' for i, g in rel)
     others = "".join(f'<a href="{url("svc:" + o["id"], l)}">{e(tr(o["name"], l))}</a>' for o in svc_list() if o["id"] != s["id"])
-    chips_h = "".join('<span class="chip">' + e(tr(a["name"], l)) + '</span>' for a in adds)
+    chips_h = "".join('<span class="chip">' + e(addon_label(a, l)) + (' · +' + e(money(a.get("price_cad"), l)) if a.get("price_cad") not in (None, "") else '') + '</span>' for a in adds)
     addh = f'<div class="rv" style="margin-top:28px"><span class="k">{e(x["addons"])}</span><div class="chips">{chips_h}</div></div>' if adds else ""
     hero_img = f'<div class="arch">{img_tag(svc_img(s), tr(s["name"], l), l=l, lazy=False)}</div>'
     cta = f'<div class="hero-cta"><a class="btn" href="{book}">{e(t(l, "book_this"))} {ARR}</a><a class="more" href="{url("prices", l)}#{s["id"]}">{e(PM[l]["see_menu"])} {GO}</a></div>'
@@ -625,6 +625,7 @@ def page_service(s, l):
  <div>
   <div class="rv"><span class="k">{e(x['styles'])}</span><p class="txt" style="margin-top:8px">{e(x['styles_sub'])}</p></div>
   <ul class="vars">{vcards or f'<li class="var"><div><b>{e(t(l, "variations_pending"))}</b></div></li>'}</ul>
+  {style_photos(s, l)}
   {addh}
  </div>
  {f'<div class="svd-work"><span class="k">{e(x["work"])}</span><div class="mini" data-carousel>{relh}</div></div>' if relh else ''}
@@ -880,6 +881,43 @@ def stitch_svg(n):
 PM_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E6326"/><stop offset=".45" stop-color="#E7C886"/><stop offset="1" stop-color="#A97A35"/></linearGradient></defs></svg>'
 
 
+def addons_of(s):
+    return [a for a in s.get("addons", []) if a.get("status", "READY") == "READY"]
+
+
+def addon_label(a, l):
+    bits = [tr(a["name"], l)]
+    if a.get("duration_min"):
+        bits.append("+" + dur(a["duration_min"], l))
+    return " · ".join(bits)
+
+
+def addons_box(s, l):
+    adds = addons_of(s)
+    if not adds:
+        return ""
+    rows = "".join(f'<li><span class="nm">{e(addon_label(a, l))}</span><span class="dots" aria-hidden="true"></span><b>+{e(money(a.get("price_cad"), l))}</b></li>' for a in adds)
+    hint = "Cochez ces options en réservant ce service." if l == "fr" else "Tick these options when you book this service."
+    title = "Ajouter au rendez-vous" if l == "fr" else "Add to your appointment"
+    return f'<div class="pm-adds rv"><h3 class="pm-sub">{e(title)}</h3><ul>{rows}</ul><p>{e(hint)}</p></div>'
+
+
+def style_photos(s, l):
+    ph = s.get("style_photos") or []
+    if not ph:
+        return ""
+    vnames = {v["name"]["fr"]: v for v in s.get("variations", [])}
+    cards = []
+    for p in ph:
+        v = vnames.get(p.get("variation") or "")
+        href = url("booking", l) + "?service=" + s["id"] + (("&amp;variation=" + urllib.parse.quote(tr(v["name"], l))) if v else "")
+        price = f'<span class="pr">{e(money(v.get("price_cad"), l))}</span>' if v and v.get("price_cad") not in (None, "") else ""
+        cap = tr(p["caption"], l)
+        cards.append(f'<a class="sty" href="{href}"><span class="arch" style="display:block">{img_tag(p.get("thumb") or p["image"], cap, l=l, w=400, h=533, sizes="(max-width:720px) 44vw, 220px")}</span><span class="cap">{e(cap)}</span>{price}</a>')
+    title = "Exemples de styles" if l == "fr" else "Style examples"
+    return f'<div class="pm-sty rv"><h3 class="pm-sub">{e(title)}</h3><div class="sty-row">{"".join(cards)}</div></div>'
+
+
 def pm_price(v, l, s=None):
     p = v.get("price_cad")
     if p in (None, ""):
@@ -1047,7 +1085,7 @@ def page_prices(l):
    <p class="pm-meta"><span class="pm-from">{e(pm_from(s, l))}</span>{f'<span class="pm-ext">{e(P["noext"])}</span>' if s.get('no_extensions') else ''}</p>
   </div>
  </header>
- <div class="pm-body">{body}{f'<ul class="pm-notes">{notes}</ul>' if notes else ''}</div>
+ <div class="pm-body">{body}{style_photos(s, l)}{addons_box(s, l)}{f'<ul class="pm-notes">{notes}</ul>' if notes else ''}</div>
 </section>""")
     return phero(l, P["kicker"], P["title"], P["sub"], P["intro"],
                  f'<div class="hero-cta"><a class="btn" href="#carte">{e(P["kicker"])} {ARR}</a><span class="loc">{TAG} {e(tax_note(l) or P["cad"])}</span></div>', STUDIO_ARCH(l)) + f"""

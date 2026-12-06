@@ -126,7 +126,7 @@
     var fillEst = function () {
       var s = SV.filter(function (x) { return x.id === selS.value; })[0]; if (!s) return;
       selV.innerHTML = '<option value="">' + esc(PH) + '</option>' + s.variations.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('');
-      opts.innerHTML = s.addons.length ? s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"> ' + esc(a.name) + (money(a.price) ? ' <small>+' + esc(money(a.price)) + '</small>' : '') + '</label>'; }).join('') : '<span class="hint">—</span>';
+      opts.innerHTML = s.addons.length ? s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"> ' + esc(a.label || a.name) + (money(a.price) ? ' <small>+' + esc(money(a.price)) + '</small>' : '') + '</label>'; }).join('') : '<span class="hint">—</span>';
       est.querySelector('select[name=length]').disabled = !s.lengths;
       estUpd();
     };
@@ -158,7 +158,7 @@
       var extra = [v.price != null && v.price !== '' ? (v.from ? T.from + ' ' : '') + money(v.price) : '', dur(v.dur)].filter(Boolean).join(' · ');
       return '<label><input type="radio" name="variation" value="' + esc(v.name) + '"><span>' + esc(v.name) + (extra ? ' · ' + esc(extra) : '') + '</span></label>';
     }).join('') : '<span class="hint">' + esc(T.variation_none) + '</span>';
-    ac.innerHTML = s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"><span>' + esc(a.name + (money(a.price) ? ' · +' + money(a.price) : '')) + '</span></label>'; }).join('');
+    ac.innerHTML = s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"><span>' + esc((a.label || a.name) + (money(a.price) ? ' · +' + money(a.price) : '')) + '</span></label>'; }).join('');
     an.hidden = !!s.addons.length;
     d.getElementById('len-wrap').hidden = !s.lengths; d.getElementById('size-wrap').hidden = !s.sizes;
     if (!s.lengths) form.querySelectorAll('input[name=length]').forEach(function (x) { x.checked = false; });

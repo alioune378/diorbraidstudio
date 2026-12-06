@@ -247,18 +247,20 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Blowdry / démêlage des cheveux",
+      "en": "Blow-dry / detangling"
      },
-     "price_cad": 50
+     "price_cad": 20,
+     "duration_min": 30
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Lavage (wash)",
+      "en": "Wash"
      },
-     "price_cad": 90
+     "price_cad": 60,
+     "duration_min": 55
     }
    ],
    "sizes": false,
@@ -362,34 +364,42 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Blowdry / démêlage des cheveux",
+      "en": "Blow-dry / detangling"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Boho / curly ends",
+      "en": "Boho / curly ends"
      },
-     "price_cad": 90
+     "price_cad": 30
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Mélange des mèches",
+      "en": "Mixed hair colours"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
+      "fr": "Butt length / longueur fesses",
+      "en": "Butt length"
      },
-     "price_cad": 50
+     "price_cad": 40
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Curly ends / boucler les bouts",
+      "en": "Curly ends"
+     },
+     "price_cad": 20
     }
    ],
    "sizes": false,
@@ -400,7 +410,27 @@
    "seo_title": {
     "fr": "Knotless braids à Laval — Dior Braid Studio",
     "en": "Knotless braids in Laval — Dior Braid Studio"
-   }
+   },
+   "style_photos": [
+    {
+     "image": "/assets/styles/knotless-small-medium-l.webp",
+     "thumb": "/assets/styles/knotless-small-medium-s.webp",
+     "caption": {
+      "fr": "Small medium knotless braids",
+      "en": "Small medium knotless braids"
+     },
+     "variation": "Small medium — knotless ou twist"
+    },
+    {
+     "image": "/assets/styles/knotless-medium-l.webp",
+     "thumb": "/assets/styles/knotless-medium-s.webp",
+     "caption": {
+      "fr": "Medium knotless braids",
+      "en": "Medium knotless braids"
+     },
+     "variation": "Medium — knotless ou twist"
+    }
+   ]
   },
   {
    "id": "cornrows",
@@ -516,41 +546,61 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Ajouter des perles",
+      "en": "Add beads"
      },
-     "price_cad": 50
+     "price_cad": 5
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Blowdry",
+      "en": "Blow-dry"
      },
-     "price_cad": 90
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Curls boho / boucler",
+      "en": "Boho curls"
      },
-     "price_cad": 50
+     "price_cad": 10
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
+      "fr": "Mélange des mèches",
+      "en": "Mixed hair colours"
      },
-     "price_cad": 50
+     "price_cad": 10
     }
    ],
    "sizes": false,
    "lengths": true,
    "layout": "stitch",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "style_photos": [
+    {
+     "image": "/assets/styles/stitch-design-l.webp",
+     "thumb": "/assets/styles/stitch-design-s.webp",
+     "caption": {
+      "fr": "Stitch / cornrows avec design",
+      "en": "Stitch / cornrows with design"
+     },
+     "variation": null
+    },
+    {
+     "image": "/assets/styles/stitch-cornrows-l.webp",
+     "thumb": "/assets/styles/stitch-cornrows-s.webp",
+     "caption": {
+      "fr": "Stitch / cornrows braids",
+      "en": "Stitch / cornrows braids"
+     },
+     "variation": null
+    }
+   ]
   },
   {
    "id": "fulani",
@@ -640,41 +690,61 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Ajouter des perles",
+      "en": "Add beads"
      },
-     "price_cad": 50
+     "price_cad": 5
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Blowdry",
+      "en": "Blow-dry"
      },
-     "price_cad": 90
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Curls boho / boucler",
+      "en": "Boho curls"
      },
-     "price_cad": 50
+     "price_cad": 10
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
+      "fr": "Mélange des mèches",
+      "en": "Mixed hair colours"
      },
-     "price_cad": 50
+     "price_cad": 10
     }
    ],
    "sizes": false,
    "lengths": true,
    "layout": "ladder",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "style_photos": [
+    {
+     "image": "/assets/styles/fulani-small-l.webp",
+     "thumb": "/assets/styles/fulani-small-s.webp",
+     "caption": {
+      "fr": "Small Fulani braids",
+      "en": "Small Fulani braids"
+     },
+     "variation": "Small Fulani"
+    },
+    {
+     "image": "/assets/styles/fulani-bob-l.webp",
+     "thumb": "/assets/styles/fulani-bob-s.webp",
+     "caption": {
+      "fr": "Fulani bob braids",
+      "en": "Fulani bob braids"
+     },
+     "variation": "Fulani bob"
+    }
+   ]
   },
   {
    "id": "twists",
@@ -728,34 +798,42 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Blowdry / démêlage des cheveux",
+      "en": "Blow-dry / detangling"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Boho / curly ends",
+      "en": "Boho / curly ends"
      },
-     "price_cad": 90
+     "price_cad": 30
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Mélange des mèches",
+      "en": "Mixed hair colours"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
+      "fr": "Butt length / longueur fesses",
+      "en": "Butt length"
      },
-     "price_cad": 50
+     "price_cad": 40
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Curly ends / boucler les bouts",
+      "en": "Curly ends"
+     },
+     "price_cad": 20
     }
    ],
    "sizes": true,
@@ -899,34 +977,26 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Blowdry",
+      "en": "Blow-dry"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Curls / boho / boucles",
+      "en": "Curls / boho"
      },
-     "price_cad": 90
+     "price_cad": 10
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Mélange des mèches",
+      "en": "Mixed hair colours"
      },
-     "price_cad": 50
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
-     },
-     "price_cad": 50
+     "price_cad": 10
     }
    ],
    "sizes": false,
@@ -1020,34 +1090,26 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Blowdry",
+      "en": "Blow-dry"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Curls / boho / boucles",
+      "en": "Curls / boho"
      },
-     "price_cad": 90
+     "price_cad": 10
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Mélange des mèches",
+      "en": "Mixed hair colours"
      },
-     "price_cad": 50
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
-     },
-     "price_cad": 50
+     "price_cad": 10
     }
    ],
    "sizes": false,
@@ -1135,18 +1197,18 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Ajouter des perles",
+      "en": "Add beads"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
+      "fr": "Ajouter un design",
+      "en": "Add a design"
      },
-     "price_cad": 50
+     "price_cad": 20
     }
    ],
    "sizes": true,
@@ -1225,34 +1287,42 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Ajouter un design",
+      "en": "Add a design"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Blowdry",
+      "en": "Blow-dry"
      },
-     "price_cad": 90
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Défaire la coiffure actuelle",
+      "fr": "Défaire la coiffure",
       "en": "Take down current style"
      },
+     "price_cad": 30
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Lavage (wash)",
+      "en": "Wash"
+     },
      "price_cad": 50
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Taille des pointes",
-      "en": "Trim hair ends"
+      "fr": "Ajouter des extensions",
+      "en": "Add extensions"
      },
-     "price_cad": 50
+     "price_cad": 20
     }
    ],
    "sizes": true,
@@ -1396,6 +1466,15 @@
     {
      "status": "READY",
      "name": {
+      "fr": "Tissage ouvert",
+      "en": "Open weave (leave-out)"
+     },
+     "price_cad": 100,
+     "duration_min": 150
+    },
+    {
+     "status": "READY",
+     "name": {
       "fr": "Tissage complet",
       "en": "Full sew-in"
      },
@@ -1423,26 +1502,18 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage simple",
-      "en": "Simple wash"
+      "fr": "Blowdry",
+      "en": "Blow-dry"
      },
-     "price_cad": 50
+     "price_cad": 20
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Lavage traitement",
-      "en": "Treatment wash"
+      "fr": "Lavage (wash)",
+      "en": "Wash"
      },
-     "price_cad": 90
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Défaire la coiffure actuelle",
-      "en": "Take down current style"
-     },
-     "price_cad": 50
+     "price_cad": 60
     }
    ],
    "sizes": false,
