@@ -840,7 +840,18 @@
    "lengths": true,
    "layout": "list",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "style_photos": [
+    {
+     "image": "/assets/styles/senegalese-twist-l.webp",
+     "thumb": "/assets/styles/senegalese-twist-s.webp",
+     "caption": {
+      "fr": "Large medium Senegalese twist",
+      "en": "Large medium Senegalese twist"
+     },
+     "variation": "Senegalese twist"
+    }
+   ]
   },
   {
    "id": "fauxlocs",
@@ -1003,7 +1014,18 @@
    "lengths": true,
    "layout": "groups",
    "no_extensions": true,
-   "notes": []
+   "notes": [],
+   "style_photos": [
+    {
+     "image": "/assets/styles/butterfly-locs-l.webp",
+     "thumb": "/assets/styles/butterfly-locs-s.webp",
+     "caption": {
+      "fr": "Butterfly locs",
+      "en": "Butterfly locs"
+     },
+     "variation": null
+    }
+   ]
   },
   {
    "id": "ponytail",
