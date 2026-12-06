@@ -263,10 +263,17 @@
     setRow('length', [val('length'), val('size')].filter(Boolean).join(' · ')); setRow('options', checked('addons').join(', ')); setRow('date', dateText());
     d.getElementById('sum-price').textContent = priceText(e1);
     d.getElementById('sum-dur').textContent = (e1 && dur(e1.dur)) || T.duration_pending;
+    var rs = d.getElementById('recap-svc');
+    if (rs) {
+      rs.textContent = s ? s.name + (v ? ' — ' + v.name : '') + (checked('addons').length ? ' + ' + checked('addons').join(', ') : '') : '—';
+      d.getElementById('recap-date').textContent = dateText() || '—';
+      d.getElementById('recap-price').textContent = s ? priceText(e1) + (e1 && dur(e1.dur) ? ' · ' + dur(e1.dur) : '') : '—';
+      d.getElementById('by-text2').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());
+    }
     d.getElementById('by-mail').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());
     if (mb) {
       d.getElementById('mbar-t').textContent = s ? s.name + ' · ' + priceText(e1) : T.mobile_choose;
-      d.getElementById('mbar-b').textContent = nextStep() ? T.continue : T.send;
+      d.getElementById('mbar-b').textContent = nextStep() ? T.continue : T.send_short;
     }
   }
 
@@ -290,7 +297,7 @@
 
   if (mb) {
     var sumEl = d.querySelector('.summary');
-    var vis = function () { var r = form.getBoundingClientRect(), sr = sumEl.getBoundingClientRect(); mb.classList.toggle('show', !form.hidden && r.top < window.innerHeight * .6 && sr.top > window.innerHeight * .85); };
+    var s5 = d.getElementById('s5'), vis = function () { var r = form.getBoundingClientRect(), sr = sumEl.getBoundingClientRect(), fr = s5 ? s5.getBoundingClientRect().top : 1e9; mb.classList.toggle('show', !form.hidden && r.top < window.innerHeight * .6 && sr.top > window.innerHeight * .85 && fr > window.innerHeight * .92); };
     window.addEventListener('scroll', vis, { passive: true }); vis();
     d.getElementById('mbar-b').addEventListener('click', function () {
       var n = nextStep();
@@ -341,57 +348,106 @@
       img.src = url;
     });
   }
+  // ---- submit -------------------------------------------------------------------------------
+  // Order: 1) booking API (saves the request; idempotent per request_key), 2) Netlify Form copy in the
+  // background (e-mail notification). Success is shown only once a save is confirmed.
+  var BTNS = ['send', 'send2'].map(function (id) { return d.getElementById(id); }).filter(Boolean), LABELS = BTNS.map(function (b) { return b.innerHTML; });
+  var slowTimer = null;
+  function setBusy(on) {
+    clearTimeout(slowTimer);
+    BTNS.forEach(function (b, i) {
+      b.disabled = on; b.setAttribute('aria-busy', on ? 'true' : 'false');
+      if (on) { b.innerHTML = '<span class="spin" aria-hidden="true"></span> ' + esc(T.sending); b.classList.add('busy'); } else { b.innerHTML = LABELS[i]; b.classList.remove('busy'); }
+    });
+    var st = d.getElementById('send-status'); if (st) st.textContent = '';
+    if (on) slowTimer = setTimeout(function () { var s2 = d.getElementById('send-status'); if (s2) s2.textContent = T.still_sending; }, 6000);
+  }
+  function timed(url, opts, ms) {
+    var ctl = 'AbortController' in window ? new AbortController() : null, t = setTimeout(function () { ctl && ctl.abort(); }, ms);
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function firstProblem() { // first required thing still missing, in page order
+    var errs = [].slice.call(form.querySelectorAll('.err')).filter(function (e) { return e.textContent.trim(); });
+    if (!errs.length) return null;
+    var id = errs[0].id.replace('e-', ''), map = { service: 'input[name=service]', photo: '#f-photo', slot: '#s3', name: '#f-name', contact: '#f-phone', consent: '#f-consent' };
+    return { box: errs[0].closest('.field') || errs[0].closest('.grp') || errs[0].closest('.step'), focus: form.querySelector(map[id] || '#s1') };
+  }
+  function goToProblem() {
+    var pr = firstProblem(); if (!pr) return;
+    pr.box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { try { pr.focus.focus({ preventScroll: true }); } catch (e) {} }, 350);
+  }
   form.addEventListener('submit', function (ev) {
     ev.preventDefault(); tried = true;
-    if (sending) return;
-    var bad = validate();
-    if (bad) { d.getElementById(bad).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (sending) return;                       // repeated clicks do nothing while a request is in flight
+    if (validate()) { goToProblem(); return; }
     if (mode !== 'slots') { $('date').value = d.getElementById('f-date').value; $('time').value = ''; }
     form.elements.summary.value = summaryText();
-    var btn = d.getElementById('send'), label = btn.innerHTML;
-    sending = true; btn.disabled = true; btn.textContent = T.sending;
+    sending = true; setBusy(true); d.getElementById('fail').hidden = true;
     var s = svc(), file = $('inspiration').files[0];
-    photoData(file).then(function (pd) { submitNow(s, pd); });
+    Promise.race([photoData(file), new Promise(function (r) { setTimeout(function () { r(''); }, 8000); })]).then(function (pd) { submitNow(s, pd); });
   });
   function submitNow(s, pd) {
-    var btn = d.getElementById('send'), label = btn.innerHTML;
     var payload = {
       service: s.id, variation: val('variation'), style: val('style'), length: val('length'), size: val('size'), addons: checked('addons'),
       date: mode === 'slots' ? slotDate : d.getElementById('f-date').value, time: mode === 'slots' ? slotTime : '', time_pref: mode === 'slots' ? '' : val('time_pref'),
       name: val('name'), phone: val('phone'), email: val('email'), contact_pref: val('contact_pref'), notes: val('notes'),
       consent: $('consent').checked, newsletter: !!(form.elements.newsletter && form.elements.newsletter.checked), lang: L, photo: !!pd, photo_data: pd || undefined, company: val('company'), request_key: reqKey
     };
-    function done() { sending = false; btn.disabled = false; btn.innerHTML = label; }
-    fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); })
-      .catch(function () { return { status: 0, j: {} }; })
-      .then(function (res) {
-        if (res.status === 409) { err('slot', T.slot_taken); done(); loadAvailability(); d.getElementById('s3').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-        if (res.status === 422) { done(); validate(); return; }
-        var stored = res.status === 200, confirmed = stored && res.j.status === 'confirmed';
-        form.elements.booking_status.value = stored ? res.j.status : 'not-stored';
-        form.elements.booking_id.value = res.j.id || '';
-        var fd = new FormData(form);
-        fd.delete('inspiration'); // the photo is stored privately with the request, not in the notification
-        var ref = stored ? res.j.ref : '';
-        var ctl = 'AbortController' in window ? new AbortController() : null, timer = setTimeout(function () { ctl && ctl.abort(); }, 45000);
-        return fetch(location.pathname, { method: 'POST', body: fd, signal: ctl ? ctl.signal : undefined })
-          .then(function (r) { clearTimeout(timer); if (!r.ok && !stored) throw 0; show('done', confirmed, ref); })
-          .catch(function () { clearTimeout(timer); if (stored) show('done', confirmed, ref); else show('fail'); })
-          .then(done);
-      });
-  }
-  function show(id, confirmed, ref) {
-    var el = d.getElementById(id);
-    if (id === 'done') {
-      form.hidden = true; d.getElementById('fail').hidden = true; mb && mb.classList.remove('show');
-      var rf = d.getElementById('done-ref');
-      if (ref && rf) { rf.hidden = false; rf.querySelector('b').textContent = ref; }
-      if (confirmed) { d.getElementById('done-k').textContent = T.status_confirmed; d.getElementById('done-h').textContent = T.done_title_confirmed; d.getElementById('done-p').textContent = T.done_text_confirmed; d.getElementById('sum-status').textContent = T.status_confirmed; }
+    var body = JSON.stringify(payload);
+    function finish() { sending = false; setBusy(false); }
+    function post(ms) {
+      return timed('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, ms)
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); })
+        .catch(function () { return { status: 0, j: {} }; });
     }
-    if (id === 'fail') d.getElementById('mailto').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());
-    el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    function formCopy(status, id) {
+      form.elements.booking_status.value = status; form.elements.booking_id.value = id || '';
+      var fd = new FormData(form); fd.delete('inspiration'); // the photo is stored privately with the request
+      return fd;
+    }
+    function handle(res, attempt) {
+      if (res.status === 200 && res.j && res.j.ok) {
+        // saved: confirm right away; the e-mail copy for Dior goes out in the background
+        try { fetch(location.pathname, { method: 'POST', body: formCopy(res.j.status, res.j.id), keepalive: true }).catch(function () {}); } catch (e) {}
+        finish(); showDone(res.j.status === 'confirmed', res.j.ref); return;
+      }
+      if (res.status === 409) { finish(); err('slot', T.slot_taken); loadAvailability(); goToProblem(); return; }
+      if (res.status === 422) { finish(); validate(); goToProblem(); return; }
+      if (res.status === 0 && attempt === 1) {
+        // no answer in time: ask again with the SAME key — the server answers with the saved request if
+        // the first one went through, so this can never create a second appointment
+        return post(10000).then(function (r2) { return handle(r2, 2); });
+      }
+      // the booking service could not confirm a save: try the backup copy (Netlify Forms keeps it and e-mails Dior)
+      return timed(location.pathname, { method: 'POST', body: formCopy('not-stored') }, 10000)
+        .then(function (r) { if (!r.ok) throw 0; finish(); showDone(false, ''); })
+        .catch(function () { finish(); showFail(); });
+    }
+    post(15000).then(function (r) { return handle(r, 1); });
   }
+  function scrollToEl(el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  function showDone(confirmed, ref) {
+    var s = svc(), v = variation(s), e1 = estimate(), box = d.getElementById('done');
+    var rows = [[T.summary_service, s ? s.name + (v ? ' — ' + v.name : '') : ''], [T.summary_addons, checked('addons').join(', ')], [T.summary_date, dateText()],
+      [L === 'fr' ? 'Tarif' : 'Price', e1 && e1.price != null ? priceText(e1) : ''], [T.ref_short, ref || '']].filter(function (r) { return r[1]; });
+    d.getElementById('done-rows').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+    d.getElementById('done-h').textContent = confirmed ? T.done_title_confirmed : T.done_title;
+    d.getElementById('done-p').textContent = confirmed ? T.done_text_confirmed : T.done_text;
+    d.getElementById('done-k').textContent = confirmed ? T.status_confirmed : T.status_request;
+    var stS = d.getElementById('sum-status'); if (stS) stS.textContent = confirmed ? T.status_confirmed : T.status_sent;
+    form.hidden = true; d.getElementById('fail').hidden = true; mb && mb.classList.remove('show');
+    var side = d.querySelector('.summary .actions'); if (side) side.style.display = 'none';
+    box.hidden = false; scrollToEl(box);
+  }
+  function showFail() {
+    var el = d.getElementById('fail');
+    d.getElementById('mailto').href = 'sms:' + cfg.sms + '?&body=' + encodeURIComponent(summaryText());
+    el.hidden = false; scrollToEl(el); // everything typed stays in the form above
+  }
+  var retry = d.getElementById('retry');
+  retry && retry.addEventListener('click', function () { if (form.requestSubmit) form.requestSubmit(); else BTNS[BTNS.length - 1].click(); });
 })();
 
 /* carousel indicators — subtle dots under horizontally scrolling rows */

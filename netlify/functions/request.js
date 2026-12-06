@@ -23,6 +23,16 @@ exports.handler = async (event) => {
       const prev = await st.get('idem/' + key, { type: 'json' });
       if (prev) return json(200, Object.assign({ duplicate: true }, prev));
     }
+    // Same person + same service + same day again within 15 minutes (e.g. reloaded page, new tab): return the first request.
+    const who = (data.phone || '').replace(/\D/g, '').slice(-10) || (data.email || '').toLowerCase();
+    const dupKey = who ? 'dup/' + require('crypto').createHash('sha256').update([who, data.service, data.variation || '', data.date || ''].join('|')).digest('hex').slice(0, 32) : '';
+    if (dupKey) {
+      const prev = await st.get(dupKey, { type: 'json' });
+      if (prev && prev.res && Date.now() - prev.at < 15 * 60 * 1000) {
+        const still = await st.get('appt/' + prev.res.id, { type: 'json' });
+        if (still && still.status !== 'cancelled' && still.status !== 'declined') return json(200, Object.assign({ duplicate: true }, prev.res));
+      }
+    }
     const settings = core.mergeSettings(await S.getSettings(st));
     const slotsMode = core.hasHours(settings);
     const a = Object.assign({ id: S.newId(), created: new Date().toISOString(), status: 'pending', history: [] }, data);
@@ -46,9 +56,11 @@ exports.handler = async (event) => {
     await st.setJSON('appt/' + a.id, a);
     const res = { ok: true, id: a.id, ref: a.ref, status: a.status, mode: slotsMode ? 'slots' : 'preference' };
     if (key) await st.setJSON('idem/' + key, res);
+    if (dupKey) await st.setJSON(dupKey, { at: Date.now(), res });
     if ((b.newsletter === true || b.newsletter === 'yes') && a.email) { try { await subs.add(st, { email: a.email, name: a.name, lang: a.lang, source: 'reservation' }); } catch (e) { /* booking still succeeds */ } }
-    const emailed = await mail.notifyClient(a.status === 'confirmed' ? 'confirmed' : 'received', a);
-    await mail.notifyOwner(a);
+    // the request is saved: notifications are best-effort and bounded (each send aborts after 4 s)
+    let emailed = false;
+    try { [emailed] = await Promise.all([mail.notifyClient(a.status === 'confirmed' ? 'confirmed' : 'received', a), mail.notifyOwner(a)]); } catch (e) { /* saved anyway */ }
     return json(200, Object.assign({ emailed }, res));
   } catch (e) {
     console.error(e);

@@ -713,7 +713,7 @@ def page_booking(l):
             "summary_service", "summary_variation", "summary_style", "summary_length", "summary_size", "summary_addons", "summary_date",
             "name_label", "phone_label", "email_label", "notes_label", "status_request", "status_confirmed", "slot_taken",
             "no_slots", "pick_day", "pick_time", "loading", "consult_only", "continue", "send", "done_title", "done_text",
-            "done_title_confirmed", "done_text_confirmed", "mobile_choose"]}
+            "done_title_confirmed", "done_text_confirmed", "mobile_choose", "still_sending", "status_sent", "ref_short", "send_short"]}
     cfg = {"lang": l, "services": data, "t": T_JS, "sms": B["phone_href"], "subject": t(l, "mail_subject"),
            "months": t(l, "months").split(","), "dows": t(l, "dows").split(",")}
     cfg_json = json.dumps(cfg, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
@@ -780,9 +780,18 @@ def page_booking(l):
    <label class="check"><input type="checkbox" name="newsletter" value="yes" id="f-news"><span>{e(t(l, 'nl_booking'))}</span></label>
    <p class="err" id="e-consent" role="alert"></p>
   </div>
+
+  <div class="step send-step" id="s5">
+   <span class="k">{e(t(l, 'your_request'))}</span>
+   <dl class="recap" id="recap"><div><dt>{e(t(l, 'summary_service'))}</dt><dd id="recap-svc">—</dd></div><div><dt>{e(t(l, 'summary_date'))}</dt><dd id="recap-date">—</dd></div><div><dt>{e("Tarif" if l == "fr" else "Price")}</dt><dd id="recap-price">—</dd></div></dl>
+   <p class="send-req">{e(t(l, 'request_note'))}</p>
+   <button class="btn send-big" type="submit" id="send2">{e(t(l, 'send'))} {ARR}</button>
+   <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
+   <p class="send-alt"><a id="by-text2" href="sms:{B['phone_href']}">{e(t(l, 'alt_text_link'))}</a></p>
+  </div>
  </form>
- <div class="result" id="done" hidden tabindex="-1"><span class="k" id="done-k">{e(t(l, 'status_request'))}</span><h2 id="done-h">{e(t(l, 'done_title'))}</h2><p class="done-ref" id="done-ref" hidden>{e(t(l, 'ref_label'))} <b></b></p><p id="done-p">{e(t(l, 'done_text'))}</p><div class="row"><a class="btn ghost" href="{url('home', l)}">{e(t(l, 'nav_home'))}</a></div></div>
- <div class="result" id="fail" hidden tabindex="-1"><h2>{e(t(l, 'fail_title'))}</h2><p>{e(t(l, 'fail_text'))}</p><div class="row"><a class="btn" id="mailto" href="sms:{B['phone_href']}">{SMS} {e(t(l, 'send_by_text'))}</a><a class="btn ghost" href="tel:{B['phone_href']}">{e(B['phone'])}</a></div></div>
+ <div class="result done-card" id="done" hidden tabindex="-1"><span class="done-check" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M8 17.5 14.5 24 26 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="k" id="done-k">{e(t(l, 'status_request'))}</span><h2 id="done-h">{e(t(l, 'done_title'))}</h2><dl class="done-rows" id="done-rows"></dl><p id="done-p">{e(t(l, 'done_text'))}</p><div class="row"><a class="btn ghost" href="{url('home', l)}">{e(t(l, 'nav_home'))}</a></div></div>
+ <div class="result fail-card" id="fail" hidden tabindex="-1" role="alert"><h2>{e(t(l, 'fail_title'))}</h2><p>{e(t(l, 'fail_text'))}</p><div class="row"><button class="btn" type="button" id="retry">{e(t(l, 'retry'))}</button><a class="btn ghost" id="mailto" href="sms:{B['phone_href']}">{SMS} {e(t(l, 'send_by_text'))}</a><a class="btn ghost" href="tel:{B['phone_href']}">{e(B['phone'])}</a></div></div>
  </div>
  <aside class="summary esp" aria-live="polite">
   <h2>{e(t(l, 'summary'))}</h2><span class="en">{e(t(l, 'summary_alt'))}</span><span class="fleuron"></span>
@@ -791,7 +800,7 @@ def page_booking(l):
   <div class="money"><div>{TAG}<span><b id="sum-price">{e(t(l, 'price_pending'))}</b><small>{e(t(l, 'price_pending_alt'))}</small></span></div><div>{HOUR}<span><b id="sum-dur">{e(t(l, 'duration_pending'))}</b><small>{e(t(l, 'duration_pending_alt'))}</small></span></div></div>
   <p class="tax">{e(tax_note(l))}</p>
   <div class="actions">
-   <button class="btn" type="submit" form="bk" id="send">{CAL} {e(t(l, 'send'))} {ARR}</button>
+   <button class="btn" type="submit" form="bk" id="send">{CAL} {e(t(l, 'send_short'))}</button>
    {f'<a class="btn ghost" id="wa" href="{wa}" rel="noopener">WhatsApp</a>' if wa else ''}
    <a class="btn ghost" id="by-mail" href="sms:{B['phone_href']}">{SMS} {e(t(l, 'by_text_btn'))}</a>
   </div>

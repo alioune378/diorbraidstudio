@@ -1,8 +1,12 @@
 {
   "name": "diorbraidstudio",
   "private": true,
-  "description": "Dior Braid Studio — site + booking functions",
+  "description": "Dior Braid Studio \u2014 site + booking functions",
   "dependencies": {
     "@netlify/blobs": "^8.1.0"
+  },
+  "scripts": {
+    "test": "node tests/request.test.js",
+    "test:e2e": "node tests/dev-server.js & sleep 1 && node tests/booking.e2e.mjs; kill %1"
   }
 }

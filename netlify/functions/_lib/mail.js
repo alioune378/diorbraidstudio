@@ -47,10 +47,12 @@ function configured() { return !!(process.env.RESEND_API_KEY && process.env.MAIL
 async function send(to, subject, text) {
   if (!configured() || !to) return false;
   try {
-    const r = await fetch('https://api.resend.com/emails', {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); // never hold up a booking for e-mail
+    const r = await fetch('https://api.resend.com/emails', { signal: ctl.signal,
       method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text, ...(process.env.OWNER_EMAIL ? { reply_to: process.env.OWNER_EMAIL } : {}) })
     });
+    clearTimeout(t);
     return r.ok;
   } catch (e) { return false; }
 }
