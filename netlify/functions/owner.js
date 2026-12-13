@@ -134,6 +134,11 @@ exports.handler = async (event, context) => {
         log(a, 'receipt', { total: r.total, via, emailed }); await save(a);
         return json(200, { ok: true, appointment: a, emailed, via, url: link, sms });
       }
+      case 'delete': { // test or spam request: remove it completely and free the slot
+        const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
+        await S.release(st, a.locks || [], a.id); await st.delete('photo/' + a.id); await st.delete('appt/' + a.id);
+        return json(200, { ok: true });
+      }
       case 'note': {
         const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
         a.owner_note = core.clean(body.note, 2000); await save(a);

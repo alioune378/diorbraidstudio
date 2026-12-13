@@ -121,6 +121,7 @@
     if (a.photo) acts += '<button class="ghost sm" data-act="photo" data-id="' + a.id + '">Voir la photo</button>';
     if (a.email && a.channel !== 'text' && a.status !== 'cancelled' && a.status !== 'declined') acts += '<button class="ghost sm" data-act="message" data-id="' + a.id + '">Écrire à la cliente</button>';
     acts += '<button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>';
+    if (a.status !== 'confirmed') acts += '<button class="ghost sm danger" data-act="delete" data-id="' + a.id + '">Supprimer</button>';
     return '<article class="cardx ' + a.status + '"><div class="row-between" style="margin:0"><h3>' + esc(a.service_name || svcName(a.service)) + '</h3><span class="badge ' + a.status + '">' + STATUS[a.status] + '</span></div>' +
       '<div class="meta">' + when + '</div><dl class="kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       '<div class="acts">' + acts + msgButtons(a) + '</div></article>';
@@ -315,6 +316,11 @@
     if (d.getElementById('dlg').open) d.getElementById('dlg').close();
     if (act === 'photo') {
       api('GET', 'photo', null, '&id=' + encodeURIComponent(a.id)).then(function (j) { if (j.data) dialog('<h2>Photo — ' + esc(a.name) + '</h2><img alt="Photo d’inspiration" style="max-width:100%;border-radius:12px" src="data:' + esc(j.type) + ';base64,' + j.data + '">', null); else toast('Photo introuvable.'); });
+      return;
+    }
+    if (act === 'delete') {
+      if (!confirm('Supprimer définitivement la demande de ' + a.name + ' ? (pour les tests ou les fausses demandes — la cliente n’est pas prévenue)')) return;
+      api('POST', 'delete', { id: a.id }).then(function (j) { toast(j.ok ? 'Demande supprimée.' : 'Suppression impossible.'); load(); });
       return;
     }
     if (act === 'receipt') {

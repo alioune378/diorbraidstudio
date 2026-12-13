@@ -15,7 +15,21 @@ function lastConfirmAbs(a) {
   const n = core.nowLocal(new Date(h.at)); return core.abs(n.date, n.min);
 }
 
+/* One-time cleanup (Dec 13 2026): remove the test requests made by Pape before launch (his e-mail / phone), never real clients. */
+async function cleanupTests(st) {
+  if (await st.get('cleanup/tests-2026-12-13')) return 0;
+  let n = 0;
+  for (const a of await S.listJSON(st, 'appt/')) {
+    const isTest = String(a.email || '').toLowerCase() === 'alioune378@icloud.com' || String(a.phone || '').replace(/\D/g, '').endsWith('6145892962');
+    if (!isTest) continue;
+    await S.release(st, a.locks || [], a.id); await st.delete('photo/' + a.id); await st.delete('appt/' + a.id); n++;
+  }
+  await st.set('cleanup/tests-2026-12-13', String(n));
+  console.log('[cleanup] removed ' + n + ' test requests');
+  return n;
+}
 async function run(st, now) {
+  await cleanupTests(st);
   const n = core.nowLocal(now), nowAbs = core.abs(n.date, n.min);
   const all = await S.listJSON(st, 'appt/');
   const out = { r48: 0, r24: 0, owner: 0, review: 0 };
@@ -48,7 +62,7 @@ async function run(st, now) {
 
 exports.run = run;
 exports.handler = async (event) => {
-  if (!mail.configured()) return { statusCode: 200, body: 'email not configured' };
+  if (!mail.configured()) { await cleanupTests(S.store(event)); return { statusCode: 200, body: 'email not configured' }; }
   const out = await run(S.store(event), new Date());
   console.log('[reminders]', JSON.stringify(out));
   return { statusCode: 200, body: JSON.stringify(out) };
