@@ -220,7 +220,7 @@
       "fr": "Retie — 6 semaines",
       "en": "Retie — 6 weeks"
      },
-     "price_cad": 160,
+     "price_cad": 170,
      "duration_min": 270,
      "kind": "retie",
      "weeks": 6
@@ -231,10 +231,44 @@
       "fr": "Retie — 8 semaines",
       "en": "Retie — 8 weeks"
      },
-     "price_cad": 190,
+     "price_cad": 200,
      "duration_min": 300,
      "kind": "retie",
      "weeks": 8
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie — 10 semaines",
+      "en": "Retie — 10 weeks"
+     },
+     "price_cad": 240,
+     "duration_min": 330,
+     "kind": "retie",
+     "weeks": 10
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie — 12 semaines",
+      "en": "Retie — 12 weeks"
+     },
+     "price_cad": 280,
+     "duration_min": 360,
+     "kind": "retie",
+     "weeks": 12
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Retie — plus de 12 semaines",
+      "en": "Retie — more than 12 weeks"
+     },
+     "price_cad": 300,
+     "duration_min": 360,
+     "kind": "retie",
+     "weeks": 13,
+     "from": true
     }
    ],
    "duration_min": null,
@@ -245,15 +279,6 @@
     "en": ""
    },
    "addons": [
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Blowdry / démêlage des cheveux",
-      "en": "Blow-dry / detangling"
-     },
-     "price_cad": 20,
-     "duration_min": 30
-    },
     {
      "status": "READY",
      "name": {
@@ -274,7 +299,7 @@
      "en": "Virtual consultation available: send recent photos of your hair before the appointment."
     }
    ],
-   "retie_extra_week": 15,
+   "retie_extra_week": 20,
    "seo_title": {
     "fr": "Microlocs à Laval et Montréal — Dior Braid Studio",
     "en": "Microlocs in Laval & Montréal — Dior Braid Studio"
@@ -282,7 +307,8 @@
    "video": {
     "src": "/assets/video/microlocs.mp4",
     "poster": "/assets/video/microlocs-poster.webp"
-   }
+   },
+   "retie_extra_from": 8
   },
   {
    "id": "braids",

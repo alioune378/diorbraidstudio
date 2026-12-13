@@ -528,6 +528,10 @@
         f = box.querySelector('.rt-f'), g = box.querySelector('.rt-loc'), btn = box.querySelector('.btn');
     var pts = c.pts.sort(function (a, b) { return a.w - b.w; }), last = pts[pts.length - 1];
     function calc(w) {
+      if (c.from && w > c.from) { // past the threshold: price of the threshold retie + the weekly increment; book the closest retie option
+        var at = pts.filter(function (x) { return x.w === c.from; })[0] || last, bk = pts.filter(function (x) { return x.w >= w; })[0] || last;
+        return { p: at.p + (w - at.w) * c.extra, base: bk, extra: w - at.w, at: at };
+      }
       if (w > last.w) return { p: last.p + (w - last.w) * c.extra, base: last, extra: w - last.w };
       for (var i = 0; i < pts.length; i++) if (w <= pts[i].w) return { p: pts[i].p, base: pts[i], extra: 0 };
       return { p: last.p, base: last, extra: 0 };
@@ -536,7 +540,7 @@
       var w = +r.value, k = calc(w), min = +r.min, max = +r.max;
       out.textContent = w + ' ' + (w > 1 ? c.weeks : c.week);
       price.textContent = money(k.p);
-      f.textContent = k.extra ? money(k.base.p) + ' + ' + k.extra + ' × ' + money(c.extra) : (w < k.base.w ? '≤ ' + k.base.w + ' ' + c.weeks : '');
+      f.textContent = k.extra ? money((k.at || k.base).p) + ' + ' + k.extra + ' × ' + money(c.extra) : (w < k.base.w ? '≤ ' + k.base.w + ' ' + c.weeks : '');
       r.style.setProperty('--p', ((w - min) / (max - min) * 100) + '%');
       g && g.style.setProperty('--g', (10 + (w - min) / (max - min) * 60) + '%');
       if (btn) btn.href = c.book + encodeURIComponent(c.names[String(k.base.w)] || '');

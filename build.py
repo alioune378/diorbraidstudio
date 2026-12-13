@@ -1051,7 +1051,7 @@ def pm_journey(s, vs, l):
     step3 = ""
     if ret:
         pts = [{"w": v["weeks"], "p": v["price_cad"]} for v in ret]
-        cfg = json.dumps({"pts": pts, "extra": extra or 0, "max": 16, "lang": l, "week": P["week"], "weeks": P["weeks"],
+        cfg = json.dumps({"pts": pts, "extra": extra or 0, "from": s.get("retie_extra_from") or 0, "max": 16, "lang": l, "week": P["week"], "weeks": P["weeks"],
                           "book": url("booking", l) + "?service=" + s["id"] + "&variation=",
                           "names": {str(v["weeks"]): tr(v["name"], l) for v in ret}})
         first = ret[0]
@@ -1069,7 +1069,7 @@ def pm_journey(s, vs, l):
    <a class="btn small" href="{pm_book(s, first, l)}">{e(P['book'])} {ARR}</a>
   </div>
  </div>
- <ul class="rt-steps">{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks"])} · {e(money(v["price_cad"], l))}</li>' for v in ret)}{f'<li><b>+{e(money(extra, l))}</b> {e(P["retie_extra"])}</li>' if extra else ''}</ul>
+ <ul class="rt-steps">{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks"])} · {e(money(v["price_cad"], l))}</li>' for v in ret if not v.get("from"))}{f'<li><b>+{e(money(extra, l))}</b> {e(P["retie_extra"])}</li>' if extra else ''}</ul>
  <p class="pm-mini">{e(P['retie_tip'])}</p>
 </div></li>"""
     return f'<ol class="pm-journey">{step1}{step2}{step3}</ol>'
