@@ -242,7 +242,7 @@
       "fr": "Retie — plus de 8 semaines",
       "en": "Retie — more than 8 weeks"
      },
-     "price_cad": 220,
+     "price_cad": 215,
      "duration_min": 315,
      "kind": "retie",
      "weeks": 9,
@@ -250,7 +250,7 @@
      "per_week": {
       "after": 8,
       "price": 200,
-      "step": 20,
+      "step": 15,
       "dur": 300,
       "dur_step": 15,
       "max": 16,
@@ -289,7 +289,7 @@
      "en": "Virtual consultation available: send recent photos of your hair before the appointment."
     }
    ],
-   "retie_extra_week": 20,
+   "retie_extra_week": 15,
    "seo_title": {
     "fr": "Microlocs à Laval et Montréal — Dior Braid Studio",
     "en": "Microlocs in Laval & Montréal — Dior Braid Studio"
