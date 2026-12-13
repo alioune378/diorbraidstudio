@@ -1,13 +1,54 @@
 'use strict';
-/* Scheduled daily: email a reminder for tomorrow's confirmed appointments (only when email is configured). */
+/* Runs every hour (netlify.toml). For each confirmed appointment:
+   - 48 h before: reminder e-mail to the client + reminder to Dior
+   - 24 h before: reminder e-mail to the client + reminder to Dior
+   - ~30 min after it ends: thank-you e-mail to the client with the Google review link + QR code
+   A reminder is skipped if the appointment was confirmed/moved after that point (the client just got the confirmation). */
 const core = require('./_lib/core');
 const S = require('./_lib/store');
 const mail = require('./_lib/mail');
+
+function lastConfirmAbs(a) {
+  const h = (a.history || []).filter(x => ['confirmed', 'rescheduled', 'created'].includes(x.what)).pop();
+  if (!h || !h.at) return null;
+  const n = core.nowLocal(new Date(h.at)); return core.abs(n.date, n.min);
+}
+
+async function run(st, now) {
+  const n = core.nowLocal(now), nowAbs = core.abs(n.date, n.min);
+  const all = await S.listJSON(st, 'appt/');
+  const out = { r48: 0, r24: 0, owner: 0, review: 0 };
+  for (const a of all) {
+    if (a.status !== 'confirmed' || !a.date || !a.time) continue;
+    const start = core.abs(a.date, core.toMin(a.time)), mins = start - nowAbs, conf = lastConfirmAbs(a);
+    let changed = false;
+    for (const [h, key, kind] of [[48, 'r48', 'reminder48'], [24, 'r24', 'reminder']]) {
+      const due = start - h * 60;
+      if (mins <= 0 || nowAbs < due) continue;
+      a.reminders = a.reminders || {};
+      if (key === 'r24' && a.reminded && !a.reminders.r24) a.reminders.r24 = a.reminded; // legacy flag
+      if (a.reminders[key] && a.reminders[key + '_for'] === a.date + 'T' + a.time) continue;
+      if (h === 48 && mins <= 24 * 60) { a.reminders.r48 = 'skipped'; a.reminders.r48_for = a.date + 'T' + a.time; changed = true; continue; } // already inside 24 h
+      const fresh = conf != null && conf > due; // confirmed after the reminder point: client already has all the details
+      if (!fresh && await mail.notifyClient(kind, a)) out[key]++;
+      if (!fresh && await mail.notifyOwnerReminder(a, h)) out.owner++;
+      a.reminders[key] = new Date().toISOString(); a.reminders[key + '_for'] = a.date + 'T' + a.time; changed = true;
+    }
+    // thank-you + Google review, about 30 min after the end, during the day only (9 h – 21 h)
+    const end = start + Number(a.duration || 60);
+    if (!a.review_sent && mail.reviewUrl() && nowAbs >= end + 30 && nowAbs - end < 3 * 1440 && n.min >= 9 * 60 && n.min < 21 * 60) {
+      a.review_sent = new Date().toISOString(); changed = true;
+      if (await mail.notifyClient('review', a)) { out.review++; a.review_emailed = true; }
+    }
+    if (changed) await st.setJSON('appt/' + a.id, a);
+  }
+  return out;
+}
+
+exports.run = run;
 exports.handler = async (event) => {
   if (!mail.configured()) return { statusCode: 200, body: 'email not configured' };
-  const st = S.store(event);
-  const tomorrow = core.addDays(core.nowLocal().date, 1);
-  const list = (await S.listJSON(st, 'appt/')).filter(a => a.status === 'confirmed' && a.date === tomorrow && !a.reminded);
-  for (const a of list) { if (await mail.notifyClient('reminder', a)) { a.reminded = new Date().toISOString(); await st.setJSON('appt/' + a.id, a); } }
-  return { statusCode: 200, body: `sent ${list.length}` };
+  const out = await run(S.store(event), new Date());
+  console.log('[reminders]', JSON.stringify(out));
+  return { statusCode: 200, body: JSON.stringify(out) };
 };

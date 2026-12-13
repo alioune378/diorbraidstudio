@@ -45,7 +45,8 @@
     "url": ""
    }
   ],
-  "site_url": "https://diorbraidstudio.com"
+  "site_url": "https://diorbraidstudio.com",
+  "google_review_url": "https://search.google.com/local/writereview?placeid=ChIJ390WuZ4jyUwRqyAMnH_xxGs"
  },
  "booking": {
   "mode": "request",

@@ -11,9 +11,9 @@
   node_bundler = "esbuild"
   included_files = ["content/site.json"]
 
-# Daily appointment reminders (sent only when RESEND_API_KEY + MAIL_FROM are configured)
+# Hourly: 48 h + 24 h reminders (client + Dior) and the post-visit Google review e-mail
 [functions.reminders]
-  schedule = "0 14 * * *"
+  schedule = "@hourly"
 
 [[headers]]
   for = "/*"

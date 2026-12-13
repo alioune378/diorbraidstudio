@@ -7,7 +7,29 @@ const subs = require('./_lib/subs');
 const actions = require('./_lib/actions');
 const { json, parse } = require('./_lib/http');
 
-function authorised(context) {
+const sign = require('./_lib/sign');
+const crypto = require('crypto');
+/* Simple PIN sign-in for Dior's phone (OWNER_PIN env var, private). Gives a signed token valid 180 days. */
+function pinUser(event) {
+  const h = (event.headers || {}), auth = h.authorization || h.Authorization || '';
+  const m = /^Bearer pin\.(.+)$/.exec(auth);
+  return m && process.env.OWNER_PIN && sign.verify('owner-pin', m[1]) ? { email: 'dior (PIN)' } : null;
+}
+async function pinLogin(event, body) {
+  const pin = String(body.pin || '').replace(/\s/g, ''), want = String(process.env.OWNER_PIN || '');
+  if (!want) return json(503, { error: 'pin_not_set' });
+  const st = S.store(event), now = Date.now();
+  const f = (await st.get('auth/pinfail', { type: 'json' })) || { n: 0, since: now };
+  if (now - f.since > 15 * 60e3) { f.n = 0; f.since = now; }
+  if (f.n >= 8) return json(429, { error: 'locked' });
+  const ok = pin.length === want.length && crypto.timingSafeEqual(Buffer.from(pin), Buffer.from(want));
+  if (!ok) { f.n++; await st.setJSON('auth/pinfail', f); return json(401, { error: 'pin' }); }
+  await st.setJSON('auth/pinfail', { n: 0, since: now });
+  return json(200, { ok: true, token: sign.token('owner-pin', 180) });
+}
+
+function authorised(context, event) {
+  const p = pinUser(event); if (p) return p;
   const u = context && context.clientContext && context.clientContext.user;
   if (!u) return null;
   const allow = (process.env.OWNER_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -16,11 +38,12 @@ function authorised(context) {
 }
 
 exports.handler = async (event, context) => {
-  const user = authorised(context);
-  if (!user) return json(401, { error: 'auth' });
   const q = event.queryStringParameters || {};
   const body = event.httpMethod === 'POST' ? parse(event) : {};
   if (body === null) return json(400, { error: 'json' });
+  if ((q.action || body.action) === 'login') { try { return await pinLogin(event, body); } catch (e) { console.error(e); return json(503, { error: 'unavailable' }); } }
+  const user = authorised(context, event);
+  if (!user) return json(401, { error: 'auth' });
   const action = q.action || body.action;
   try {
     const st = S.store(event);
@@ -53,7 +76,7 @@ exports.handler = async (event, context) => {
         const blocks = await S.listJSON(st, 'block/');
         const services = core.services().map(x => ({ id: x.id, name: x.name.fr, duration_min: x.duration_min || null,
           variations: (x.variations || []).map(v => ({ name: v.name.fr, name_en: v.name.en, duration_min: v.duration_min || null, price_cad: v.price_cad == null ? null : v.price_cad })) }));
-        return json(200, { appointments: list, blocks, settings, services, email: mail.configured() });
+        return json(200, { appointments: list, blocks, settings, services, email: mail.configured(), review_url: mail.reviewUrl(), site_url: require('../../content/site.json').business.site_url });
       }
       case 'subscribers': {
         const list = (await S.listJSON(st, 'sub/')).filter(x => x.status === 'subscribed')
@@ -84,6 +107,14 @@ exports.handler = async (event, context) => {
         const text = core.clean(body.text, 2000); if (!text) return json(422, { error: 'text' });
         log(a, 'message', { text }); await save(a);
         const emailed = await mail.notifyClient('message', a, text);
+        return json(200, { ok: true, appointment: a, emailed });
+      }
+      case 'review': { // Dior sent the review link herself (text / WhatsApp) or wants the e-mail now
+        const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
+        let emailed = false;
+        if (body.send_email) emailed = await mail.notifyClient('review', a);
+        a.review_sent = new Date().toISOString(); if (emailed) a.review_emailed = true;
+        log(a, 'review_asked', { emailed }); await save(a);
         return json(200, { ok: true, appointment: a, emailed });
       }
       case 'note': {

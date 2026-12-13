@@ -19,8 +19,10 @@
   function toast(msg) { var t = d.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3200); }
 
   // ---------------------------------------------------------------- auth
+  function pinTok() { try { return localStorage.getItem('dior_pin_tok') || ''; } catch (e) { return ''; } }
   function token() {
     if (TEST) return Promise.resolve('test');
+    if (pinTok()) return Promise.resolve('pin.' + pinTok());
     var u = ID && ID.currentUser(); if (!u) return Promise.reject(new Error('auth'));
     return u.jwt();
   }
@@ -38,20 +40,32 @@
   }
   function showLogin() { d.getElementById('login').hidden = false; d.getElementById('app').hidden = true; d.getElementById('logout').hidden = true; }
   if (TEST) showApp({ email: 'test' });
-  else if (ID) {
-    ID.on('init', function (u) { u ? showApp(u) : showLogin(); });
-    ID.on('login', function (u) { ID.close(); showApp(u); });
-    ID.on('logout', showLogin);
-    ID.on('error', function (e) { d.getElementById('login-err').textContent = 'Connexion impossible : ' + (e && e.message || e); });
-    ID.init();
-  } else { showLogin(); d.getElementById('login-err').textContent = 'Le service de connexion n’a pas pu être chargé.'; }
+  else {
+    if (pinTok()) showApp({ email: 'Dior' });
+    if (ID) {
+      ID.on('init', function (u) { if (pinTok()) return; u ? showApp(u) : showLogin(); });
+      ID.on('login', function (u) { ID.close(); showApp(u); });
+      ID.on('logout', showLogin);
+      ID.on('error', function (e) { d.getElementById('login-err').textContent = 'Connexion impossible : ' + (e && e.message || e); });
+      ID.init();
+    } else if (!pinTok()) showLogin();
+  }
   d.getElementById('login-btn').addEventListener('click', function () { ID ? ID.open('login') : null; });
-  d.getElementById('logout').addEventListener('click', function () { ID && ID.logout(); });
+  d.getElementById('logout').addEventListener('click', function () { try { localStorage.removeItem('dior_pin_tok'); } catch (e) {} if (ID && ID.currentUser()) ID.logout(); else showLogin(); });
+  d.getElementById('pin-form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var err = d.getElementById('login-err');
+    fetch('/api/owner?action=login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', pin: d.getElementById('pin').value }) })
+      .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); })
+      .then(function (j) {
+        if (j.ok && j.token) { try { localStorage.setItem('dior_pin_tok', j.token); } catch (e) {} d.getElementById('pin').value = ''; err.textContent = ''; showApp({ email: 'Dior' }); return; }
+        err.textContent = j._status === 429 ? 'Trop d’essais. Réessayez dans 15 minutes.' : j._status === 401 ? 'Code incorrect.' : 'Connexion impossible pour le moment.';
+      }).catch(function () { err.textContent = 'Pas de connexion internet ?'; });
+  });
 
   // ---------------------------------------------------------------- data
   function load() {
     return api('GET', 'list').then(function (j) {
-      if (j._status === 401) { toast('Session expirée — reconnectez-vous.'); showLogin(); return; }
+      if (j._status === 401) { try { localStorage.removeItem('dior_pin_tok'); } catch (e) {} toast('Session expirée — reconnectez-vous.'); showLogin(); return; }
       if (j._status !== 200) { toast('Le service de réservation ne répond pas (' + j._status + ').'); return; }
       DATA = j; d.getElementById('mail-banner').hidden = !!j.email; renderAll();
       // opened from the "new request" e-mail: go straight to that request
@@ -62,7 +76,7 @@
   function svcName(id) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
   function svcVar(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0] || null : null; }
   function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
-  function renderAll() { renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); loadSubs(); }
+  function renderAll() { renderAppts(); renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); loadSubs(); }
 
   // ---------------------------------------------------------------- messages to clients
   function msgText(a, kind) {
@@ -112,6 +126,38 @@
     d.getElementById('c-req').textContent = list.length;
     d.getElementById('req-list').innerHTML = list.length ? list.map(function (a) { return apptCard(a); }).join('') : '<p class="empty">Aucune demande en attente.</p>';
   }
+
+  // ---------------------------------------------------------------- appointments list (all confirmed, upcoming + past)
+  function nowKey() { var n = new Date(); return today() + 'T' + p2(n.getHours()) + ':' + p2(n.getMinutes()); }
+  function endKey(a) { var m = (+a.time.slice(0, 2)) * 60 + (+a.time.slice(3, 5)) + (a.duration || 60), dd = a.date; if (m >= 1440) { dd = addDays(dd, 1); m -= 1440; } return dd + 'T' + p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+  function dayLabel(ds) { var t = today(); return ds === t ? 'Aujourd’hui' : ds === addDays(t, 1) ? 'Demain' : ds === addDays(t, -1) ? 'Hier' : fmtDate(ds, true); }
+  function renderAppts() {
+    var nk = nowKey(), conf = DATA.appointments.filter(function (a) { return a.status === 'confirmed' && a.date && a.time; });
+    var up = conf.filter(function (a) { return endKey(a) > nk; }).sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); });
+    var past = conf.filter(function (a) { return endKey(a) <= nk; }).sort(function (x, y) { return (y.date + y.time).localeCompare(x.date + x.time); }).slice(0, 40);
+    d.getElementById('c-appts').textContent = up.length;
+    function grp(list, pastMode) {
+      var last = '', h = '';
+      list.forEach(function (a) { if (a.date !== last) { h += '<div class="daygrp">' + dayLabel(a.date) + '</div>'; last = a.date; } h += pastMode ? pastCard(a) : apptCard(a); });
+      return h;
+    }
+    d.getElementById('appt-list').innerHTML = up.length ? grp(up) : '<p class="empty">Aucun rendez-vous confirmé à venir.</p>';
+    d.getElementById('past-list').innerHTML = past.length ? grp(past, true) : '<p class="empty">Aucun rendez-vous passé.</p>';
+  }
+  function pastCard(a) {
+    var rv = a.review_sent ? '<span class="badge rv">Avis demandé ✓</span>' : '';
+    return '<article class="cardx confirmed"><div class="row-between" style="margin:0"><h3>' + esc(a.name) + '</h3>' + rv + '</div><div class="meta">' + fmtT(a.time) + ' · ' + esc(a.service_name) + (a.price_confirmed != null ? ' · ' + a.price_confirmed + ' $' : '') + '</div>' +
+      '<div class="acts"><button class="gold sm" data-act="review" data-id="' + a.id + '">' + (a.review_sent ? 'Redemander un avis' : 'Demander un avis') + '</button><button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>' + msgButtons(a, 'info') + '</div></article>';
+  }
+  function reviewLink() { return (DATA.site_url || location.origin).replace(/\/$/, '') + '/avis'; }
+  function reviewText(a) {
+    var f = (a.name || '').split(' ')[0];
+    return a.lang === 'en' ? 'Hello ' + f + ', thank you for coming to Dior Braid Studio! If you loved your braids, a short Google review would mean a lot to me: ' + reviewLink() + ' 💛 Dior'
+      : 'Bonjour ' + f + ', merci d’être venue chez Dior Braid Studio ! Si vous avez aimé vos tresses, un petit avis Google m’aiderait énormément : ' + reviewLink() + ' 💛 Dior';
+  }
+  d.getElementById('avis-copy').addEventListener('click', function () {
+    var l = reviewLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { toast('Lien copié : ' + l); }, function () { prompt('Copiez le lien :', l); });
+  });
 
   // ---------------------------------------------------------------- calendar
   function range() {
@@ -267,6 +313,18 @@
       api('GET', 'photo', null, '&id=' + encodeURIComponent(a.id)).then(function (j) { if (j.data) dialog('<h2>Photo — ' + esc(a.name) + '</h2><img alt="Photo d’inspiration" style="max-width:100%;border-radius:12px" src="data:' + esc(j.type) + ';base64,' + j.data + '">', null); else toast('Photo introuvable.'); });
       return;
     }
+    if (act === 'review') {
+      var txt = reviewText(a), ph = (a.phone || '').replace(/[^\d+]/g, ''), intl = ph.replace(/^\+/, ''); if (intl.length === 10) intl = '1' + intl;
+      var mark = function () { api('POST', 'review', { id: a.id }).then(function () { load(); }); };
+      dialog('<h2>Demander un avis — ' + esc(a.name) + '</h2><p class="small">' + esc(txt) + '</p><div class="acts">' +
+        (ph ? '<a class="gold sm" data-mark href="sms:' + esc(ph) + '?&body=' + encodeURIComponent(txt) + '">Texto</a><a class="ghost sm" data-mark href="https://wa.me/' + intl + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+        (a.email ? '<button type="button" class="ghost sm" data-review-mail>Envoyer par courriel</button>' : '') + '</div>' +
+        '<p class="small" style="margin-top:14px">Ou faites scanner ce code à la cliente :</p><div class="qr-box"><img src="/assets/brand/qr-avis.png" alt="Code QR avis Google" width="180" height="180" style="width:180px;height:180px"></div>', null);
+      d.querySelectorAll('#dlg [data-mark]').forEach(function (x) { x.addEventListener('click', mark); });
+      var rm = d.querySelector('#dlg [data-review-mail]');
+      if (rm) rm.addEventListener('click', function () { api('POST', 'review', { id: a.id, send_email: true }).then(function (j) { toast(j.emailed ? 'Courriel envoyé à ' + a.name + '.' : 'Envoi impossible — utilisez Texto.'); d.getElementById('dlg').close(); load(); }); });
+      return;
+    }
     if (act === 'confirm' || act === 'reschedule' || act === 'propose') {
       var dv = a.duration || svcDur(a.service, a.variation) || '', sv = svcVar(a.service, a.variation), pv = a.price_confirmed != null ? a.price_confirmed : (sv && sv.price_cad != null ? sv.price_cad : '');
       dialog('<h2>' + (act === 'confirm' ? 'Confirmer' : act === 'propose' ? 'Proposer un autre horaire' : 'Déplacer') + ' — ' + esc(a.name) + '</h2><p class="small">' + esc(a.service_name) + (a.time_pref ? ' · souhait : ' + esc(a.time_pref) : '') + '</p>' +
@@ -305,7 +363,8 @@
       });
     }
   });
-  d.querySelector('[data-new]').addEventListener('click', function () {
+  d.querySelectorAll('[data-new]').forEach(function (nb) { nb.addEventListener('click', newAppt); });
+  function newAppt() {
     var opts = (DATA.services || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('');
     dialog('<h2>Nouveau rendez-vous</h2><label>Prestation<select name="service">' + opts + '</select></label><label>Nom<input name="name" required></label><label>Téléphone<input name="phone" type="tel"></label><label>Courriel<input name="email" type="email"></label>' +
       '<div class="grid2" style="margin:0"><label>Date<input type="date" name="date" required value="' + cursor + '"></label><label>Heure<input type="time" name="time" required></label></div><label>Durée (minutes)<input type="number" name="duration" min="15" step="15" required></label>' +
@@ -314,7 +373,7 @@
         return api('POST', 'create', { service: f.service.value, name: f.name.value, phone: f.phone.value, email: f.email.value, date: f.date.value, time: f.time.value, duration: +f.duration.value, lang: f.lang.value })
           .then(function (j) { if (j.ok) { toast('Rendez-vous ajouté.'); load(); return true; } toast(j.error === 'conflict' ? 'Ce créneau est déjà pris.' : 'Vérifiez le nom, un téléphone ou courriel, la date, l’heure et la durée.'); return false; });
       });
-  });
+  }
 
   // ---------------------------------------------------------------- dialog
   function dialog(html, onOk) {

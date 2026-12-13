@@ -22,22 +22,43 @@
 
 <section id="login" class="login" hidden>
  <h1>Espace privé</h1>
- <p>Connectez-vous avec le courriel invité pour gérer vos rendez-vous.</p>
- <button class="gold" id="login-btn">Se connecter</button>
+ <p>Entrez votre code pour voir vos rendez-vous.</p>
+ <form id="pin-form" class="pin-form"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code" aria-label="Code" required><button class="gold" type="submit">Entrer</button></form>
+ <p class="small">Vous restez connectée sur ce téléphone pendant 6 mois.</p>
+ <button class="ghost sm" id="login-btn">Connexion par courriel</button>
  <p class="small" id="login-err"></p>
 </section>
 
 <main id="app" hidden>
  <div class="banner" id="mail-banner" hidden>Les courriels automatiques ne sont pas encore activés. Utilisez les boutons <b>Texto</b>, <b>WhatsApp</b> ou <b>Courriel</b> pour écrire à vos clientes.</div>
  <nav class="tabs" role="tablist">
-  <button role="tab" data-tab="req" aria-selected="true">Demandes <span class="count" id="c-req">0</span></button>
+  <button role="tab" data-tab="appts" aria-selected="true">Rendez-vous <span class="count" id="c-appts">0</span></button>
+  <button role="tab" data-tab="req" aria-selected="false">Demandes <span class="count" id="c-req">0</span></button>
   <button role="tab" data-tab="cal" aria-selected="false">Agenda</button>
   <button role="tab" data-tab="hours" aria-selected="false">Disponibilités</button>
   <button role="tab" data-tab="clients" aria-selected="false">Clientes</button>
+  <button role="tab" data-tab="avis" aria-selected="false">Avis Google</button>
   <a class="tab-link" href="/admin/" target="_blank" rel="noopener">Contenu du site ↗</a>
  </nav>
 
- <section data-panel="req">
+ <section data-panel="appts">
+  <div class="row-between"><h2>Mes prochains rendez-vous</h2><button class="gold sm" data-new>+ Rendez-vous</button></div>
+  <p class="small">Rappels automatiques : vous et la cliente recevez un courriel 48 h et 24 h avant. Après le rendez-vous, la cliente reçoit un merci avec le lien d’avis Google.</p>
+  <div id="appt-list" class="list"></div>
+  <h2 style="margin-top:28px">Rendez-vous passés</h2>
+  <div id="past-list" class="list"></div>
+ </section>
+
+ <section data-panel="avis" hidden>
+  <h2>Avis Google</h2>
+  <p>Ce code ouvre directement la page « Laisser un avis » de Dior Braid Studio sur Google.</p>
+  <div class="qr-box"><img src="/assets/brand/qr-avis.png" alt="Code QR — avis Google" width="220" height="220"></div>
+  <p class="small">Lien à partager : <b id="avis-link">diorbraidstudio.com/avis</b></p>
+  <div class="acts"><button class="gold sm" id="avis-copy">Copier le lien</button><a class="ghost sm" href="/assets/brand/carte-avis-google.pdf" target="_blank" rel="noopener">Carte à imprimer (PDF)</a><a class="ghost sm" id="avis-test" href="/avis" target="_blank" rel="noopener">Tester le lien</a></div>
+  <p class="small">Chaque cliente reçoit automatiquement le lien par courriel environ 30 minutes après son rendez-vous. Pour une cliente sans courriel, ouvrez le rendez-vous dans « Rendez-vous passés » et touchez <b>Demander un avis</b>.</p>
+ </section>
+
+ <section data-panel="req" hidden>
   <div class="row-between"><h2>Demandes en attente</h2><button class="gold sm" data-new>+ Rendez-vous</button></div>
   <div id="req-list" class="list"></div>
  </section>
