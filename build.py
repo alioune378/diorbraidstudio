@@ -608,6 +608,16 @@ def essentials(l, svc=None):
 </div></section>"""
 
 
+def svc_video(s, l):
+    v = s.get("video")
+    if not v or not v.get("src"):
+        return ""
+    k = "En vidéo" if l == "fr" else "On video"
+    return (f'<div class="rv" style="margin-top:28px"><span class="k">{k}</span>'
+            f'<video src="{e(v["src"])}" poster="{e(v.get("poster", ""))}" controls playsinline muted preload="none" '
+            f'style="display:block;margin-top:12px;width:100%;max-width:360px;aspect-ratio:9/16;border-radius:22px;background:#2B1810;box-shadow:0 18px 40px -22px rgba(43,24,16,.55)"></video></div>')
+
+
 def page_service(s, l):
     x = X[l]
     vars_ = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
@@ -629,6 +639,7 @@ def page_service(s, l):
   <div class="rv"><span class="k">{e(x['styles'])}</span><p class="txt" style="margin-top:8px">{e(x['styles_sub'])}</p></div>
   <ul class="vars">{vcards or f'<li class="var"><div><b>{e(t(l, "variations_pending"))}</b></div></li>'}</ul>
   {style_photos(s, l)}
+  {svc_video(s, l)}
   {addh}
  </div>
  {f'<div class="svd-work"><span class="k">{e(x["work"])}</span><div class="mini" data-carousel>{relh}</div></div>' if relh else ''}

@@ -168,7 +168,7 @@
     "fr": "Des microlocs pensées selon vos cheveux : tout commence par une consultation personnalisée, puis l’installation et l’entretien régulier.",
     "en": "Microlocs designed around your hair: it all starts with a personal consultation, then the installation and regular upkeep."
    },
-   "image": "/assets/cards/locs.webp",
+   "image": "/assets/work/microlocs-side-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -277,6 +277,10 @@
    "seo_title": {
     "fr": "Microlocs à Laval et Montréal — Dior Braid Studio",
     "en": "Microlocs in Laval & Montréal — Dior Braid Studio"
+   },
+   "video": {
+    "src": "/assets/video/microlocs.mp4",
+    "poster": "/assets/video/microlocs-poster.webp"
    }
   },
   {
@@ -1645,6 +1649,51 @@
    "tissage"
   ],
   "items": [
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/microlocs-result-l.webp",
+    "thumb": "/assets/work/microlocs-result-s.webp",
+    "category": "locs",
+    "caption": {
+     "fr": "Microlocs après resserrage",
+     "en": "Microlocs after a retie"
+    },
+    "alt": {
+     "fr": "Microlocs après resserrage — réalisation de Dior",
+     "en": "Microlocs after a retie — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/microlocs-resserrage-l.webp",
+    "thumb": "/assets/work/microlocs-resserrage-s.webp",
+    "category": "locs",
+    "caption": {
+     "fr": "Resserrage des microlocs",
+     "en": "Microlocs retie"
+    },
+    "alt": {
+     "fr": "Resserrage des microlocs — réalisation de Dior",
+     "en": "Microlocs retie — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/microlocs-side-l.webp",
+    "thumb": "/assets/work/microlocs-side-s.webp",
+    "category": "locs",
+    "caption": {
+     "fr": "Microlocs, racines soignées",
+     "en": "Microlocs with neat roots"
+    },
+    "alt": {
+     "fr": "Microlocs, racines soignées — réalisation de Dior",
+     "en": "Microlocs with neat roots — styled by Dior"
+    }
+   },
    {
     "status": "READY",
     "inspiration": false,
