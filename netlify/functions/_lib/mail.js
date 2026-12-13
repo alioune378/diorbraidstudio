@@ -92,7 +92,8 @@ function smsHref(phone, text) { const p = String(phone || '').replace(/[^\d+]/g,
 
 function configured() { return !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM); }
 async function send(to, subject, text, html, replyTo) {
-  if (!configured() || !to) return false;
+  if (!to) return false;
+  if (!configured()) { console.warn('[mail] not sent: missing ' + ['RESEND_API_KEY', 'MAIL_FROM'].filter(k => !process.env[k]).join(' + ')); return false; }
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); // never hold up a booking for e-mail
     const r = await fetch('https://api.resend.com/emails', { signal: ctl.signal,
@@ -100,8 +101,10 @@ async function send(to, subject, text, html, replyTo) {
       body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text, ...(html ? { html } : {}), ...((replyTo || process.env.OWNER_EMAIL) ? { reply_to: replyTo || process.env.OWNER_EMAIL } : {}) })
     });
     clearTimeout(t);
+    if (!r.ok) { let b = ''; try { b = (await r.text()).slice(0, 300); } catch (e) {} console.warn('[mail] Resend refused (' + r.status + '): ' + b); }
+    else console.log('[mail] sent: ' + subject);
     return r.ok;
-  } catch (e) { return false; }
+  } catch (e) { console.warn('[mail] send failed: ' + (e && e.message)); return false; }
 }
 function clientHtml(kind, a, m) {
   const lang = a.lang === 'en' ? 'en' : 'fr', fr = lang === 'fr';
