@@ -7,6 +7,9 @@ const T = {
     received: ['Votre demande a bien été reçue', 'Merci {name}. Nous avons bien reçu votre demande pour « {service} »{when}. Elle n’est pas encore confirmée : Dior vous contactera pour confirmer le tarif, la durée et le créneau.'],
     confirmed: ['Votre rendez-vous est confirmé', 'Bonjour {name}, votre rendez-vous « {service} » est confirmé le {when}. L’adresse exacte du studio à Laval vous sera communiquée par Dior.'],
     declined: ['Votre demande de rendez-vous', 'Bonjour {name}, Dior n’est malheureusement pas disponible pour « {service} »{when}. N’hésitez pas à proposer une autre date.'],
+    declined_msg: ['Votre demande de rendez-vous', 'Bonjour {name}, merci pour votre demande « {service} »{when}. Dior ne peut malheureusement pas l’accepter.'],
+    trust: 'Dior vous répondra par courriel depuis {from} ou par texto au {phone}. Pensez à enregistrer ce numéro.',
+    dep_label: 'Dépôt à envoyer', dep_value: '{amount} $ par virement Interac au {phone}', dep_ref: 'Message du virement', word: 'Mot de Dior',
     rescheduled: ['Votre rendez-vous a été déplacé', 'Bonjour {name}, votre rendez-vous « {service} » a été déplacé au {when}.'],
     cancelled: ['Votre rendez-vous est annulé', 'Bonjour {name}, votre rendez-vous « {service} »{when} est annulé. Contactez Dior pour en fixer un autre.'],
     proposed: ['Dior vous propose un autre horaire', 'Bonjour {name}, Dior n’est pas disponible au moment demandé pour « {service} » et vous propose le {when}. Répondez par texto ou appelez pour accepter ; le créneau vous est réservé en attendant.'],
@@ -18,6 +21,9 @@ const T = {
     received: ['We received your request', 'Thank you {name}. We received your request for “{service}”{when}. It is not confirmed yet: Dior will contact you to confirm the price, duration and time.'],
     confirmed: ['Your appointment is confirmed', 'Hello {name}, your “{service}” appointment is confirmed for {when}. Dior will share the exact studio address in Laval.'],
     declined: ['About your appointment request', 'Hello {name}, unfortunately Dior is not available for “{service}”{when}. Feel free to suggest another date.'],
+    declined_msg: ['About your appointment request', 'Hello {name}, thank you for your “{service}” request{when}. Unfortunately Dior cannot accept it.'],
+    trust: 'Dior will reply by e-mail from {from} or by text from {phone}. Please save this number.',
+    dep_label: 'Deposit to send', dep_value: '${amount} by Interac e-Transfer to {phone}', dep_ref: 'e-Transfer message', word: 'A word from Dior',
     rescheduled: ['Your appointment has been moved', 'Hello {name}, your “{service}” appointment has been moved to {when}.'],
     cancelled: ['Your appointment is cancelled', 'Hello {name}, your “{service}” appointment{when} has been cancelled. Contact Dior to book another time.'],
     proposed: ['Dior suggests another time', 'Hello {name}, Dior is not available at the requested time for “{service}” and suggests {when} instead. Reply by text or call to accept; the slot is held for you in the meantime.'],
@@ -32,10 +38,17 @@ function when(a, lang, bare) {
   const t = a.time ? (lang === 'en' ? ` at ${a.time}` : ` à ${a.time.replace(':', ' h ')}`) : '';
   return d + t;
 }
+function fromAddr() { const m = /<([^>]+)>/.exec(process.env.MAIL_FROM || ''); return m ? m[1] : (process.env.MAIL_FROM || ''); }
+function deposit(lang) {
+  const d = (SITE.booking || {}).deposit; if (!d || d.status !== 'READY') return null;
+  const n = /(\d+)\s*\$|\$\s*(\d+)/.exec((d.text && (d.text.fr || d.text.en)) || ''); return n ? (n[1] || n[2]) : null;
+}
+function fill(str, a) { return str.replace('{from}', fromAddr() || 'rendezvous@diorbraidstudio.com').replace('{phone}', B.phone).replace('{amount}', deposit() || ''); }
 function compose(kind, a, extra) {
+  if (kind === 'declined' && a.client_message) kind = 'declined_msg';
   const L = T[a.lang === 'en' ? 'en' : 'fr'];
   const w = when(a, a.lang);
-  const inline = ['received', 'declined', 'cancelled'].includes(kind) ? (w ? (a.lang === 'en' ? ` on ${w}` : ` le ${w}`) : '') : w;
+  const inline = ['received', 'declined', 'declined_msg', 'cancelled'].includes(kind) ? (w ? (a.lang === 'en' ? ` on ${w}` : ` le ${w}`) : '') : w;
   const body = L[kind][1].replace('{name}', a.name).replace('{service}', a.service_name).replace('{when}', inline).replace('{text}', extra || '');
   const lang = a.lang === 'en' ? 'en' : 'fr', BK = SITE.booking || {};
   const pol = ['deposit', 'cancellation_policy'].map(k => BK[k] && BK[k].status === 'READY' && BK[k].text && (BK[k].text[lang] || BK[k].text.fr)).filter(Boolean);
@@ -43,7 +56,10 @@ function compose(kind, a, extra) {
   const money = v => lang === 'en' ? '$' + v + ' CAD' : v + ' $ CA';
   const ref = a.ref ? (lang === 'en' ? '\nReference: ' : '\nRéférence : ') + a.ref : '';
   const price = a.price_confirmed != null && ['confirmed', 'rescheduled', 'proposed'].includes(kind) ? (lang === 'en' ? '\nConfirmed price: ' : '\nTarif confirmé : ') + money(a.price_confirmed) : '';
-  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${ref}${price}${policy}\n\n${B.phone}\n${L.sign}` };
+  const word = a.client_message && kind !== 'message' && kind !== 'reminder' && kind !== 'received' ? '\n\n' + L.word + ' : ' + a.client_message : '';
+  const trust = kind === 'received' ? '\n\n' + fill(L.trust, a) : '';
+  const dep = ['confirmed', 'rescheduled'].includes(kind) && deposit() ? '\n' + L.dep_label + ' : ' + fill(L.dep_value, a) + ' (' + L.dep_ref + ' : ' + (a.ref || a.name) + ')' : '';
+  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${word}${ref}${price}${dep}${policy}${trust}\n\n${B.phone}\n${L.sign}` };
 }
 
 /* ---- Branded HTML (ivory / chocolate / gold), table-based so it renders in Gmail, Yahoo, Outlook and Apple Mail */
@@ -54,7 +70,7 @@ function btn(href, label, primary) {
 function rowsHtml(rows) {
   return rows.filter(r => r[1]).map(r => `<tr><td style="padding:10px 0;border-bottom:1px solid #EAD9BF;color:#6B5141;font:15px Georgia,serif">${escH(r[0])}</td><td style="padding:10px 0;border-bottom:1px solid #EAD9BF;text-align:right;color:#2B1810;font:600 15px Georgia,serif">${escH(r[1])}</td></tr>`).join('');
 }
-function layout({ kicker, title, intro, rows, after, buttons, lang }) {
+function layout({ kicker, title, intro, note, rows, after, buttons, lang }) {
   const logo = (B.site_url || '').replace(/\/$/, '') + '/assets/brand/logo-full-white.png';
   return `<!doctype html><html lang="${lang || 'fr'}"><body style="margin:0;background:#F4E8D6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4E8D6;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FBF5EA;border-radius:18px;overflow:hidden;border:1px solid #E2C896">
@@ -64,6 +80,7 @@ function layout({ kicker, title, intro, rows, after, buttons, lang }) {
 ${kicker ? `<p style="margin:0 0 8px;font:600 11px Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:#8A5F26">${escH(kicker)}</p>` : ''}
 <h1 style="margin:0 0 14px;font:400 28px/1.2 Georgia,serif;color:#2B1810">${escH(title)}</h1>
 ${intro ? `<p style="margin:0 0 16px;font:16px/1.6 Georgia,serif;color:#4A3326">${escH(intro)}</p>` : ''}
+${note ? `<div style="margin:0 0 16px;padding:12px 16px;background:#FFF8EC;border-left:3px solid #C99A4E;border-radius:8px;font:italic 15px/1.6 Georgia,serif;color:#4A3326">${escH(note)}</div>` : ''}
 ${rows && rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px;border-top:1px solid #EAD9BF">${rowsHtml(rows)}</table>` : ''}
 ${after ? `<p style="margin:0 0 12px;font:15px/1.6 Georgia,serif;color:#6B5141">${escH(after)}</p>` : ''}
 </td></tr>
@@ -91,13 +108,23 @@ function clientHtml(kind, a, m) {
   const body = kind === 'message' ? m.text.split('\n\n')[0].split(/\n(?:Reference|Référence|Confirmed price|Tarif confirmé)/)[0] : m.text.split('\n')[0];
   const rows = [[fr ? 'Service' : 'Service', a.service_name + (a.variation ? ' — ' + a.variation : '')], [fr ? 'Date' : 'Date', when(a, lang)],
     [fr ? 'Options' : 'Add-ons', (a.addons || []).join(', ')], [fr ? 'Tarif confirmé' : 'Confirmed price', a.price_confirmed != null ? (fr ? a.price_confirmed + ' $' : '$' + a.price_confirmed) : ''], [fr ? 'N° de demande' : 'Request number', a.ref]];
+  const L = T[lang];
+  if (['confirmed', 'rescheduled'].includes(kind) && deposit()) rows.push([L.dep_label, fill(L.dep_value, a)], [L.dep_ref, a.ref || a.name]);
   const BK = SITE.booking || {}, pol = ['deposit', 'cancellation_policy'].map(k => BK[k] && BK[k].status === 'READY' && BK[k].text && (BK[k].text[lang] || BK[k].text.fr)).filter(Boolean);
-  const after = ['received', 'confirmed', 'rescheduled'].includes(kind) ? pol.join(' ') : '';
+  const note = a.client_message && !['message', 'reminder', 'received'].includes(kind) ? L.word + ' : « ' + a.client_message + ' »' : '';
+  const depRows = ['confirmed', 'rescheduled'].includes(kind) && deposit();
+  const polShown = depRows ? [BK.cancellation_policy].filter(x => x && x.status === 'READY' && x.text).map(x => x.text[lang] || x.text.fr) : pol;
+  const after = (['received', 'confirmed', 'rescheduled'].includes(kind) ? polShown.join(' ') : '') + (kind === 'received' ? ' ' + fill(L.trust, a) : '');
   const tel = 'tel:' + String(B.phone_href || B.phone || '').replace(/[^\d+]/g, '');
   const buttons = btn(smsHref(B.phone_href || B.phone, (fr ? 'Bonjour Dior, au sujet de ma demande ' : 'Hello Dior, about my request ') + (a.ref || '')), fr ? 'Écrire à Dior' : 'Text Dior', true) + btn(tel, fr ? 'Appeler' : 'Call', false);
-  return layout({ kicker: 'Dior Braid Studio', title: T[lang][kind][0], intro: body, rows, after, buttons, lang });
+  return layout({ kicker: 'Dior Braid Studio', title: T[lang][kind][0], intro: body, note, rows, after: after.trim(), buttons, lang });
 }
-async function notifyClient(kind, a, extra) { if (!a.email) return false; const m = compose(kind, a, extra); return send(a.email, m.subject, m.text, clientHtml(kind, a, m)); }
+async function notifyClient(kind, a, extra) { if (!a.email) return false; const m = compose(kind, a, extra); const k = kind === 'declined' && a.client_message ? 'declined_msg' : kind; return send(a.email, m.subject, m.text, clientHtml(k, a, m)); }
+/* Ready-to-send text message (used when the client left no e-mail, or Dior also wants to text). */
+function smsText(kind, a) {
+  const m = compose(kind, a);
+  return m.text.split('\n\n' + B.phone)[0].replace(/\n+/g, ' ') + ' — Dior Braid Studio';
+}
 async function notifyOwner(a) {
   const to = process.env.OWNER_EMAIL; // set privately in Netlify env vars (never in the public repo)
   if (!to) return false;
@@ -112,9 +139,10 @@ async function notifyOwner(a) {
   const rows = [['Cliente', a.name], ['Service', a.service_name + (a.variation ? ' — ' + a.variation : '')], ['Date souhaitée', when(a, 'fr') || a.time_pref || ''],
     ['Options', (a.addons || []).join(', ')], ['Longueur / taille', [a.length, a.size].filter(Boolean).join(' / ')], ['Style décrit', a.style], ['Message', a.notes],
     ['Téléphone', a.phone], ['Courriel', a.email], ['Préfère être contactée par', a.contact_pref], ['Photo d’inspiration', a.photo ? 'oui — dans le tableau de bord' : ''], ['N° de demande', a.ref]];
-  const buttons = btn(site + '/gestion/#a=' + a.id, 'Confirmer ou proposer un horaire', true) + '<br>' +
+  const t = require('./sign').token(a.id), quick = site + '/.netlify/functions/action?id=' + encodeURIComponent(a.id) + '&t=' + encodeURIComponent(t);
+  const buttons = (t ? btn(quick, '✓ Confirmer', true) + btn(quick + '&do=propose', 'Autre horaire', false) + btn(quick + '&do=decline', '✕ Refuser', false) : btn(site + '/gestion/#a=' + a.id, 'Confirmer ou proposer un horaire', true)) + '<br>' +
     (a.phone ? btn(smsHref(a.phone, reply), 'Texter la cliente', false) : '') + (a.email ? btn('mailto:' + a.email + '?subject=' + encodeURIComponent('Votre rendez-vous — Dior Braid Studio'), 'Répondre par courriel', false) : '');
-  const html = layout({ kicker: 'Nouvelle demande de rendez-vous', title: a.name + ' — ' + a.service_name, intro: 'Une cliente vient de demander un rendez-vous sur votre site. Confirmez-le en un geste depuis votre tableau de bord : la cliente reçoit automatiquement une confirmation à l’image du studio.', rows, buttons, lang: 'fr' });
+  const html = layout({ kicker: 'Nouvelle demande de rendez-vous', title: a.name + ' — ' + a.service_name, intro: 'Une cliente vient de demander un rendez-vous sur votre site. Touchez un bouton ci-dessous : la page s’ouvre sans mot de passe, vous vérifiez l’heure et le tarif, et la cliente reçoit automatiquement un courriel à l’image du studio.', rows, buttons, lang: 'fr' });
   return send(to, `Nouvelle demande ${a.ref || ''} — ${a.name} · ${a.service_name}`, lines.join('\n'), html, a.email || undefined);
 }
-module.exports = { compose, configured, notifyClient, notifyOwner, when };
+module.exports = { compose, configured, notifyClient, notifyOwner, when, smsText };

@@ -4,6 +4,7 @@ const core = require('./_lib/core');
 const S = require('./_lib/store');
 const mail = require('./_lib/mail');
 const subs = require('./_lib/subs');
+const actions = require('./_lib/actions');
 const { json, parse } = require('./_lib/http');
 
 function authorised(context) {
@@ -72,35 +73,11 @@ exports.handler = async (event, context) => {
       }
       case 'propose':
       case 'confirm':
-      case 'reschedule': {
-        const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
-        const date = body.date || a.date, time = body.time || a.time;
-        const duration = Number(body.duration || a.duration || 0);
-        if (!core.isDate(date) || !core.isTime(time)) return json(422, { error: 'need_slot' });
-        if (!(duration >= 15 && duration <= 720)) return json(422, { error: 'need_duration' });
-        if (!(await place(a, date, time, duration))) return json(409, { error: 'conflict' });
-        const was = a.status;
-        if (body.price !== undefined && body.price !== '' && body.price !== null) {
-          const pr = Number(body.price); if (!(pr >= 0 && pr <= 5000)) return json(422, { error: 'price' });
-          a.price_confirmed = pr;
-        }
-        a.status = action === 'propose' ? 'proposed' : 'confirmed';
-        log(a, action === 'propose' ? 'proposed' : action === 'confirm' ? 'confirmed' : 'rescheduled', { date, time, duration, price: a.price_confirmed });
-        await save(a);
-        const kind = action === 'propose' ? 'proposed' : (action === 'confirm' || was !== 'confirmed') ? 'confirmed' : 'rescheduled';
-        const emailed = await mail.notifyClient(kind, a);
-        return json(200, { ok: true, appointment: a, emailed });
-      }
+      case 'reschedule':
       case 'decline':
       case 'cancel': {
-        const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
-        a.status = action === 'decline' ? 'declined' : 'cancelled';
-        if (body.reason) a.reason = core.clean(body.reason, 500);
-        await S.release(st, a.locks || [], a.id); a.locks = [];
-        if (a.photo) { await st.delete('photo/' + a.id); a.photo = false; a.photo_deleted = true; } // keep personal data only as long as needed
-        log(a, a.status); await save(a);
-        const emailed = await mail.notifyClient(action === 'decline' ? 'declined' : 'cancelled', a);
-        return json(200, { ok: true, appointment: a, emailed });
+        const [code, res] = await actions.apply(st, settings, action, body, user.email);
+        return json(code, res);
       }
       case 'message': { // free message from Dior, sent as a branded studio e-mail
         const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });

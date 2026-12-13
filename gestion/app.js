@@ -273,17 +273,18 @@
         '<label>Date<input type="date" name="date" required value="' + (a.date || '') + '"></label><label>Heure<input type="time" name="time" required value="' + (a.time || '') + '"></label>' +
         '<label>Durée réelle (minutes)<input type="number" name="duration" min="15" max="720" step="15" required value="' + dv + '" placeholder="ex. 240"></label>' +
         '<label>Tarif confirmé ($ CA, facultatif)<input type="number" name="price" min="0" max="5000" step="1" value="' + pv + '"></label>' +
+        (a.email ? '<label>Petit mot pour la cliente (facultatif)<textarea name="message" rows="2" placeholder="Ex. : Venez avec les cheveux lavés et démêlés."></textarea></label>' : '') +
         '<p class="small">Le créneau est vérifié : impossible de réserver deux clientes en même temps.</p>',
         function (f) {
-          return api('POST', act, { id: a.id, date: f.date.value, time: f.time.value, duration: +f.duration.value, price: f.price.value === '' ? '' : +f.price.value }).then(function (j) {
+          return api('POST', act, { id: a.id, date: f.date.value, time: f.time.value, duration: +f.duration.value, price: f.price.value === '' ? '' : +f.price.value, message: f.message ? f.message.value : '' }).then(function (j) {
             if (j.ok) { toast((act === 'confirm' ? 'Rendez-vous confirmé' : act === 'propose' ? 'Horaire proposé (créneau réservé en attendant)' : 'Rendez-vous déplacé') + (j.emailed ? ' — courriel envoyé.' : '. Prévenez la cliente avec Texto / WhatsApp.')); load().then(function () { if (!j.emailed) dialog('<h2>Prévenir ' + esc(a.name) + '</h2><div class="acts">' + msgButtons(j.appointment, act === 'propose' ? 'propose' : 'confirm') + '</div>', null); }); return true; }
             toast(j.error === 'conflict' ? 'Ce créneau chevauche un autre rendez-vous ou un temps bloqué.' : j.error === 'need_duration' ? 'Indiquez la durée.' : 'Date ou heure invalide.'); return false;
           });
         });
     }
     if (act === 'decline' || act === 'cancel') {
-      dialog('<h2>' + (act === 'decline' ? 'Refuser la demande' : 'Annuler le rendez-vous') + '</h2><p>' + esc(a.name) + ' — ' + esc(a.service_name) + '</p><label>Motif (privé, facultatif)<input name="reason"></label>', function (f) {
-        return api('POST', act, { id: a.id, reason: f.reason.value }).then(function (j) {
+      dialog('<h2>' + (act === 'decline' ? 'Refuser la demande' : 'Annuler le rendez-vous') + '</h2><p>' + esc(a.name) + ' — ' + esc(a.service_name) + '</p>' + (a.email ? '<label>Explication pour la cliente (envoyée par courriel, facultatif)<textarea name="message" rows="3" placeholder="Ex. : Je suis complète cette semaine, mais je serais ravie de vous recevoir la semaine prochaine."></textarea></label>' : '') + '<label>Note privée (pour vous seulement)<input name="reason"></label>', function (f) {
+        return api('POST', act, { id: a.id, reason: f.reason.value, message: f.message ? f.message.value : '' }).then(function (j) {
           if (j.ok) { toast(act === 'decline' ? 'Demande refusée.' : 'Rendez-vous annulé, le créneau est libéré.'); load().then(function () { if (!j.emailed) dialog('<h2>Prévenir ' + esc(a.name) + '</h2><div class="acts">' + msgButtons(j.appointment, 'decline') + '</div>', null); }); return true; }
           toast('Erreur, réessayez.'); return false;
         });
