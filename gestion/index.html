@@ -24,9 +24,9 @@
  <h1>Espace privé</h1>
  <p>Entrez votre code pour voir vos rendez-vous.</p>
  <form id="pin-form" class="pin-form"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code" aria-label="Code" required><button class="gold" type="submit">Entrer</button></form>
+ <p class="login-msg" id="login-err" role="alert"></p>
  <p class="small">Vous restez connectée sur ce téléphone pendant 6 mois.</p>
  <button class="ghost sm" id="login-btn">Connexion par courriel</button>
- <p class="small" id="login-err"></p>
 </section>
 
 <main id="app" hidden>
@@ -43,7 +43,7 @@
 
  <section data-panel="appts">
   <div class="row-between"><h2>Mes prochains rendez-vous</h2><button class="gold sm" data-new>+ Rendez-vous</button></div>
-  <p class="small">Rappels automatiques : vous et la cliente recevez un courriel 48 h et 24 h avant. Après le rendez-vous, la cliente reçoit un merci avec le lien d’avis Google.</p>
+  <p class="small">Rappels : vous recevez un courriel 48 h et 24 h avant chaque rendez-vous ; la cliente reçoit un rappel 48 h avant (par courriel, ou par texto que vous envoyez d’un geste). Après le paiement, touchez « Payée — envoyer le reçu » : le reçu part avec le lien d’avis Google.</p>
   <div id="appt-list" class="list"></div>
   <h2 style="margin-top:28px">Rendez-vous passés</h2>
   <div id="past-list" class="list"></div>
@@ -55,7 +55,7 @@
   <div class="qr-box"><img src="/assets/brand/qr-avis.png" alt="Code QR — avis Google" width="220" height="220"></div>
   <p class="small">Lien à partager : <b id="avis-link">diorbraidstudio.com/avis</b></p>
   <div class="acts"><button class="gold sm" id="avis-copy">Copier le lien</button><a class="ghost sm" href="/assets/brand/carte-avis-google.pdf" target="_blank" rel="noopener">Carte à imprimer (PDF)</a><a class="ghost sm" id="avis-test" href="/avis" target="_blank" rel="noopener">Tester le lien</a></div>
-  <p class="small">Chaque cliente reçoit automatiquement le lien par courriel environ 30 minutes après son rendez-vous. Pour une cliente sans courriel, ouvrez le rendez-vous dans « Rendez-vous passés » et touchez <b>Demander un avis</b>.</p>
+  <p class="small">Le lien d’avis part avec chaque reçu. Si vous oubliez le reçu, une cliente « courriel » reçoit quand même le lien 3 h après son rendez-vous. Vous pouvez aussi toucher <b>Demander un avis</b> dans « Rendez-vous passés ».</p>
  </section>
 
  <section data-panel="req" hidden>

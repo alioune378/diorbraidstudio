@@ -102,3 +102,12 @@ a.ghost{color:var(--esp)}
 [hidden]{display:none!important}
 .pin-form input{width:auto;min-width:0}
 .pin-form button{flex:none}
+.rline{display:flex;gap:8px;margin:0 0 8px}.rline input[name=ll]{flex:1;min-width:0}.rline input[name=la]{width:90px;flex:none}.rline button{flex:none}
+.rtotal{margin:12px 0;padding:10px 12px;background:#FFF8EC;border-left:3px solid #C99A4E;border-radius:8px}
+.login-msg{color:#9B2C1F;font-weight:600;min-height:1.4em;margin:6px 0}
+.rline input{width:auto!important;box-sizing:border-box}
+.rline input[name=ll]{flex:1 1 0;min-width:0}
+.rline input[name=la]{flex:0 0 84px;width:84px!important}
+#dlg-body{overflow-wrap:anywhere;max-width:100%}
+#dlg-body .grid2>*{min-width:0}#dlg-body select,#dlg-body textarea{max-width:100%;box-sizing:border-box}#dlg{overflow-x:hidden}
+.rline button{padding-left:12px;padding-right:12px}

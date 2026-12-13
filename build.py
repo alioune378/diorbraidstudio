@@ -1191,7 +1191,7 @@ def build():
           "background_color": "#F7F1E8", "theme_color": "#2A1A12",
           "icons": [{"src": "/assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
     # language redirects (server-side, keeps SEO URLs clean)
-    rd = ["/api/availability  /.netlify/functions/availability  200", "/api/request  /.netlify/functions/request  200", "/api/owner  /.netlify/functions/owner  200", "/api/subscribe  /.netlify/functions/subscribe  200",
+    rd = ["/api/availability  /.netlify/functions/availability  200", "/api/request  /.netlify/functions/request  200", "/api/owner  /.netlify/functions/owner  200", "/api/subscribe  /.netlify/functions/subscribe  200", "/recu  /.netlify/functions/recu  200",
           "/gestion  /gestion/  301"] + (["/avis  " + B["google_review_url"] + "  302!", "/review  " + B["google_review_url"] + "  302!"] if B.get("google_review_url") else []) + ["/  /en/  302!  Language=en", "/  /fr/  302!", "/fr/*  /fr/404.html  404", "/en/*  /en/404.html  404"]
     write("_redirects", "\n".join(rd) + "\n")
     print(f"built {len(urls)} pages into dist/")

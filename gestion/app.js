@@ -53,13 +53,16 @@
   d.getElementById('login-btn').addEventListener('click', function () { ID ? ID.open('login') : null; });
   d.getElementById('logout').addEventListener('click', function () { try { localStorage.removeItem('dior_pin_tok'); } catch (e) {} if (ID && ID.currentUser()) ID.logout(); else showLogin(); });
   d.getElementById('pin-form').addEventListener('submit', function (ev) {
-    ev.preventDefault(); var err = d.getElementById('login-err');
+    ev.preventDefault(); var err = d.getElementById('login-err'), btn = ev.target.querySelector('button');
+    err.style.color = '#6B5141'; err.textContent = 'Connexion…'; btn.disabled = true; d.getElementById('pin').blur();
     fetch('/api/owner?action=login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', pin: d.getElementById('pin').value }) })
       .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); })
       .then(function (j) {
         if (j.ok && j.token) { try { localStorage.setItem('dior_pin_tok', j.token); } catch (e) {} d.getElementById('pin').value = ''; err.textContent = ''; showApp({ email: 'Dior' }); return; }
-        err.textContent = j._status === 429 ? 'Trop d’essais. Réessayez dans 15 minutes.' : j._status === 401 ? 'Code incorrect.' : 'Connexion impossible pour le moment.';
-      }).catch(function () { err.textContent = 'Pas de connexion internet ?'; });
+        err.style.color = ''; err.textContent = j._status === 429 ? 'Trop d’essais. Réessayez dans 15 minutes.' : j._status === 401 ? 'Code incorrect. Réessayez.' : 'Connexion impossible pour le moment (' + j._status + ').';
+        toast(err.textContent);
+      }).catch(function () { err.style.color = ''; err.textContent = 'Pas de connexion internet ?'; toast(err.textContent); })
+      .then(function () { btn.disabled = false; });
   });
 
   // ---------------------------------------------------------------- data
@@ -109,13 +112,14 @@
     var when = a.date ? fmtDate(a.date, true) + (a.time ? ' · ' + fmtT(a.time) : (a.time_pref ? ' · ' + esc(a.time_pref) + ' (souhait)' : ' (date souhaitée)')) : 'Date non précisée';
     var rows = [['Référence', a.ref], ['Cliente', a.name], ['Téléphone', a.phone], ['Courriel', a.email], ['Préférence', a.contact_pref], ['Style', [a.variation, a.style].filter(Boolean).join(' — ')],
       ['Longueur / taille', [a.length, a.size].filter(Boolean).join(' / ')], ['Options', (a.addons || []).join(', ')], ['Photo', a.photo ? 'Oui' : (a.photo_deleted ? 'Supprimée' : '')], ['Tarif confirmé', a.price_confirmed != null ? a.price_confirmed + ' $' : ''],
-      ['Message', a.notes], ['Durée', (a.status === 'confirmed' || a.status === 'proposed') ? dur(a.duration) : ''], ['Langue', a.lang === 'en' ? 'English' : 'Français'], ['Note privée', a.owner_note]];
+      ['Message', a.notes], ['Durée', (a.status === 'confirmed' || a.status === 'proposed') ? dur(a.duration) : ''], ['Langue', a.lang === 'en' ? 'English' : 'Français'], ['Messages', a.channel === 'text' ? 'Par texto (depuis votre téléphone)' : 'Par courriel (automatiques)'], ['Note privée', a.owner_note]];
     var acts = '';
     if (a.status === 'pending') acts = '<button class="gold sm" data-act="confirm" data-id="' + a.id + '">Confirmer</button><button class="ghost sm" data-act="propose" data-id="' + a.id + '">Proposer un autre horaire</button><button class="ghost sm danger" data-act="decline" data-id="' + a.id + '">Refuser</button>';
     if (a.status === 'proposed') acts = '<button class="gold sm" data-act="confirm" data-id="' + a.id + '">Confirmer (acceptée)</button><button class="ghost sm" data-act="propose" data-id="' + a.id + '">Changer la proposition</button><button class="ghost sm danger" data-act="decline" data-id="' + a.id + '">Refuser</button>';
     if (a.status === 'confirmed') acts = '<button class="ghost sm" data-act="reschedule" data-id="' + a.id + '">Déplacer</button><button class="ghost sm danger" data-act="cancel" data-id="' + a.id + '">Annuler</button>';
+    if (a.status === 'confirmed' && a.date && a.date <= today()) acts = '<button class="gold sm" data-act="receipt" data-id="' + a.id + '">' + (a.receipt_sent ? 'Voir / modifier le reçu' : 'Payée — envoyer le reçu') + '</button>' + acts;
     if (a.photo) acts += '<button class="ghost sm" data-act="photo" data-id="' + a.id + '">Voir la photo</button>';
-    if (a.email && a.status !== 'cancelled' && a.status !== 'declined') acts += '<button class="ghost sm" data-act="message" data-id="' + a.id + '">Écrire à la cliente</button>';
+    if (a.email && a.channel !== 'text' && a.status !== 'cancelled' && a.status !== 'declined') acts += '<button class="ghost sm" data-act="message" data-id="' + a.id + '">Écrire à la cliente</button>';
     acts += '<button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>';
     return '<article class="cardx ' + a.status + '"><div class="row-between" style="margin:0"><h3>' + esc(a.service_name || svcName(a.service)) + '</h3><span class="badge ' + a.status + '">' + STATUS[a.status] + '</span></div>' +
       '<div class="meta">' + when + '</div><dl class="kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
@@ -145,9 +149,9 @@
     d.getElementById('past-list').innerHTML = past.length ? grp(past, true) : '<p class="empty">Aucun rendez-vous passé.</p>';
   }
   function pastCard(a) {
-    var rv = a.review_sent ? '<span class="badge rv">Avis demandé ✓</span>' : '';
+    var rv = a.receipt_sent ? '<span class="badge rv">Reçu envoyé ✓</span>' : a.review_sent ? '<span class="badge rv">Avis demandé ✓</span>' : '';
     return '<article class="cardx confirmed"><div class="row-between" style="margin:0"><h3>' + esc(a.name) + '</h3>' + rv + '</div><div class="meta">' + fmtT(a.time) + ' · ' + esc(a.service_name) + (a.price_confirmed != null ? ' · ' + a.price_confirmed + ' $' : '') + '</div>' +
-      '<div class="acts"><button class="gold sm" data-act="review" data-id="' + a.id + '">' + (a.review_sent ? 'Redemander un avis' : 'Demander un avis') + '</button><button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>' + msgButtons(a, 'info') + '</div></article>';
+      '<div class="acts"><button class="' + (a.receipt_sent ? 'ghost' : 'gold') + ' sm" data-act="receipt" data-id="' + a.id + '">' + (a.receipt_sent ? 'Voir / modifier le reçu' : 'Payée — envoyer le reçu') + '</button>' + (a.receipt_sent ? '' : '<button class="ghost sm" data-act="review" data-id="' + a.id + '">' + (a.review_sent ? 'Redemander un avis' : 'Demander un avis') + '</button>') + '<button class="ghost sm" data-act="note" data-id="' + a.id + '">Note</button>' + msgButtons(a, 'info') + '</div></article>';
   }
   function reviewLink() { return (DATA.site_url || location.origin).replace(/\/$/, '') + '/avis'; }
   function reviewText(a) {
@@ -313,12 +317,46 @@
       api('GET', 'photo', null, '&id=' + encodeURIComponent(a.id)).then(function (j) { if (j.data) dialog('<h2>Photo — ' + esc(a.name) + '</h2><img alt="Photo d’inspiration" style="max-width:100%;border-radius:12px" src="data:' + esc(j.type) + ';base64,' + j.data + '">', null); else toast('Photo introuvable.'); });
       return;
     }
+    if (act === 'receipt') {
+      var r0 = a.receipt, sv0 = svcVar(a.service, a.variation);
+      var price0 = a.price_confirmed != null ? a.price_confirmed : (sv0 && sv0.price_cad != null ? sv0.price_cad : '');
+      var lines0 = r0 ? r0.lines : [{ label: (a.service_name || '') + (a.variation ? ' — ' + a.variation : '') + ((a.addons || []).length ? ' (' + a.addons.join(', ') + ')' : ''), amount: price0 }];
+      var dep0 = r0 ? r0.deposit : (price0 === '' ? 30 : Math.min(30, +price0));
+      var lineHtml = function (l) { return '<div class="rline"><input name="ll" value="' + esc(l.label) + '" placeholder="Description"><input name="la" type="number" step="0.01" inputmode="decimal" value="' + esc(l.amount) + '" placeholder="$"><button type="button" class="ghost sm" data-del-line aria-label="Retirer">×</button></div>'; };
+      var ch = a.channel || (a.email ? 'email' : 'text');
+      dialog('<h2>Reçu — ' + esc(a.name) + '</h2><p class="small">' + fmtDate(a.date, true) + ' · ' + fmtT(a.time) + '. Modifiez si besoin, puis envoyez : la cliente reçoit le reçu avec le lien d’avis Google.</p>' +
+        '<div id="rlines">' + lines0.map(lineHtml).join('') + '</div><button type="button" class="ghost sm" data-add-line>+ Ajouter une ligne (option, pourboire, rabais…)</button>' +
+        '<div class="grid2" style="margin:10px 0 0"><label>Dépôt déjà reçu ($)<input name="deposit" type="number" step="0.01" min="0" value="' + dep0 + '"></label><label>Solde payé<select name="method"><option value="cash">En argent comptant</option><option value="interac"' + (r0 && r0.method === 'interac' ? ' selected' : '') + '>Par Interac</option></select></label></div>' +
+        '<p class="rtotal" id="rtotal"></p><label>Petit mot (facultatif)<textarea name="note" rows="2" placeholder="Ex. : Revenez dans 6 à 8 semaines pour l’entretien.">' + esc(r0 ? r0.note : '') + '</textarea></label>' +
+        '<label>Envoyer par<select name="via">' + (a.email ? '<option value="email"' + (ch === 'email' ? ' selected' : '') + '>Courriel (automatique)</option>' : '') + (a.phone ? '<option value="text"' + (ch === 'text' ? ' selected' : '') + '>Texto (depuis votre téléphone)</option>' : '') + '<option value="none">Ne pas envoyer (enregistrer seulement)</option></select></label>' +
+        '<p class="small">Préférence de la cliente : <b>' + (ch === 'text' ? 'texto' : 'courriel') + '</b>. Aucune taxe (petit fournisseur).</p>', function (f) {
+          var lines = [].slice.call(d.querySelectorAll('#rlines .rline')).map(function (r) { return { label: r.children[0].value, amount: r.children[1].value }; }).filter(function (l) { return l.label.trim() && l.amount !== ''; });
+          if (!lines.length) { toast('Ajoutez au moins une ligne avec un montant.'); return false; }
+          return api('POST', 'receipt', { id: a.id, lines: lines, deposit: +f.deposit.value || 0, method: f.method.value, note: f.note.value, via: f.via.value }).then(function (j) {
+            if (!j.ok) { toast('Vérifiez les montants.'); return false; }
+            load();
+            if (j.via === 'email') { toast(j.emailed ? 'Reçu envoyé par courriel à ' + a.name + '.' : 'Courriel impossible — envoyez-le par texto.'); if (j.emailed) return true; }
+            if (j.via === 'none') { toast('Reçu enregistré.'); return true; }
+            var ph = (a.phone || '').replace(/[^\d+]/g, ''), intl = ph.replace(/^\+/, ''); if (intl.length === 10) intl = '1' + intl;
+            setTimeout(function () { dialog('<h2>Envoyer le reçu à ' + esc(a.name) + '</h2><p class="small">' + esc(j.sms) + '</p><div class="acts">' + (ph ? '<a class="gold sm" href="sms:' + esc(ph) + '?&body=' + encodeURIComponent(j.sms) + '">Envoyer par texto</a><a class="ghost sm" href="https://wa.me/' + intl + '?text=' + encodeURIComponent(j.sms) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<a class="ghost sm" href="' + esc(j.url) + '" target="_blank" rel="noopener">Voir le reçu</a></div>', null); }, 50);
+            return true;
+          });
+        });
+      var box = d.getElementById('rlines'), upd = function () {
+        var t = [].slice.call(box.querySelectorAll('[name=la]')).reduce(function (s, i) { return s + (+i.value || 0); }, 0), dp = +d.querySelector('#dlg [name=deposit]').value || 0;
+        d.getElementById('rtotal').innerHTML = 'Total : <b>' + t.toFixed(2).replace('.00', '') + ' $</b> · Dépôt : −' + dp + ' $ · Solde payé : <b>' + Math.max(0, t - dp).toFixed(2).replace('.00', '') + ' $</b>';
+      };
+      d.getElementById('dlg-body').addEventListener('input', upd); upd();
+      d.querySelector('#dlg [data-add-line]').addEventListener('click', function () { box.insertAdjacentHTML('beforeend', lineHtml({ label: '', amount: '' })); });
+      box.addEventListener('click', function (ev) { if (ev.target.closest('[data-del-line]') && box.children.length > 1) { ev.target.closest('.rline').remove(); upd(); } });
+      return;
+    }
     if (act === 'review') {
       var txt = reviewText(a), ph = (a.phone || '').replace(/[^\d+]/g, ''), intl = ph.replace(/^\+/, ''); if (intl.length === 10) intl = '1' + intl;
       var mark = function () { api('POST', 'review', { id: a.id }).then(function () { load(); }); };
       dialog('<h2>Demander un avis — ' + esc(a.name) + '</h2><p class="small">' + esc(txt) + '</p><div class="acts">' +
         (ph ? '<a class="gold sm" data-mark href="sms:' + esc(ph) + '?&body=' + encodeURIComponent(txt) + '">Texto</a><a class="ghost sm" data-mark href="https://wa.me/' + intl + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
-        (a.email ? '<button type="button" class="ghost sm" data-review-mail>Envoyer par courriel</button>' : '') + '</div>' +
+        (a.email && a.channel !== 'text' ? '<button type="button" class="ghost sm" data-review-mail>Envoyer par courriel</button>' : '') + '</div>' +
         '<p class="small" style="margin-top:14px">Ou faites scanner ce code à la cliente :</p><div class="qr-box"><img src="/assets/brand/qr-avis.png" alt="Code QR avis Google" width="180" height="180" style="width:180px;height:180px"></div>', null);
       d.querySelectorAll('#dlg [data-mark]').forEach(function (x) { x.addEventListener('click', mark); });
       var rm = d.querySelector('#dlg [data-review-mail]');

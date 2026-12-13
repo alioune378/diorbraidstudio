@@ -19,6 +19,7 @@ const T = {
     reminder: ['Rappel : votre rendez-vous de demain', 'Bonjour {name}, petit rappel : votre rendez-vous « {service} » a lieu demain, le {when}. À demain !'],
     reminder48: ['Rappel : votre rendez-vous dans 2 jours', 'Bonjour {name}, petit rappel : votre rendez-vous « {service} » a lieu dans 2 jours, le {when}. Si vous devez annuler ou déplacer, merci de prévenir Dior dès maintenant.'],
     review: ['Merci pour votre visite', 'Merci {name} d’être venue au studio ! Si vous avez aimé votre « {service} », un petit avis Google aide énormément Dior à faire connaître le studio. Cela prend moins d’une minute.'],
+    receipt: ['Merci pour votre visite — votre reçu', 'Merci {name} d’être venue au studio ! Voici votre reçu. Si vous avez aimé votre « {service} », un petit avis Google aide énormément Dior à faire connaître le studio.'],
     review_btn: 'Laisser un avis Google', review_qr: 'Ou scannez ce code avec votre téléphone',
     sign: 'Dior Braid Studio — Laval, Québec'
   },
@@ -38,6 +39,7 @@ const T = {
     reminder: ['Reminder: your appointment tomorrow', 'Hello {name}, a quick reminder: your “{service}” appointment is tomorrow, {when}. See you tomorrow!'],
     reminder48: ['Reminder: your appointment in 2 days', 'Hello {name}, a quick reminder: your “{service}” appointment is in 2 days, on {when}. If you need to cancel or reschedule, please let Dior know now.'],
     review: ['Thank you for your visit', 'Thank you {name} for coming to the studio! If you loved your “{service}”, a short Google review helps Dior so much to grow the studio. It takes less than a minute.'],
+    receipt: ['Thank you for your visit — your receipt', 'Thank you {name} for coming to the studio! Here is your receipt. If you loved your “{service}”, a short Google review helps Dior so much to grow the studio.'],
     review_btn: 'Leave a Google review', review_qr: 'Or scan this code with your phone',
     sign: 'Dior Braid Studio — Laval, Québec'
   }
@@ -73,14 +75,15 @@ function compose(kind, a, extra) {
   const money = v => lang === 'en' ? '$' + v + ' CAD' : v + ' $ CA';
   const ref = a.ref ? (lang === 'en' ? '\nReference: ' : '\nRéférence : ') + a.ref : '';
   const price = a.price_confirmed != null && ['confirmed', 'rescheduled', 'proposed'].includes(kind) ? (lang === 'en' ? '\nConfirmed price: ' : '\nTarif confirmé : ') + money(a.price_confirmed) : '';
-  const word = a.client_message && !['message', 'reminder', 'reminder48', 'received', 'review'].includes(kind) ? '\n\n' + L.word + ' : ' + a.client_message : '';
+  const word = a.client_message && !['message', 'reminder', 'reminder48', 'received', 'review', 'receipt'].includes(kind) ? '\n\n' + L.word + ' : ' + a.client_message : '';
   const trust = kind === 'received' ? '\n\n' + fill(L.trust, a) : '';
   const dep = ['confirmed', 'rescheduled'].includes(kind) && deposit() ? '\n' + L.dep_label + (lang === 'en' ? ': ' : ' : ') + fill(L.dep_value, a) + ' (' + L.dep_ref + (lang === 'en' ? ': ' : ' : ') + (a.ref || a.name) + ')' : '';
   const sep = lang === 'en' ? ': ' : ' : ';
   const addrT = ['confirmed', 'rescheduled', 'reminder', 'reminder48'].includes(kind) && address() ? '\n' + L.addr_label + sep + address() : '';
   const bal = ['confirmed', 'rescheduled'].includes(kind) && hasBalance(a) ? '\n' + L.bal_label + sep + L.bal_value : '';
-  const rv = kind === 'review' && reviewUrl() ? '\n\n' + L.review_btn + (lang === 'en' ? ': ' : ' : ') + reviewUrl() : '';
-  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${rv}${word}${addrT}${ref}${price}${dep}${bal}${policy}${trust}\n\n${B.phone}\n${L.sign}` };
+  const rv = (kind === 'review' || kind === 'receipt') && reviewUrl() ? '\n\n' + L.review_btn + (lang === 'en' ? ': ' : ' : ') + reviewUrl() : '';
+  const rc = kind === 'receipt' && a.receipt ? '\n\n' + require('./receipt').text(a, a.receipt, lang) : '';
+  return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${rc}${rv}${word}${addrT}${ref}${price}${dep}${bal}${policy}${trust}\n\n${B.phone}\n${L.sign}` };
 }
 
 /* ---- Branded HTML (ivory / chocolate / gold), table-based so it renders in Gmail, Yahoo, Outlook and Apple Mail */
@@ -91,7 +94,7 @@ function btn(href, label, primary) {
 function rowsHtml(rows) {
   return rows.filter(r => r[1]).map(r => `<tr><td style="padding:10px 0;border-bottom:1px solid #EAD9BF;color:#6B5141;font:15px Georgia,serif">${escH(r[0])}</td><td style="padding:10px 0;border-bottom:1px solid #EAD9BF;text-align:right;color:#2B1810;font:600 15px Georgia,serif">${escH(r[1])}</td></tr>`).join('');
 }
-function layout({ kicker, title, intro, note, rows, after, buttons, lang }) {
+function layout({ kicker, title, intro, note, rows, after, buttons, lang, extra }) {
   const logo = (B.site_url || '').replace(/\/$/, '') + '/assets/brand/logo-full-white.png';
   return `<!doctype html><html lang="${lang || 'fr'}"><body style="margin:0;background:#F4E8D6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4E8D6;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FBF5EA;border-radius:18px;overflow:hidden;border:1px solid #E2C896">
@@ -103,7 +106,7 @@ ${kicker ? `<p style="margin:0 0 8px;font:600 11px Georgia,serif;letter-spacing:
 ${intro ? `<p style="margin:0 0 16px;font:16px/1.6 Georgia,serif;color:#4A3326">${escH(intro)}</p>` : ''}
 ${note ? `<div style="margin:0 0 16px;padding:12px 16px;background:#FFF8EC;border-left:3px solid #C99A4E;border-radius:8px;font:italic 15px/1.6 Georgia,serif;color:#4A3326">${escH(note)}</div>` : ''}
 ${rows && rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px;border-top:1px solid #EAD9BF">${rowsHtml(rows)}</table>` : ''}
-${after ? `<p style="margin:0 0 12px;font:15px/1.6 Georgia,serif;color:#6B5141">${escH(after)}</p>` : ''}
+${after ? `<p style="margin:0 0 12px;font:15px/1.6 Georgia,serif;color:#6B5141">${escH(after)}</p>` : ''}${extra || ''}
 </td></tr>
 ${buttons ? `<tr><td align="center" style="padding:8px 20px 26px">${buttons}</td></tr>` : ''}
 <tr><td align="center" style="background:#2B1810;padding:18px;font:13px/1.6 Georgia,serif;color:#CDB79A">Dior Braid Studio · Chomedey, Laval · ${escH(B.phone)}<br><a href="${escH(B.site_url)}" style="color:#EBCF92">${escH((B.site_url || '').replace(/^https?:\/\//, ''))}</a></td></tr>
@@ -144,6 +147,10 @@ function clientHtml(kind, a, m) {
   const tel = 'tel:' + String(B.phone_href || B.phone || '').replace(/[^\d+]/g, '');
   const maps = ['confirmed', 'rescheduled', 'reminder', 'reminder48'].includes(kind) && address() ? btn('https://maps.google.com/?q=' + encodeURIComponent(address()), L.map, false) : '';
   const buttons = maps + btn(smsHref(B.phone_href || B.phone, (fr ? 'Bonjour Dior, au sujet de ma demande ' : 'Hello Dior, about my request ') + (a.ref || '')), fr ? 'Écrire à Dior' : 'Text Dior', true) + btn(tel, fr ? 'Appeler' : 'Call', false);
+  if (kind === 'receipt' && a.receipt) {
+    const R = require('./receipt');
+    return layout({ kicker: 'Dior Braid Studio', title: L.receipt[0].split(' — ')[0], intro: body, rows: [], buttons: reviewUrl() ? btn(reviewUrl(), '★ ' + L.review_btn, true) : '', lang, extra: R.block(a, a.receipt, lang, when(a, lang)) });
+  }
   if (kind === 'review') {
     const site = (B.site_url || '').replace(/\/$/, '');
     const qr = `<div style="margin-top:18px;font:14px Georgia,serif;color:#6B5141">${escH(L.review_qr)}<br><img src="${site}/assets/brand/qr-avis.png" alt="QR" width="150" height="150" style="display:inline-block;margin-top:10px;width:150px;height:150px"></div>`;
@@ -151,7 +158,17 @@ function clientHtml(kind, a, m) {
   }
   return layout({ kicker: 'Dior Braid Studio', title: T[lang][kind][0], intro: body, note, rows, after: after.trim(), buttons, lang });
 }
-async function notifyClient(kind, a, extra) { if (!a.email) return false; const m = compose(kind, a, extra); const k = kind === 'declined' && a.client_message ? 'declined_msg' : kind; return send(a.email, m.subject, m.text, clientHtml(k, a, m)); }
+/* How the client wants to hear from the studio: 'email' or 'text' (chosen on the booking form).
+   Text clients get no automatic e-mail at all; Dior texts them from her own phone (the dashboard pre-fills the message). */
+function channel(a) {
+  const p = String(a.contact_pref || '').toLowerCase(), hasPhone = String(a.phone || '').replace(/\D/g, '').length >= 10;
+  if (!a.email) return 'text';
+  if (!hasPhone) return 'email';
+  if (/courriel|e-?mail/.test(p)) return 'email';
+  if (/t[ée]l[ée]phone|phone|texto|text/.test(p)) return 'text';
+  return 'email';
+}
+async function notifyClient(kind, a, extra) { if (!a.email || channel(a) !== 'email') return false; const m = compose(kind, a, extra); const k = kind === 'declined' && a.client_message ? 'declined_msg' : kind; return send(a.email, m.subject, m.text, clientHtml(k, a, m)); }
 /* Ready-to-send text message (used when the client left no e-mail, or Dior also wants to text). */
 function smsText(kind, a) {
   const m = compose(kind, a);
@@ -186,9 +203,11 @@ async function notifyOwnerReminder(a, hours) {
     ['Tarif confirmé', a.price_confirmed != null ? a.price_confirmed + ' $' : ''], ['Téléphone', a.phone], ['Courriel', a.email], ['Note privée', a.owner_note], ['N° de demande', a.ref]];
   const first = String(a.name || '').split(' ')[0];
   const sms = a.lang === 'en' ? `Hello ${first}, this is Dior from Dior Braid Studio. Just a reminder of your appointment on ${when(a, 'en')}. See you soon!` : `Bonjour ${first}, c’est Dior de Dior Braid Studio. Petit rappel de votre rendez-vous le ${when(a, 'fr')}. À bientôt !`;
-  const buttons = btn(site + '/gestion/#a=' + a.id, 'Voir dans le tableau de bord', true) + (a.phone ? btn(smsHref(a.phone, sms), 'Texter la cliente', false) : '');
-  const html = layout({ kicker: 'Rappel — rendez-vous ' + label, title: a.name + ' — ' + a.service_name, intro: `Vous avez un rendez-vous ${label}, le ${when(a, 'fr')}.`, rows, buttons, lang: 'fr' });
+  const isText = channel(a) === 'text' && a.phone, remind = hours >= 48 ? smsText('reminder48', a) : sms;
+  const buttons = (isText ? btn(smsHref(a.phone, remind), 'Envoyer le rappel par texto', true) : '') + btn(site + '/gestion/#a=' + a.id, 'Voir dans le tableau de bord', !isText) + (a.phone && !isText ? btn(smsHref(a.phone, sms), 'Texter la cliente', false) : '');
+  const intro = `Vous avez un rendez-vous ${label}, le ${when(a, 'fr')}.` + (isText ? (hours >= 48 ? ' Cette cliente préfère les textos : elle n’a pas reçu de courriel. Touchez « Envoyer le rappel par texto », le message est déjà écrit.' : ' Cette cliente préfère les textos.') : (hours >= 48 ? ' La cliente a reçu son rappel par courriel.' : ''));
+  const html = layout({ kicker: 'Rappel — rendez-vous ' + label, title: a.name + ' — ' + a.service_name, intro, rows, buttons, lang: 'fr' });
   const text = `Rappel : rendez-vous ${label}\n${a.name} — ${a.service_name}\n${when(a, 'fr')}\nTél : ${a.phone || '—'}\n\n${site}/gestion/`;
   return send(to, `Rappel ${hours} h — ${a.name} · ${when(a, 'fr')}`, text, html, a.email || undefined);
 }
-module.exports = { reviewUrl, notifyOwnerReminder, compose, configured, notifyClient, notifyOwner, when, smsText };
+module.exports = { channel, smsHref, reviewUrl, notifyOwnerReminder, compose, configured, notifyClient, notifyOwner, when, smsText };

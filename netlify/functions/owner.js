@@ -9,6 +9,7 @@ const { json, parse } = require('./_lib/http');
 
 const sign = require('./_lib/sign');
 const crypto = require('crypto');
+const B_SITE = () => (require('../../content/site.json').business.site_url || '').replace(/\/$/, '');
 /* Simple PIN sign-in for Dior's phone (OWNER_PIN env var, private). Gives a signed token valid 180 days. */
 function pinUser(event) {
   const h = (event.headers || {}), auth = h.authorization || h.Authorization || '';
@@ -72,6 +73,7 @@ exports.handler = async (event, context) => {
         let list = await all();
         if (q.from) list = list.filter(a => !a.date || a.date >= q.from);
         if (q.to) list = list.filter(a => !a.date || a.date <= q.to);
+        list.forEach(a => { a.channel = mail.channel(a); });
         list.sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time) || x.created.localeCompare(y.created));
         const blocks = await S.listJSON(st, 'block/');
         const services = core.services().map(x => ({ id: x.id, name: x.name.fr, duration_min: x.duration_min || null,
@@ -116,6 +118,21 @@ exports.handler = async (event, context) => {
         a.review_sent = new Date().toISOString(); if (emailed) a.review_emailed = true;
         log(a, 'review_asked', { emailed }); await save(a);
         return json(200, { ok: true, appointment: a, emailed });
+      }
+      case 'receipt': { // Dior got paid: save (and optionally send) the receipt, which also carries the Google review link
+        const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });
+        const R = require('./_lib/receipt');
+        const r = R.build(a, body); if (!r) return json(422, { error: 'lines' });
+        a.receipt = r; a.paid = true;
+        const via = ['email', 'text', 'none'].includes(body.via) ? body.via : mail.channel(a);
+        let emailed = false;
+        if (via === 'email' && a.email) { const keep = a.contact_pref; a.contact_pref = 'email'; emailed = await mail.notifyClient('receipt', a); a.contact_pref = keep; }
+        const link = R.url(a), first = String(a.name || '').split(' ')[0];
+        const sms = (a.lang === 'en' ? `Hello ${first}, thank you for coming to Dior Braid Studio! Here is your receipt: ${link}` : `Bonjour ${first}, merci d’être venue chez Dior Braid Studio ! Voici votre reçu : ${link}`)
+          + (mail.reviewUrl() ? (a.lang === 'en' ? ` If you loved your braids, a short Google review would mean a lot: ${B_SITE()}/avis` : ` Si vous avez aimé vos tresses, un petit avis Google m’aiderait énormément : ${B_SITE()}/avis`) : '') + ' 💛 Dior';
+        if (via !== 'none') { a.receipt_sent = new Date().toISOString(); a.review_sent = a.review_sent || a.receipt_sent; a.receipt.via = via; }
+        log(a, 'receipt', { total: r.total, via, emailed }); await save(a);
+        return json(200, { ok: true, appointment: a, emailed, via, url: link, sms });
       }
       case 'note': {
         const a = await load(body.id); if (!a) return json(404, { error: 'not_found' });

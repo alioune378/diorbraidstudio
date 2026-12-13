@@ -1,8 +1,9 @@
 'use strict';
 /* Runs every hour (netlify.toml). For each confirmed appointment:
-   - 48 h before: reminder e-mail to the client + reminder to Dior
-   - 24 h before: reminder e-mail to the client + reminder to Dior
-   - ~30 min after it ends: thank-you e-mail to the client with the Google review link + QR code
+   - 48 h before: reminder e-mail to the client (only if she chose e-mail) + reminder to Dior
+   - 24 h before: reminder to Dior only
+   - backup: if Dior hasn't sent the receipt (which already carries the review link) 3 h after the end,
+     the client gets the thank-you + Google review e-mail (e-mail clients only)
    A reminder is skipped if the appointment was confirmed/moved after that point (the client just got the confirmation). */
 const core = require('./_lib/core');
 const S = require('./_lib/store');
@@ -30,13 +31,13 @@ async function run(st, now) {
       if (a.reminders[key] && a.reminders[key + '_for'] === a.date + 'T' + a.time) continue;
       if (h === 48 && mins <= 24 * 60) { a.reminders.r48 = 'skipped'; a.reminders.r48_for = a.date + 'T' + a.time; changed = true; continue; } // already inside 24 h
       const fresh = conf != null && conf > due; // confirmed after the reminder point: client already has all the details
-      if (!fresh && await mail.notifyClient(kind, a)) out[key]++;
+      if (!fresh && h === 48 && await mail.notifyClient(kind, a)) out[key]++;
       if (!fresh && await mail.notifyOwnerReminder(a, h)) out.owner++;
       a.reminders[key] = new Date().toISOString(); a.reminders[key + '_for'] = a.date + 'T' + a.time; changed = true;
     }
-    // thank-you + Google review, about 30 min after the end, during the day only (9 h – 21 h)
+    // backup thank-you + Google review, 3 h after the end if no receipt was sent, during the day only (9 h – 21 h)
     const end = start + Number(a.duration || 60);
-    if (!a.review_sent && mail.reviewUrl() && nowAbs >= end + 30 && nowAbs - end < 3 * 1440 && n.min >= 9 * 60 && n.min < 21 * 60) {
+    if (!a.review_sent && !a.receipt_sent && mail.reviewUrl() && nowAbs >= end + 180 && nowAbs - end < 3 * 1440 && n.min >= 9 * 60 && n.min < 21 * 60) {
       a.review_sent = new Date().toISOString(); changed = true;
       if (await mail.notifyClient('review', a)) { out.review++; a.review_emailed = true; }
     }
