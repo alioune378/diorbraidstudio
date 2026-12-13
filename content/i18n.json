@@ -249,7 +249,8 @@
     "status_sent": "Demande envoyée — en attente de confirmation",
     "ref_short": "N° de demande",
     "retry": "Réessayer",
-    "weeks_q": "Depuis combien de semaines date votre dernier retie ?"
+    "weeks_q": "Depuis combien de semaines date votre dernier retie ?",
+    "var_pick_hint": "Touchez le style qui vous ressemble : le prix et la durée s’affichent tout de suite."
   },
   "en": {
     "lang_name": "English",
@@ -501,6 +502,7 @@
     "status_sent": "Request sent — awaiting confirmation",
     "ref_short": "Request number",
     "retry": "Try again",
-    "weeks_q": "How many weeks since your last retie?"
+    "weeks_q": "How many weeks since your last retie?",
+    "var_pick_hint": "Tap the style you want: the price and time show right away."
   }
 }

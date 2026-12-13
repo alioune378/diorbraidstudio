@@ -172,10 +172,15 @@
   function renderOptions(pre) {
     var s = svc(), vc = d.getElementById('var-choices'), ac = d.getElementById('addon-choices'), an = d.getElementById('addon-none');
     if (!s) return;
-    vc.innerHTML = s.variations.length ? s.variations.map(function (v) {
-      var extra = [v.price != null && v.price !== '' ? (v.from ? T.from + ' ' : '') + money(v.price) : '', dur(v.dur)].filter(Boolean).join(' · ');
-      return '<label><input type="radio" name="variation" value="' + esc(v.name) + '"><span>' + esc(v.name) + (extra ? ' · ' + esc(extra) : '') + '</span></label>';
-    }).join('') : '<span class="hint">' + esc(T.variation_none) + '</span>';
+    var tile = function (v) {
+      var extra = [v.price != null && v.price !== '' ? (v.from ? T.from + ' ' : '') + money(v.price) : T.price_pending, dur(v.dur)].filter(Boolean).join(' · ');
+      return '<label class="vt' + (v.img ? '' : ' noimg') + '"><input type="radio" name="variation" value="' + esc(v.name) + '"><span class="vt-c">' +
+        (v.img ? '<img src="' + esc(v.img) + '" alt="" loading="lazy" width="300" height="400">' : '<span class="vt-mono" aria-hidden="true">D</span>') +
+        '<span class="vt-t"><b>' + esc(v.name) + '</b><i>' + esc(extra) + '</i></span></span></label>';
+    };
+    var withImg = s.variations.filter(function (v) { return v.img; }), noImg = s.variations.filter(function (v) { return !v.img; });
+    vc.innerHTML = s.variations.length ? withImg.concat(noImg).map(tile).join('') : '<span class="hint">' + esc(T.variation_none) + '</span>';
+    var vh = d.getElementById('var-hint'); if (vh) vh.hidden = !s.variations.length;
     ac.innerHTML = s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"><span>' + esc((a.label || a.name) + (money(a.price) ? ' · +' + money(a.price) : '')) + '</span></label>'; }).join('');
     an.hidden = !!s.addons.length;
     d.getElementById('len-wrap').hidden = !s.lengths; d.getElementById('size-wrap').hidden = !s.sizes;
@@ -327,7 +332,7 @@
   }
 
   form.addEventListener('change', function (ev) {
-    if (ev.target.name === 'service') { renderOptions(); loadAvailability(); }
+    if (ev.target.name === 'service') { renderOptions(); loadAvailability(); setTimeout(function () { var s2 = d.getElementById('s2'); if (s2) s2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
     else if (ev.target.name === 'variation') { syncWeeks(svc()); if (mode === 'slots') loadAvailability(); }
     else if (ev.target.name === 'weeks' && mode === 'slots') loadAvailability();
     render(); if (tried) validate();

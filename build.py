@@ -382,20 +382,17 @@ def page_home(l):
     diamonds = "".join(f'<li><a href="{url("svc:" + s["id"], l)}">{e(tr(s["name"], l))}</a></li>' for s in svc_list())
     pillars = "".join(f'<div class="pillar rv"><span class="fleuron" style="width:60px;margin:0 auto"></span><h3>{e(tr(p, l))}</h3><p>{e(tr(p["text"], l))}</p></div>' for p in sig["pillars"])
     return f"""
-<section class="hero marble">
- {ribbon('r-tl')}
- <div class="wrap hero-grid">
-  <div class="hero-copy rv">
+<section class="hero2" aria-label="Dior Braid Studio">
+ <picture class="hero2-bg"><source media="(max-width:720px)" srcset="/assets/studio/hero-m.webp"><img src="/assets/studio/hero-l.webp" alt="{e(t(l, 'studio_alt'))}" width="1086" height="1143" fetchpriority="high"></picture>
+ <div class="hero2-shade" aria-hidden="true"></div>
+ <div class="wrap hero2-in">
+  <div class="hero2-copy rv">
    <span class="k hero-k">{e(t(l, 'hero_kicker'))}</span>
    <h1 class="h">{h['hero_title'][l]}</h1>
    <span class="rule"></span>
    <p class="sub">{e(tr(h['hero_sub'], l))}</p>
    <p class="txt">{e(tr(h['hero_text'], l))}</p>
-   <div class="hero-cta"><a class="btn" href="{url('booking', l)}">{e(t(l, 'cta_book'))} {ARR}</a><span class="loc">{PIN} Laval, Québec</span></div>
-  </div>
-  <div class="hero-photo">
-   <div class="arch-frame"><div class="arch"><picture><source media="(max-width:720px)" srcset="/assets/studio/studio-m.webp"><img src="/assets/studio/studio-l.webp" alt="{e(t(l, 'studio_alt'))}" width="1086" height="1448" fetchpriority="high"></picture></div></div>
-   <span class="hero-chip">{PIN} {e(t(l, 'private_studio'))} · Laval, Québec</span>
+   <div class="hero-cta"><a class="btn" href="{url('booking', l)}">{e(t(l, 'cta_book'))} {ARR}</a><span class="loc">{PIN} {e(t(l, 'private_studio'))} · Laval, Québec</span></div>
   </div>
  </div>
 </section>
@@ -536,9 +533,10 @@ def page_services(l):
 def svc_payload(l):
     out = []
     for s in svc_list():
-        out.append({"id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
+        ps = [v.get("price_cad") for v in s.get("variations", []) if v.get("status", "READY") == "READY" and v.get("price_cad") not in (None, "") and "onsultation" not in v["name"]["fr"]]
+        out.append({"from_txt": (t(l, "from") + " " + money(min(ps), l)) if ps else "", "id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
                     "sizes": s.get("sizes", True), "lengths": s.get("lengths", True),
-                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from"))}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
+                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from")), "img": (v.get("image") or "").replace("-l.webp", "-s.webp")}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
                     "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad"), "label": addon_label(a, l)} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
 
@@ -717,7 +715,7 @@ def page_journal(l):
 def page_booking(l):
     sched = BK.get("mode") == "scheduler" and BK.get("scheduler_url")
     data = svc_payload(l)
-    pick = "".join(f"""<label><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"><span class="pc"><span class="arch" style="display:block">{img_tag(s['img'].replace('-l.webp', '-s.webp') if ('/inspiration/' in s['img'] or '/work/' in s['img'] or '/styles/' in s['img']) else s['img'], '', l=l, w=400, h=530)}</span><b>{e(s['name'])}</b><span class="tick">{TICK}</span></span></label>""" for s in data)
+    pick = "".join(f"""<label><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"><span class="sl"><b>{e(s['name'])}</b><i>{e(s.get('from_txt') or '')}</i><span class="tick">{TICK}</span></span></label>""" for s in data)
 
     def pills(name, keys, typ="radio"):
         return '<div class="pills">' + "".join(f'<label><input type="{typ}" name="{name}" value="{e(t(l, k))}"><span>{e(t(l, k))}</span></label>' for k in keys) + "</div>"
@@ -750,13 +748,12 @@ def page_booking(l):
   <p class="sr"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
 
   <div class="step" id="s1"><div class="step-h"><span class="medal">01</span><div><h2>{e(t(l, 'step_service'))}</h2><p>{e(t(l, 'choose_service'))}</p></div></div>
-   <fieldset style="border:0;margin:0;padding:0"><legend class="sr">{e(t(l, 'choose_service'))}</legend><div class="pick">{pick}</div></fieldset>
-   <p class="hint pick-hint">{e(t(l, 'pick_hint'))}</p>
+   <fieldset style="border:0;margin:0;padding:0"><legend class="sr">{e(t(l, 'choose_service'))}</legend><div class="svc-list">{pick}</div></fieldset>
    <p class="err" id="e-service" role="alert"></p>
   </div>
 
   <div class="step" id="s2"><div class="step-h"><span class="medal">02</span><div><h2>{e(t(l, 'step_style'))}</h2><p>{e(t(l, 'style_step_sub'))}</p></div></div>
-   <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><div class="pills" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div>
+   <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><p class="hint" id="var-hint" hidden>{e(t(l, 'var_pick_hint'))}</p><div class="vtiles" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div>
     <div class="field" id="weeks-wrap" hidden><label for="f-weeks">{e(t(l, 'weeks_q'))}</label><select id="f-weeks" name="weeks"></select></div></div>
    <div class="grp" id="len-wrap"><span class="lab">{e(t(l, 'length_label'))}</span>{pills('length', ['len_short', 'len_medium', 'len_long', 'len_xlong'])}</div>
    <div class="grp" id="size-wrap"><span class="lab">{e(t(l, 'size_label'))}</span>{pills('size', ['size_small', 'size_medium', 'size_large'])}</div>

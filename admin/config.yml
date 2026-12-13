@@ -712,6 +712,7 @@
          "required": false,
          "summary": "{{fields.name.fr}}",
          "fields": [
+          {"label": "Photo du style (réservation)", "name": "image", "widget": "image", "required": false, "hint": "Photo montrée quand la cliente choisit ce style. Laisser vide si aucune photo."},
           {
            "label": "Statut",
            "name": "status",

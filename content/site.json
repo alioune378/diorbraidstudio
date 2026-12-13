@@ -190,7 +190,8 @@
      "price_cad": 600,
      "duration_min": 600,
      "kind": "install",
-     "from": true
+     "from": true,
+     "image": "/assets/work/twists-stitch-side-q-l.webp"
     },
     {
      "status": "READY",
@@ -212,7 +213,8 @@
      "price_cad": 130,
      "duration_min": 240,
      "kind": "retie",
-     "weeks": 4
+     "weeks": 4,
+     "image": "/assets/work/microlocs-resserrage-l.webp"
     },
     {
      "status": "READY",
@@ -223,7 +225,8 @@
      "price_cad": 170,
      "duration_min": 270,
      "kind": "retie",
-     "weeks": 6
+     "weeks": 6,
+     "image": "/assets/work/microlocs-result-l.webp"
     },
     {
      "status": "READY",
@@ -234,7 +237,8 @@
      "price_cad": 200,
      "duration_min": 300,
      "kind": "retie",
-     "weeks": 8
+     "weeks": 8,
+     "image": "/assets/work/microlocs-side-l.webp"
     },
     {
      "status": "READY",
@@ -258,7 +262,8 @@
        "fr": "Retie — {n} semaines",
        "en": "Retie — {n} weeks"
       }
-     }
+     },
+     "image": "/assets/work/microlocs-resserrage-l.webp"
     }
    ],
    "duration_min": null,
@@ -341,7 +346,8 @@
      },
      "price_cad": 100,
      "duration_min": 240,
-     "scale": 3
+     "scale": 3,
+     "image": "/assets/styles/knotless-medium-l.webp"
     },
     {
      "status": "READY",
@@ -351,7 +357,8 @@
      },
      "price_cad": 120,
      "duration_min": 300,
-     "scale": 4
+     "scale": 4,
+     "image": "/assets/styles/knotless-small-medium-l.webp"
     },
     {
      "status": "READY",
@@ -483,7 +490,8 @@
      },
      "price_cad": 60,
      "duration_min": null,
-     "lines": 2
+     "lines": 2,
+     "image": "/assets/styles/two-cornrows-l.webp"
     },
     {
      "status": "READY",
@@ -685,7 +693,8 @@
      "group": {
       "fr": "Style",
       "en": "Style"
-     }
+     },
+     "image": "/assets/styles/fulani-bob-l.webp"
     },
     {
      "status": "READY",
@@ -705,7 +714,8 @@
      },
      "price_cad": 120,
      "duration_min": 300,
-     "scale": 5
+     "scale": 5,
+     "image": "/assets/styles/fulani-small-l.webp"
     },
     {
      "status": "READY",
@@ -805,7 +815,7 @@
     "fr": "Marley, Passion et Senegalese twists, pour un rendu souple et naturel.",
     "en": "Marley, Passion and Senegalese twists, for a soft, natural finish."
    },
-   "image": "/assets/work/twists-stitch-side-q-l.webp",
+   "image": "/assets/work/twists-ombre-q-l.webp",
    "variations": [
     {
      "status": "READY",
@@ -823,7 +833,8 @@
       "en": "Passion twist (medium)"
      },
      "price_cad": 100,
-     "duration_min": null
+     "duration_min": null,
+     "image": "/assets/styles/passion-twist-medium-l.webp"
     },
     {
      "status": "READY",
@@ -832,7 +843,8 @@
       "en": "Senegalese twist"
      },
      "price_cad": null,
-     "duration_min": null
+     "duration_min": null,
+     "image": "/assets/styles/senegalese-twist-l.webp"
     }
    ],
    "duration_min": null,
@@ -984,7 +996,8 @@
      "group": {
       "fr": "Soft locs",
       "en": "Soft locs"
-     }
+     },
+     "image": "/assets/styles/soft-locs-l.webp"
     },
     {
      "status": "READY",
@@ -1040,7 +1053,8 @@
      "group": {
       "fr": "Butterfly locs",
       "en": "Butterfly locs"
-     }
+     },
+     "image": "/assets/styles/butterfly-locs-l.webp"
     }
    ],
    "duration_min": null,
@@ -1143,7 +1157,8 @@
      },
      "price_cad": 100,
      "duration_min": null,
-     "scale": 3
+     "scale": 3,
+     "image": "/assets/styles/ponytail-stitch-l.webp"
     },
     {
      "status": "READY",
@@ -1163,7 +1178,8 @@
      },
      "price_cad": 120,
      "duration_min": null,
-     "scale": 5
+     "scale": 5,
+     "image": "/assets/styles/ponytail-small-l.webp"
     },
     {
      "status": "READY",
@@ -1372,7 +1388,8 @@
       "en": "Twists / braids (no extensions)"
      },
      "price_cad": 100,
-     "duration_min": null
+     "duration_min": null,
+     "image": "/assets/styles/men-twist-l.webp"
     },
     {
      "status": "READY",
@@ -1776,14 +1793,14 @@
     "inspiration": false,
     "image": "/assets/work/twists-stitch-side-q-l.webp",
     "thumb": "/assets/work/twists-stitch-side-q-s.webp",
-    "category": "twists",
+    "category": "locs",
     "caption": {
-     "fr": "Twists avec côté en stitch",
-     "en": "Twists with a stitched side"
+     "fr": "Microlocs — installation",
+     "en": "Microlocs — installation"
     },
     "alt": {
-     "fr": "Twists avec côté en stitch — réalisation de Dior",
-     "en": "Twists with a stitched side — styled by Dior"
+     "fr": "Installation de microlocs — réalisation de Dior",
+     "en": "Microlocs installation — styled by Dior"
     }
    },
    {
