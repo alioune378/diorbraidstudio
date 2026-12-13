@@ -48,7 +48,10 @@ function deposit(lang) {
   const d = (SITE.booking || {}).deposit; if (!d || d.status !== 'READY') return null;
   const n = /(\d+)\s*\$|\$\s*(\d+)/.exec((d.text && (d.text.fr || d.text.en)) || ''); return n ? (n[1] || n[2]) : null;
 }
-function fill(str, a) { return str.replace('{from}', fromAddr() || 'rendezvous@diorbraidstudio.com').replace('{phone}', B.phone).replace('{amount}', deposit() || ''); }
+/* Deposit never exceeds the confirmed price (e.g. a 20 $ microlocs consultation is paid in full by Interac, with no cash balance). */
+function depAmount(a) { const d = Number(deposit()); if (!d) return null; return a && a.price_confirmed != null && a.price_confirmed < d ? a.price_confirmed : d; }
+function hasBalance(a) { return !(a && a.price_confirmed != null && depAmount(a) != null && a.price_confirmed <= depAmount(a)); }
+function fill(str, a) { return str.replace('{from}', fromAddr() || 'rendezvous@diorbraidstudio.com').replace('{phone}', B.phone).replace('{amount}', depAmount(a) || ''); }
 function compose(kind, a, extra) {
   if (kind === 'declined' && a.client_message) kind = 'declined_msg';
   const tkind = kind === 'confirmed' && address() ? 'confirmed_addr' : kind;
@@ -68,7 +71,7 @@ function compose(kind, a, extra) {
   const dep = ['confirmed', 'rescheduled'].includes(kind) && deposit() ? '\n' + L.dep_label + (lang === 'en' ? ': ' : ' : ') + fill(L.dep_value, a) + ' (' + L.dep_ref + (lang === 'en' ? ': ' : ' : ') + (a.ref || a.name) + ')' : '';
   const sep = lang === 'en' ? ': ' : ' : ';
   const addrT = ['confirmed', 'rescheduled', 'reminder'].includes(kind) && address() ? '\n' + L.addr_label + sep + address() : '';
-  const bal = ['confirmed', 'rescheduled'].includes(kind) ? '\n' + L.bal_label + sep + L.bal_value : '';
+  const bal = ['confirmed', 'rescheduled'].includes(kind) && hasBalance(a) ? '\n' + L.bal_label + sep + L.bal_value : '';
   return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${word}${addrT}${ref}${price}${dep}${bal}${policy}${trust}\n\n${B.phone}\n${L.sign}` };
 }
 
@@ -124,7 +127,7 @@ function clientHtml(kind, a, m) {
   const L = T[lang];
   if (['confirmed', 'rescheduled', 'reminder'].includes(kind) && address()) rows.splice(2, 0, [L.addr_label, address()]);
   if (['confirmed', 'rescheduled'].includes(kind) && deposit()) rows.push([L.dep_label, fill(L.dep_value, a)], [L.dep_ref, a.ref || a.name]);
-  if (['confirmed', 'rescheduled'].includes(kind)) rows.push([L.bal_label, L.bal_value]);
+  if (['confirmed', 'rescheduled'].includes(kind) && hasBalance(a)) rows.push([L.bal_label, L.bal_value]);
   const BK = SITE.booking || {}, pol = ['deposit', 'cancellation_policy'].map(k => BK[k] && BK[k].status === 'READY' && BK[k].text && (BK[k].text[lang] || BK[k].text.fr)).filter(Boolean);
   const note = a.client_message && !['message', 'reminder', 'received'].includes(kind) ? L.word + ' : « ' + a.client_message + ' »' : '';
   const depRows = ['confirmed', 'rescheduled'].includes(kind) && deposit();

@@ -946,3 +946,7 @@ html:has(#bk){scroll-padding-top:calc(116px + var(--sat))}
 .done-card .row{justify-content:center}
 .fail-card{margin-top:18px;box-shadow:inset 0 0 0 2px rgba(160,60,40,.45)}
 .fail-card h2{font-size:clamp(26px,3vw,36px)}
+
+/* header logo: deeper gold, larger so the name reads clearly */
+.brand img{height:54px}
+@media (max-width:720px){.brand img{height:46px}}

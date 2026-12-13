@@ -121,6 +121,8 @@ GO = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d
 
 # ------------------------------------------------------------------ shared bits
 NAV = ["home", "services", "prices", "atelier", "gallery", "booking"]
+JOURNAL_LIVE = any(a.get("status") == "READY" for a in S["journal"].get("articles", []))  # Conseils stays hidden until Dior publishes an article
+JN = ["journal"] if JOURNAL_LIVE else []
 INSP = bool(S.get("inspiration_images", {}).get("enabled"))
 ARR = '<svg width="20" height="10" viewBox="0 0 20 10" aria-hidden="true"><path d="M0 5h18M14 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 GO = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
@@ -221,7 +223,7 @@ def head(page, l, title, desc):
         fq = faq_items()
         if fq:
             graph.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": tr(f["q"], l), "acceptedAnswer": {"@type": "Answer", "text": tr(f["a"], l)}} for f in fq]})
-    robots = '<meta name="robots" content="noindex,nofollow">' if INSP else '<meta name="robots" content="index,follow">'
+    robots = '<meta name="robots" content="noindex,nofollow">' if (INSP or (page == "journal" and not JOURNAL_LIVE)) else '<meta name="robots" content="index,follow">'
     return f"""<!doctype html>
 <html lang="{l}-CA">
 <head>
@@ -256,13 +258,13 @@ def head(page, l, title, desc):
 def header(page, l):
     cur = "services" if page.startswith("svc:") else page
     links = "".join(f'<a href="{url(p, l)}"{" aria-current=page" if p == cur else ""}>{e(t(l, "nav_" + p))}</a>' for p in NAV)
-    dl = "".join(f'<a href="{url(p, l)}"{" aria-current=page" if p == cur else ""}>{e(t(l, "nav_" + p))}</a>' for p in NAV + ["journal"])
+    dl = "".join(f'<a href="{url(p, l)}"{" aria-current=page" if p == cur else ""}>{e(t(l, "nav_" + p))}</a>' for p in NAV + JN)
     wa = whatsapp()
     return f"""<body data-page="{page}" data-lang="{l}">
 <a class="skip" href="#main">{e(t(l, 'skip'))}</a>
 <header class="hdr" id="hdr"><div class="wrap">
  <div class="bar">
-  <a class="brand" href="{url('home', l)}" aria-label="{e(B['name'])} — {e(t(l, 'nav_home'))}"><picture><source srcset="/assets/brand/logo-nav-160.webp 160w, /assets/brand/logo-nav.webp 520w" sizes="64px" type="image/webp"><img src="/assets/brand/logo-nav.png" alt="{e(B['name'])}" width="520" height="461"></picture></a>
+  <a class="brand" href="{url('home', l)}" aria-label="{e(B['name'])} — {e(t(l, 'nav_home'))}"><picture><source srcset="/assets/brand/logo-nav-gold-160.webp 160w, /assets/brand/logo-nav-gold-240.webp 240w, /assets/brand/logo-nav-gold.webp 520w" sizes="80px" type="image/webp"><img src="/assets/brand/logo-nav-gold.png" alt="{e(B['name'])}" width="520" height="461"></picture></a>
   <nav class="nav" aria-label="Navigation">{links}</nav>
   {langs(page, l)}
   <button class="burger" type="button" aria-controls="drawer" aria-expanded="false" aria-label="{e(t(l, 'menu'))}"><i></i></button>
@@ -296,7 +298,7 @@ def nl_form(l, where):
 def footer(page, l):
     wa = whatsapp()
     soc = " · ".join(f'<a href="{e(s["url"])}" rel="noopener">{e(s["network"])}</a>' for s in socials())
-    nav = "".join(f'<a href="{url(p, l)}">{e(t(l, "nav_" + p))}</a>' for p in NAV + ["journal"])
+    nav = "".join(f'<a href="{url(p, l)}">{e(t(l, "nav_" + p))}</a>' for p in NAV + JN)
     cr = S["credit"]
     return f"""</main>
 <footer class="foot-s esp">
@@ -473,6 +475,7 @@ def phero(l, kicker, title, sub, text, cta_html, img_html):
 </section>"""
 
 
+WORK_ARCH = lambda l, n, alt: f'<div class="arch"><picture><source media="(max-width:720px)" srcset="/assets/work/{n}-s.webp"><img src="/assets/work/{n}-l.webp" alt="{e(alt)}" width="960" height="1280" fetchpriority="high"></picture></div>'
 STUDIO_ARCH = lambda l: f'<div class="arch"><picture><source media="(max-width:720px)" srcset="/assets/studio/studio-m.webp"><img src="/assets/studio/studio-l.webp" alt="{e(t(l, "studio_alt"))}" width="1086" height="1448"></picture></div>'
 
 
@@ -501,7 +504,7 @@ def page_services(l):
     addon_names = [tr(a["name"], l) for a in first.get("addons", [])] or addons
     opts = "".join(f'<label><input type="checkbox" name="addons" value="{e(a)}"> {e(a)}</label>' for a in addon_names)
     return phero(l, t(l, "services_kicker"), t(l, "services_page_title"), t(l, "services_page_sub"), t(l, "services_page_intro"),
-                 f'<div class="hero-cta"><a class="btn" href="{url("prices", l)}">{TAG} {e(PM[l]["see_menu"])} {ARR}</a><a class="btn ghost" href="#estimateur">{e(t(l, "estimator_cta"))}</a></div>', STUDIO_ARCH(l)) + f"""
+                 f'<div class="hero-cta"><a class="btn" href="{url("prices", l)}">{TAG} {e(PM[l]["see_menu"])} {ARR}</a><a class="btn ghost" href="#estimateur">{e(t(l, "estimator_cta"))}</a></div>', WORK_ARCH(l, "boho-knotless-parts-q", "Boho knotless — réalisation de Dior" if l == "fr" else "Boho knotless — Dior's work")) + f"""
 <section class="svc-band esp">
  <div class="wrap">
   <div class="band-title"><span class="k" style="gap:0">{e(t(l, 'services_main'))}</span></div>
@@ -665,7 +668,7 @@ def page_atelier(l):
     pimg = portrait["src"] if ready(portrait) and portrait.get("src") else S["home"].get("heritage_image", "/assets/studio/studio-m.webp")
     pillars = "".join(f'<div class="pillar rv"><span class="fleuron" style="width:60px;margin:0 auto"></span><h3>{e(tr(p, l))}</h3><p>{e(tr(p["text"], l))}</p></div>' for p in sig["pillars"])
     return phero(l, t(l, "story_kicker"), t(l, "heritage_title"), t(l, "story_sub"), "",
-                 f'<div class="hero-cta"><a class="btn" href="{url("booking", l)}">{e(t(l, "cta_book"))} {ARR}</a><span class="loc">{PIN} Laval, Québec</span></div>', STUDIO_ARCH(l)) + f"""
+                 f'<div class="hero-cta"><a class="btn" href="{url("booking", l)}">{e(t(l, "cta_book"))} {ARR}</a><span class="loc">{PIN} Laval, Québec</span></div>', WORK_ARCH(l, "stitch-spiral-buns", "Stitch braids et chignons — réalisation de Dior" if l == "fr" else "Stitch braids with buns — Dior's work")) + f"""
 <section class="story"><div class="wrap story-grid">
  <div class="arch-frame rv" style="max-width:440px;width:100%;margin-inline:auto"><div class="arch" style="aspect-ratio:3/3.9">{img_tag(pimg, t(l, 'heritage_alt'), insp=is_insp(pimg), l=l)}</div></div>
  <div class="rv">
@@ -722,7 +725,7 @@ def page_booking(l):
     if sched:
         sched_block = f'<div class="notice">{CAL}<span>{e(t(l, "scheduler_note"))} <a href="{e(BK["scheduler_url"])}" target="_blank" rel="noopener">{e(t(l, "scheduler_cta"))}</a></span></div>'
     sumrows = "".join(f'<div data-row="{k}"><span>{ICO[k]}</span><dt>{e(t(l, "summary_" + ("service" if k == "service" else "variation" if k == "style" else "length" if k == "length" else "addons" if k == "options" else "date")))}</dt><dd>—</dd></div>' for k in ["service", "style", "length", "options", "date"])
-    return phero(l, t(l, "by_appointment"), t(l, "booking_title"), t(l, "booking_sub"), t(l, "booking_intro"), "", STUDIO_ARCH(l)) + f"""
+    return phero(l, t(l, "by_appointment"), t(l, "booking_title"), t(l, "booking_sub"), t(l, "booking_intro"), "", WORK_ARCH(l, "twists-ombre-q", "Twists ombrées — réalisation de Dior" if l == "fr" else "Ombré twists — Dior's work")) + f"""
 <section class="bk"><div class="wrap bk-grid">
  <div>
  {sched_block}
@@ -1097,7 +1100,7 @@ def page_prices(l):
  <div class="pm-body">{body}{style_photos(s, l)}{addons_box(s, l)}{f'<ul class="pm-notes">{notes}</ul>' if notes else ''}</div>
 </section>""")
     return phero(l, P["kicker"], P["title"], P["sub"], P["intro"],
-                 f'<div class="hero-cta"><a class="btn" href="#carte">{e(P["kicker"])} {ARR}</a><span class="loc">{TAG} {e(tax_note(l) or P["cad"])}</span></div>', STUDIO_ARCH(l)) + f"""
+                 f'<div class="hero-cta"><a class="btn" href="#carte">{e(P["kicker"])} {ARR}</a><span class="loc">{TAG} {e(tax_note(l) or P["cad"])}</span></div>', WORK_ARCH(l, "knotless-stitch-front", "Knotless, devant en stitch — réalisation de Dior" if l == "fr" else "Knotless with stitch front — Dior's work")) + f"""
 {PM_DEFS}
 <section class="pm-keys esp"><div class="wrap">
  <h2 class="k">{e(P['keys_t'])}</h2>
@@ -1145,7 +1148,8 @@ def build():
             desc = T[l][dk] if dk else re.sub("<[^>]+>", " ", T[l]["meta_home_desc"])
             body = fn(l)
             write(url(p, l).strip("/") + "/index.html", head(p, l, title, desc) + header(p, l) + body + footer(p, l))
-            urls.append((p, l))
+            if p != "journal" or JOURNAL_LIVE:
+                urls.append((p, l))
         for sv in svc_list():
             pid = "svc:" + sv["id"]
             title = tr(sv.get("seo_title"), l) or (f'{tr(sv["name"], l)} à Laval — Dior Braid Studio' if l == "fr" else f'{tr(sv["name"], l)} in Laval — Dior Braid Studio')

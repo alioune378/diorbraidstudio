@@ -30,14 +30,14 @@
   },
   "social": [
    {
-    "status": "PENDING",
+    "status": "READY",
     "network": "Instagram",
-    "url": ""
+    "url": "https://www.instagram.com/diorbraidstudio"
    },
    {
-    "status": "PENDING",
+    "status": "READY",
     "network": "TikTok",
-    "url": ""
+    "url": "https://www.tiktok.com/@dior.braid.studio"
    },
    {
     "status": "PENDING",
@@ -168,7 +168,7 @@
     "fr": "Des microlocs pensées selon vos cheveux : tout commence par une consultation personnalisée, puis l’installation et l’entretien régulier.",
     "en": "Microlocs designed around your hair: it all starts with a personal consultation, then the installation and regular upkeep."
    },
-   "image": "/assets/studio/studio-m.webp",
+   "image": "/assets/cards/locs.webp",
    "variations": [
     {
      "status": "READY",
@@ -1225,7 +1225,7 @@
     "fr": "Des coiffures douces et soignées pour les plus jeunes.",
     "en": "Gentle, neat styles for little ones."
    },
-   "image": "/assets/studio/studio-m.webp",
+   "image": "/assets/cards/kids.webp",
    "variations": [
     {
      "status": "READY",
@@ -1449,7 +1449,7 @@
     "fr": "Lavages, soins, coupe des pointes, retouches et défaire une coiffure.",
     "en": "Washes, treatments, trims, touch-ups and take-downs."
    },
-   "image": "/assets/studio/studio-m.webp",
+   "image": "/assets/cards/treatments.webp",
    "variations": [
     {
      "status": "READY",
@@ -1568,7 +1568,7 @@
     "fr": "Pose de tissage soignée, avec une base tressée nette.",
     "en": "A carefully installed weave over a neat braided base."
    },
-   "image": "/assets/studio/studio-l.webp",
+   "image": "/assets/cards/tissage.webp",
    "variations": [
     {
      "status": "READY",
