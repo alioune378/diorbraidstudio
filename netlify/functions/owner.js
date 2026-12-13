@@ -73,7 +73,7 @@ exports.handler = async (event, context) => {
         let list = await all();
         if (q.from) list = list.filter(a => !a.date || a.date >= q.from);
         if (q.to) list = list.filter(a => !a.date || a.date <= q.to);
-        list.forEach(a => { a.channel = mail.channel(a); });
+        list.forEach(a => { a.channel = mail.channel(a); if (a.price_confirmed == null) a.price_est = core.variationPrice(a.service, a.variation); });
         list.sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time) || x.created.localeCompare(y.created));
         const blocks = await S.listJSON(st, 'block/');
         const services = core.services().map(x => ({ id: x.id, name: x.name.fr, duration_min: x.duration_min || null,

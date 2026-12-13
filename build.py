@@ -538,7 +538,7 @@ def svc_payload(l):
     for s in svc_list():
         out.append({"id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
                     "sizes": s.get("sizes", True), "lengths": s.get("lengths", True),
-                    "variations": [{"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from"))} for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
+                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from"))}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
                     "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad"), "label": addon_label(a, l)} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
 
@@ -756,7 +756,8 @@ def page_booking(l):
   </div>
 
   <div class="step" id="s2"><div class="step-h"><span class="medal">02</span><div><h2>{e(t(l, 'step_style'))}</h2><p>{e(t(l, 'style_step_sub'))}</p></div></div>
-   <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><div class="pills" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div></div>
+   <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><div class="pills" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div>
+    <div class="field" id="weeks-wrap" hidden><label for="f-weeks">{e(t(l, 'weeks_q'))}</label><select id="f-weeks" name="weeks"></select></div></div>
    <div class="grp" id="len-wrap"><span class="lab">{e(t(l, 'length_label'))}</span>{pills('length', ['len_short', 'len_medium', 'len_long', 'len_xlong'])}</div>
    <div class="grp" id="size-wrap"><span class="lab">{e(t(l, 'size_label'))}</span>{pills('size', ['size_small', 'size_medium', 'size_large'])}</div>
    <div class="grp"><span class="lab">{e(t(l, 'addons_label'))}</span><div class="pills" id="addon-choices"></div><p class="hint" id="addon-none">{e(t(l, 'addons_none'))}</p></div>

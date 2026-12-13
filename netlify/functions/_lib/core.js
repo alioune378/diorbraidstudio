@@ -42,8 +42,25 @@ function hasHours(settings) { return Object.values(settings.weekly).some(a => Ar
 
 function services() { return (SITE.services || []).filter(s => (s.status || 'READY') === 'READY'); }
 function service(id) { return services().find(s => s.id === id) || null; }
+/* "Retie — 11 semaines" (picked through the per-week option) → computed price + duration. */
+function perWeek(s, variationName) {
+  const v = (s.variations || []).find(x => x.per_week); if (!v || !variationName) return null;
+  const pw = v.per_week, m = /(\d+)/.exec(variationName);
+  const re = new RegExp('^' + (pw.label.fr || '').replace('{n}', '(\\d+)') + '$|^' + (pw.label.en || '').replace('{n}', '(\\d+)') + '$');
+  if (!m || !re.test(variationName)) return null;
+  if (Number(m[1]) <= pw.after) return null; // 4, 6, 8 weeks keep their own listed price
+  const w = Math.min(52, Number(m[1]));
+  return { weeks: w, price: pw.price + (w - pw.after) * pw.step, duration: pw.dur + (Math.min(w, pw.max) - pw.after) * pw.dur_step };
+}
+function variationPrice(id, variationName) {
+  const s = service(id); if (!s) return null;
+  const pw = perWeek(s, variationName); if (pw) return pw.price;
+  const v = (s.variations || []).find(x => x.name && (x.name.fr === variationName || x.name.en === variationName));
+  return v && v.price_cad != null ? v.price_cad : null;
+}
 function serviceDuration(id, variationName) {
   const s = service(id); if (!s) return null;
+  const pwk = perWeek(s, variationName); if (pwk) return pwk.duration;
   const v = (s.variations || []).find(x => x.name && (x.name.fr === variationName || x.name.en === variationName));
   const d = (v && v.duration_min) || s.duration_min;
   return d ? Number(d) : null;
@@ -135,4 +152,4 @@ function validateRequest(b) {
 }
 
 function refOf(id) { return 'DB-' + String(id || '').slice(-8, -2).toUpperCase(); }
-module.exports = { refOf, TZ, DEFAULT_SETTINGS, mergeSettings, hasHours, availability, slotIsAvailable, lockKeys, validateRequest, serviceDuration, service, services, toMin, fromMin, isDate, isTime, addDays, nowLocal, clean, busyIntervals, overlaps, abs };
+module.exports = { variationPrice, refOf, TZ, DEFAULT_SETTINGS, mergeSettings, hasHours, availability, slotIsAvailable, lockKeys, validateRequest, serviceDuration, service, services, toMin, fromMin, isDate, isTime, addDays, nowLocal, clean, busyIntervals, overlaps, abs };

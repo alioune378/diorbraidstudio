@@ -149,7 +149,25 @@
   }
   function checked(n) { return [].slice.call(form.querySelectorAll('input[name="' + n + '"]:checked')).map(function (x) { return x.value; }); }
   function svc() { var r = form.querySelector('input[name="service"]:checked'); return r ? cfg.services.filter(function (s) { return s.id === r.getAttribute('data-id'); })[0] : null; }
-  function variation(s) { var v = val('variation'); return s && v ? s.variations.filter(function (x) { return x.name === v; })[0] || null : null; }
+  function baseVariation(s) { var v = val('variation'); return s && v ? s.variations.filter(function (x) { return x.name === v; })[0] || null : null; }
+  /* "Retie — more than 8 weeks": the client picks the number of weeks and the price/duration are computed (+step per week). */
+  function variation(s) {
+    var v = baseVariation(s), pw = v && v.per_week, w = pw && +(form.elements.weeks && form.elements.weeks.value);
+    if (!pw || !w) return v;
+    return { name: pw.label.replace('{n}', w), price: pw.price + (w - pw.after) * pw.step, dur: pw.dur + (w - pw.after) * pw.dur_step, from: w >= pw.max };
+  }
+  function syncWeeks(s, pre) {
+    var v = baseVariation(s), pw = v && v.per_week, wrap = d.getElementById('weeks-wrap'), sel = d.getElementById('f-weeks');
+    if (!wrap) return;
+    wrap.hidden = !pw;
+    if (!pw) { sel.innerHTML = ''; return; }
+    if (sel.getAttribute('data-for') !== v.name) {
+      var h = '';
+      for (var w = pw.after + 1; w <= pw.max; w++) h += '<option value="' + w + '">' + w + (w >= pw.max ? '+' : '') + ' · ' + (w >= pw.max ? T.from + ' ' : '') + money(pw.price + (w - pw.after) * pw.step) + '</option>';
+      sel.innerHTML = h; sel.setAttribute('data-for', v.name);
+    }
+    if (pre) sel.value = String(Math.min(pw.max, Math.max(pw.after + 1, +pre)));
+  }
 
   function renderOptions(pre) {
     var s = svc(), vc = d.getElementById('var-choices'), ac = d.getElementById('addon-choices'), an = d.getElementById('addon-none');
@@ -163,8 +181,10 @@
     d.getElementById('len-wrap').hidden = !s.lengths; d.getElementById('size-wrap').hidden = !s.sizes;
     if (!s.lengths) form.querySelectorAll('input[name=length]').forEach(function (x) { x.checked = false; });
     if (!s.sizes) form.querySelectorAll('input[name=size]').forEach(function (x) { x.checked = false; });
+    syncWeeks(s);
     if (pre) {
       if (pre.variation) form.querySelectorAll('input[name=variation]').forEach(function (x) { if (x.value === pre.variation) x.checked = true; });
+      syncWeeks(s, pre.weeks);
       (pre.addons || []).forEach(function (a) { form.querySelectorAll('input[name=addons]').forEach(function (x) { if (x.value === a) x.checked = true; }); });
     }
   }
@@ -177,7 +197,7 @@
     if (!s) { pf.hidden = false; d.getElementById('slots').hidden = true; d.getElementById('pref').hidden = true; return; }
     pf.hidden = true;
     sub.textContent = T.loading;
-    fetch('/api/availability?service=' + encodeURIComponent(s.id) + '&variation=' + encodeURIComponent(val('variation')) + '&days=92', { headers: { Accept: 'application/json' } })
+    fetch('/api/availability?service=' + encodeURIComponent(s.id) + '&variation=' + encodeURIComponent((variation(s) || {}).name || val('variation')) + '&days=92', { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (data) { av = data; mode = data.mode === 'slots' ? 'slots' : 'preference'; showMode(); })
       .catch(function () { av = null; mode = 'preference'; showMode(); });
@@ -308,7 +328,8 @@
 
   form.addEventListener('change', function (ev) {
     if (ev.target.name === 'service') { renderOptions(); loadAvailability(); }
-    else if (ev.target.name === 'variation' && mode === 'slots') loadAvailability();
+    else if (ev.target.name === 'variation') { syncWeeks(svc()); if (mode === 'slots') loadAvailability(); }
+    else if (ev.target.name === 'weeks' && mode === 'slots') loadAvailability();
     render(); if (tried) validate();
   });
   form.addEventListener('input', function () { render(); if (tried) validate(); });
@@ -321,7 +342,7 @@
     var r0 = form.querySelector('input[name="service"][data-id="' + qs.replace(/[^a-z-]/g, '') + '"]');
     if (r0) {
       r0.checked = true;
-      renderOptions({ variation: q.get('variation'), addons: q.getAll('addons') });
+      renderOptions({ variation: q.get('variation'), addons: q.getAll('addons'), weeks: q.get('weeks') });
       if (q.get('length')) form.querySelectorAll('input[name=length]').forEach(function (x) { if (x.value === q.get('length')) x.checked = true; });
       loadAvailability();
     }
@@ -390,7 +411,7 @@
   });
   function submitNow(s, pd) {
     var payload = {
-      service: s.id, variation: val('variation'), style: val('style'), length: val('length'), size: val('size'), addons: checked('addons'),
+      service: s.id, variation: (variation(s) || {}).name || val('variation'), style: val('style'), length: val('length'), size: val('size'), addons: checked('addons'),
       date: mode === 'slots' ? slotDate : d.getElementById('f-date').value, time: mode === 'slots' ? slotTime : '', time_pref: mode === 'slots' ? '' : val('time_pref'),
       name: val('name'), phone: val('phone'), email: val('email'), contact_pref: val('contact_pref'), notes: val('notes'),
       consent: $('consent').checked, newsletter: !!(form.elements.newsletter && form.elements.newsletter.checked), lang: L, photo: !!pd, photo_data: pd || undefined, company: val('company'), request_key: reqKey
@@ -543,7 +564,7 @@
       f.textContent = k.extra ? money((k.at || k.base).p) + ' + ' + k.extra + ' × ' + money(c.extra) : (w < k.base.w ? '≤ ' + k.base.w + ' ' + c.weeks : '');
       r.style.setProperty('--p', ((w - min) / (max - min) * 100) + '%');
       g && g.style.setProperty('--g', (10 + (w - min) / (max - min) * 60) + '%');
-      if (btn) btn.href = c.book + encodeURIComponent(c.names[String(k.base.w)] || '');
+      if (btn) btn.href = c.book + encodeURIComponent(c.names[String(k.base.w)] || '') + (k.extra ? '&weeks=' + w : '');
     }
     r.addEventListener('input', upd); upd();
   });

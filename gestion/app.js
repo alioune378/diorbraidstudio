@@ -325,7 +325,7 @@
     }
     if (act === 'receipt') {
       var r0 = a.receipt, sv0 = svcVar(a.service, a.variation);
-      var price0 = a.price_confirmed != null ? a.price_confirmed : (sv0 && sv0.price_cad != null ? sv0.price_cad : '');
+      var price0 = a.price_confirmed != null ? a.price_confirmed : (sv0 && sv0.price_cad != null ? sv0.price_cad : (a.price_est != null ? a.price_est : ''));
       var lines0 = r0 ? r0.lines : [{ label: (a.service_name || '') + (a.variation ? ' — ' + a.variation : '') + ((a.addons || []).length ? ' (' + a.addons.join(', ') + ')' : ''), amount: price0 }];
       var dep0 = r0 ? r0.deposit : (price0 === '' ? 30 : Math.min(30, +price0));
       var lineHtml = function (l) { return '<div class="rline"><input name="ll" value="' + esc(l.label) + '" placeholder="Description"><input name="la" type="number" step="0.01" inputmode="decimal" value="' + esc(l.amount) + '" placeholder="$"><button type="button" class="ghost sm" data-del-line aria-label="Retirer">×</button></div>'; };
@@ -370,7 +370,7 @@
       return;
     }
     if (act === 'confirm' || act === 'reschedule' || act === 'propose') {
-      var dv = a.duration || svcDur(a.service, a.variation) || '', sv = svcVar(a.service, a.variation), pv = a.price_confirmed != null ? a.price_confirmed : (sv && sv.price_cad != null ? sv.price_cad : '');
+      var dv = a.duration || svcDur(a.service, a.variation) || '', sv = svcVar(a.service, a.variation), pv = a.price_confirmed != null ? a.price_confirmed : (sv && sv.price_cad != null ? sv.price_cad : (a.price_est != null ? a.price_est : ''));
       dialog('<h2>' + (act === 'confirm' ? 'Confirmer' : act === 'propose' ? 'Proposer un autre horaire' : 'Déplacer') + ' — ' + esc(a.name) + '</h2><p class="small">' + esc(a.service_name) + (a.time_pref ? ' · souhait : ' + esc(a.time_pref) : '') + '</p>' +
         '<label>Date<input type="date" name="date" required value="' + (a.date || '') + '"></label><label>Heure<input type="time" name="time" required value="' + (a.time || '') + '"></label>' +
         '<label>Durée réelle (minutes)<input type="number" name="duration" min="15" max="720" step="15" required value="' + dv + '" placeholder="ex. 240"></label>' +

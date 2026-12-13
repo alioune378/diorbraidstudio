@@ -248,7 +248,8 @@
     "still_sending": "Envoi en cours… merci de garder cette page ouverte.",
     "status_sent": "Demande envoyée — en attente de confirmation",
     "ref_short": "N° de demande",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "weeks_q": "Depuis combien de semaines date votre dernier retie ?"
   },
   "en": {
     "lang_name": "English",
@@ -499,6 +500,7 @@
     "still_sending": "Still sending… please keep this page open.",
     "status_sent": "Request sent — awaiting confirmation",
     "ref_short": "Request number",
-    "retry": "Try again"
+    "retry": "Try again",
+    "weeks_q": "How many weeks since your last retie?"
   }
 }

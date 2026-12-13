@@ -239,36 +239,26 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Retie — 10 semaines",
-      "en": "Retie — 10 weeks"
+      "fr": "Retie — plus de 8 semaines",
+      "en": "Retie — more than 8 weeks"
      },
-     "price_cad": 240,
-     "duration_min": 330,
+     "price_cad": 220,
+     "duration_min": 315,
      "kind": "retie",
-     "weeks": 10
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Retie — 12 semaines",
-      "en": "Retie — 12 weeks"
-     },
-     "price_cad": 280,
-     "duration_min": 360,
-     "kind": "retie",
-     "weeks": 12
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Retie — plus de 12 semaines",
-      "en": "Retie — more than 12 weeks"
-     },
-     "price_cad": 300,
-     "duration_min": 360,
-     "kind": "retie",
-     "weeks": 13,
-     "from": true
+     "weeks": 9,
+     "from": true,
+     "per_week": {
+      "after": 8,
+      "price": 200,
+      "step": 20,
+      "dur": 300,
+      "dur_step": 15,
+      "max": 16,
+      "label": {
+       "fr": "Retie — {n} semaines",
+       "en": "Retie — {n} weeks"
+      }
+     }
     }
    ],
    "duration_min": null,
