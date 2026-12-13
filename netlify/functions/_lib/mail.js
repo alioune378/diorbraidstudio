@@ -65,9 +65,10 @@ function compose(kind, a, extra) {
   const price = a.price_confirmed != null && ['confirmed', 'rescheduled', 'proposed'].includes(kind) ? (lang === 'en' ? '\nConfirmed price: ' : '\nTarif confirmé : ') + money(a.price_confirmed) : '';
   const word = a.client_message && kind !== 'message' && kind !== 'reminder' && kind !== 'received' ? '\n\n' + L.word + ' : ' + a.client_message : '';
   const trust = kind === 'received' ? '\n\n' + fill(L.trust, a) : '';
-  const dep = ['confirmed', 'rescheduled'].includes(kind) && deposit() ? '\n' + L.dep_label + ' : ' + fill(L.dep_value, a) + ' (' + L.dep_ref + ' : ' + (a.ref || a.name) + ')' : '';
-  const addrT = ['confirmed', 'rescheduled', 'reminder'].includes(kind) && address() ? '\n' + L.addr_label + ' : ' + address() : '';
-  const bal = ['confirmed', 'rescheduled'].includes(kind) ? '\n' + L.bal_label + ' : ' + L.bal_value : '';
+  const dep = ['confirmed', 'rescheduled'].includes(kind) && deposit() ? '\n' + L.dep_label + (lang === 'en' ? ': ' : ' : ') + fill(L.dep_value, a) + ' (' + L.dep_ref + (lang === 'en' ? ': ' : ' : ') + (a.ref || a.name) + ')' : '';
+  const sep = lang === 'en' ? ': ' : ' : ';
+  const addrT = ['confirmed', 'rescheduled', 'reminder'].includes(kind) && address() ? '\n' + L.addr_label + sep + address() : '';
+  const bal = ['confirmed', 'rescheduled'].includes(kind) ? '\n' + L.bal_label + sep + L.bal_value : '';
   return { subject: L[kind][0] + ' — Dior Braid Studio', text: `${body}${word}${addrT}${ref}${price}${dep}${bal}${policy}${trust}\n\n${B.phone}\n${L.sign}` };
 }
 
