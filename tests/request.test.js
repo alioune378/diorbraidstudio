@@ -39,7 +39,7 @@ let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; console.log('  ✓
   const list = JSON.parse(r.body);
   const arr = list.appointments || list.items || list;
   ok(r.statusCode === 200 && JSON.stringify(arr).includes(id), 'the request appears in the owner dashboard list');
-  process.env.RESEND_API_KEY = 'test'; process.env.OWNER_EMAIL = 'diorbraidstudio@gmail.com'; process.env.MAIL_FROM = 'Dior Braid Studio <rendezvous@diorbraidstudio.com>';
+  process.env.RESEND_API_KEY = 'test'; process.env.STUDIO_ADDRESS = '1 Rue Test, Laval, QC'; process.env.OWNER_EMAIL = 'diorbraidstudio@gmail.com'; process.env.MAIL_FROM = 'Dior Braid Studio <rendezvous@diorbraidstudio.com>';
   const sent = []; global.fetch = async (u, o) => { sent.push(JSON.parse(o.body)); return { ok: true }; };
   const asOwner = { clientContext: { user: { email: 'dior@example.com' } } };
   const withEmail = Object.assign({}, base, { request_key: 'iiiiiiiiiiiiiiii9', phone: '', email: 'client@example.com' }, other(5, 1));
@@ -64,7 +64,7 @@ let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; console.log('  ✓
   const form = o => ({ httpMethod: 'POST', body: new URLSearchParams(Object.assign({ id: id2, t: tok }, o)).toString() });
   r = await action(form({ do: 'confirm', date: w2.date, time: w2.time, duration: '240', price: '120', message: 'Venez avec les cheveux lavés.' }));
   const conf = sent.find(s => s.to[0] === 'client2@example.com');
-  ok(r.statusCode === 200 && /Rendez-vous confirmé/.test(r.body) && conf && /confirmé/.test(conf.subject) && conf.html.includes('120') && conf.html.includes('Interac') && conf.html.includes('cheveux lavés'), 'Confirm from the e-mail link: client gets the branded confirmation with price, deposit instructions and Dior’s note');
+  ok(r.statusCode === 200 && /Rendez-vous confirmé/.test(r.body) && conf && /confirmé/.test(conf.subject) && conf.html.includes('120') && conf.html.includes('Interac') && conf.html.includes('cheveux lavés') && conf.html.includes('1 Rue Test') && /comptant/.test(conf.html) && /comptant/.test(conf.text), 'Confirm from the e-mail link: client gets the branded confirmation with address, price, deposit, cash balance and Dior’s note');
   const w3 = Object.assign({}, base, { request_key: 'kkkkkkkkkkkkkkkk11', phone: '438 555 0505', email: 'client3@example.com', lang: 'fr' }, other(7, 1));
   const id3 = JSON.parse((await post(w3)).body).id; sent.length = 0;
   r = await action({ httpMethod: 'POST', body: new URLSearchParams({ id: id3, t: sign.token(id3), do: 'decline', message: 'Je suis complète cette semaine, mais disponible la semaine prochaine.' }).toString() });
@@ -75,7 +75,7 @@ let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; console.log('  ✓
   const rec = sent.length; sent.length = 0;
   await post(Object.assign({}, base, { request_key: 'llllllllllllllll12', phone: '438 555 0606', email: 'client4@example.com', lang: 'fr' }, other(8, 1)));
   const got = sent.find(s => s.to[0] === 'client4@example.com');
-  ok(got && got.html.includes('rendezvous@diorbraidstudio.com') && got.html.includes('438'), '“Request received” e-mail tells the client which address and number Dior will reply from');
+  ok(got && got.html.includes('rendezvous@diorbraidstudio.com') && got.html.includes('438') && !got.html.includes('1 Rue Test'), '“Request received” e-mail says where Dior will reply from, and never shows the studio address before confirmation');
   r = await owner({ httpMethod: 'GET', queryStringParameters: { action: 'list' } }, {});
   ok(r.statusCode === 401, 'dashboard refuses visitors who are not logged in');
   console.log(pass + ' backend checks passed');
