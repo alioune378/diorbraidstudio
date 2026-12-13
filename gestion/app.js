@@ -138,7 +138,7 @@
   function dayLabel(ds) { var t = today(); return ds === t ? 'Aujourd’hui' : ds === addDays(t, 1) ? 'Demain' : ds === addDays(t, -1) ? 'Hier' : fmtDate(ds, true); }
   function renderAppts() {
     var nk = nowKey(), conf = DATA.appointments.filter(function (a) { return a.status === 'confirmed' && a.date && a.time; });
-    var up = conf.filter(function (a) { return endKey(a) > nk; }).sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); });
+    var up = DATA.appointments.filter(function (a) { return (a.status === 'confirmed' || a.status === 'pending' || a.status === 'proposed') && a.date && a.time && endKey(a) > nk; }).sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); });
     var past = conf.filter(function (a) { return endKey(a) <= nk; }).sort(function (x, y) { return (y.date + y.time).localeCompare(x.date + x.time); }).slice(0, 40);
     d.getElementById('c-appts').textContent = up.length;
     function grp(list, pastMode) {
@@ -146,7 +146,7 @@
       list.forEach(function (a) { if (a.date !== last) { h += '<div class="daygrp">' + dayLabel(a.date) + '</div>'; last = a.date; } h += pastMode ? pastCard(a) : apptCard(a); });
       return h;
     }
-    d.getElementById('appt-list').innerHTML = up.length ? grp(up) : '<p class="empty">Aucun rendez-vous confirmé à venir.</p>';
+    d.getElementById('appt-list').innerHTML = up.length ? grp(up) : '<p class="empty">Aucun rendez-vous à venir.</p>';
     d.getElementById('past-list').innerHTML = past.length ? grp(past, true) : '<p class="empty">Aucun rendez-vous passé.</p>';
   }
   function pastCard(a) {
