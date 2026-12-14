@@ -210,7 +210,7 @@
       "fr": "Retie — 4 semaines",
       "en": "Retie — 4 weeks"
      },
-     "price_cad": 130,
+     "price_cad": 140,
      "duration_min": 240,
      "kind": "retie",
      "weeks": 4,
@@ -309,76 +309,61 @@
    "id": "braids",
    "status": "READY",
    "name": {
-    "fr": "Knotless & twists",
-    "en": "Knotless & twists"
+    "fr": "Knotless braids",
+    "en": "Knotless braids"
    },
    "description": {
-    "fr": "Knotless braids et twists, de large à extra small : plus la tresse est fine, plus le travail est minutieux.",
-    "en": "Knotless braids and twists, from large to extra small: the finer the braid, the more detailed the work."
+    "fr": "Knotless braids, du jumbo à l’extra small : plus la tresse est fine, plus le travail est minutieux.",
+    "en": "Knotless braids, from jumbo to extra small: the finer the braid, the more detailed the work."
    },
    "image": "/assets/work/knotless-stitch-front-l.webp",
    "variations": [
     {
      "status": "READY",
      "name": {
-      "fr": "Large — knotless ou twist",
-      "en": "Large — knotless or twist"
+      "fr": "Knotless jumbo",
+      "en": "Jumbo knotless"
      },
-     "price_cad": 90,
-     "duration_min": null,
-     "scale": 1
+     "price_cad": 80,
+     "duration_min": null
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Large medium — knotless ou twist",
-      "en": "Large medium — knotless or twist"
-     },
-     "price_cad": 100,
-     "duration_min": 180,
-     "scale": 2
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Medium — knotless ou twist",
-      "en": "Medium — knotless or twist"
+      "fr": "Knotless medium",
+      "en": "Medium knotless"
      },
      "price_cad": 100,
      "duration_min": 240,
-     "scale": 3,
      "image": "/assets/styles/knotless-medium-l.webp"
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Small medium — knotless ou twist",
-      "en": "Small medium — knotless or twist"
+      "fr": "Knotless small medium",
+      "en": "Small medium knotless"
      },
-     "price_cad": 120,
+     "price_cad": 140,
      "duration_min": 300,
-     "scale": 4,
      "image": "/assets/styles/knotless-small-medium-l.webp"
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Small — knotless ou twist",
-      "en": "Small — knotless or twist"
+      "fr": "Knotless small",
+      "en": "Small knotless"
      },
-     "price_cad": 150,
-     "duration_min": 330,
-     "scale": 5
+     "price_cad": 160,
+     "duration_min": 330
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Extra small — knotless ou twist",
-      "en": "Extra small — knotless or twist"
+      "fr": "Knotless extra small",
+      "en": "Extra small knotless"
      },
      "price_cad": 200,
-     "duration_min": 390,
-     "scale": 6
+     "duration_min": 390
     }
    ],
    "duration_min": null,
@@ -447,7 +432,7 @@
       "fr": "Small medium knotless braids",
       "en": "Small medium knotless braids"
      },
-     "variation": "Small medium — knotless ou twist"
+     "variation": "Knotless small medium"
     },
     {
      "image": "/assets/styles/knotless-medium-l.webp",
@@ -456,7 +441,7 @@
       "fr": "Medium knotless braids",
       "en": "Medium knotless braids"
      },
-     "variation": "Medium — knotless ou twist"
+     "variation": "Knotless medium"
     },
     {
      "image": "/assets/styles/knotless-boho-l.webp",
@@ -669,8 +654,7 @@
       "en": "Fulani jumbo"
      },
      "price_cad": 80,
-     "duration_min": 150,
-     "scale": 1
+     "duration_min": 150
     },
     {
      "status": "READY",
@@ -679,8 +663,26 @@
       "en": "Fulani medium"
      },
      "price_cad": 100,
-     "duration_min": 210,
-     "scale": 3
+     "duration_min": 210
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small Fulani",
+      "en": "Small Fulani"
+     },
+     "price_cad": 150,
+     "duration_min": 300,
+     "image": "/assets/styles/fulani-small-l.webp"
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Fulani extra small",
+      "en": "Fulani extra small"
+     },
+     "price_cad": 200,
+     "duration_min": null
     },
     {
      "status": "READY",
@@ -690,42 +692,7 @@
      },
      "price_cad": 100,
      "duration_min": null,
-     "group": {
-      "fr": "Style",
-      "en": "Style"
-     },
      "image": "/assets/styles/fulani-bob-l.webp"
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Fulani small medium",
-      "en": "Fulani small medium"
-     },
-     "price_cad": 120,
-     "duration_min": 270,
-     "scale": 4
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Small Fulani",
-      "en": "Small Fulani"
-     },
-     "price_cad": 120,
-     "duration_min": 300,
-     "scale": 5,
-     "image": "/assets/styles/fulani-small-l.webp"
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Fulani extra small",
-      "en": "Fulani extra small"
-     },
-     "price_cad": 150,
-     "duration_min": null,
-     "scale": 6
     }
    ],
    "duration_min": null,
@@ -812,39 +779,66 @@
     "en": "Twists"
    },
    "description": {
-    "fr": "Marley, Passion et Senegalese twists, pour un rendu souple et naturel.",
-    "en": "Marley, Passion and Senegalese twists, for a soft, natural finish."
+    "fr": "Senegalese twists, du jumbo à l’extra small, pour un rendu souple et naturel.",
+    "en": "Senegalese twists, from jumbo to extra small, for a soft, natural finish."
    },
    "image": "/assets/work/twists-ombre-q-l.webp",
    "variations": [
     {
      "status": "READY",
      "name": {
-      "fr": "Marley twist (medium)",
-      "en": "Marley twist (medium)"
+      "fr": "Jumbo Senegalese twist",
+      "en": "Jumbo Senegalese twist"
      },
-     "price_cad": 100,
+     "price_cad": 90,
      "duration_min": null
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Passion twist (medium)",
-      "en": "Passion twist (medium)"
+      "fr": "Large medium Senegalese twist",
+      "en": "Large medium Senegalese twist"
      },
-     "price_cad": 100,
+     "price_cad": 110,
      "duration_min": null,
-     "image": "/assets/styles/passion-twist-medium-l.webp"
+     "image": "/assets/styles/senegalese-twist-l.webp"
     },
     {
      "status": "READY",
      "name": {
-      "fr": "Senegalese twist",
-      "en": "Senegalese twist"
+      "fr": "Medium Senegalese twist",
+      "en": "Medium Senegalese twist"
      },
-     "price_cad": null,
+     "price_cad": 120,
      "duration_min": null,
-     "image": "/assets/styles/senegalese-twist-l.webp"
+     "image": "/assets/styles/senegalese-twist-2-l.webp"
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small medium Senegalese twist",
+      "en": "Small medium Senegalese twist"
+     },
+     "price_cad": 140,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Small Senegalese twist",
+      "en": "Small Senegalese twist"
+     },
+     "price_cad": 160,
+     "duration_min": null
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Extra small Senegalese twist",
+      "en": "Extra small Senegalese twist"
+     },
+     "price_cad": 200,
+     "duration_min": null
     }
    ],
    "duration_min": null,
@@ -896,7 +890,7 @@
      "price_cad": 20
     }
    ],
-   "sizes": true,
+   "sizes": false,
    "lengths": true,
    "layout": "list",
    "no_extensions": true,
@@ -909,16 +903,7 @@
       "fr": "Large medium Senegalese twist",
       "en": "Large medium Senegalese twist"
      },
-     "variation": "Senegalese twist"
-    },
-    {
-     "image": "/assets/styles/passion-twist-medium-l.webp",
-     "thumb": "/assets/styles/passion-twist-medium-s.webp",
-     "caption": {
-      "fr": "Passion twist medium",
-      "en": "Medium passion twist"
-     },
-     "variation": "Passion twist (medium)"
+     "variation": "Large medium Senegalese twist"
     },
     {
      "image": "/assets/styles/senegalese-twist-2-l.webp",
@@ -927,7 +912,7 @@
       "fr": "Senegalese twist",
       "en": "Senegalese twist"
      },
-     "variation": "Senegalese twist"
+     "variation": "Medium Senegalese twist"
     }
    ]
   },
@@ -935,41 +920,15 @@
    "id": "fauxlocs",
    "status": "READY",
    "name": {
-    "fr": "Jumbo, soft & butterfly locs",
-    "en": "Jumbo, soft & butterfly locs"
+    "fr": "Soft locs & butterfly locs",
+    "en": "Soft locs & butterfly locs"
    },
    "description": {
-    "fr": "Jumbo braids, soft locs et butterfly locs : du volume, de la légèreté et du style.",
-    "en": "Jumbo braids, soft locs and butterfly locs: volume, lightness and style."
+    "fr": "Soft locs et butterfly locs : du volume, de la légèreté et du style.",
+    "en": "Soft locs and butterfly locs: volume, lightness and style."
    },
    "image": "/assets/styles/butterfly-locs-l.webp",
    "variations": [
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Knotless jumbo braid",
-      "en": "Knotless jumbo braid"
-     },
-     "price_cad": 90,
-     "duration_min": null,
-     "group": {
-      "fr": "Jumbo",
-      "en": "Jumbo"
-     }
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Jumbo twist",
-      "en": "Jumbo twist"
-     },
-     "price_cad": 90,
-     "duration_min": null,
-     "group": {
-      "fr": "Jumbo",
-      "en": "Jumbo"
-     }
-    },
     {
      "status": "READY",
      "name": {
@@ -977,12 +936,7 @@
       "en": "Soft locs — large medium"
      },
      "price_cad": 100,
-     "duration_min": null,
-     "scale": 2,
-     "group": {
-      "fr": "Soft locs",
-      "en": "Soft locs"
-     }
+     "duration_min": null
     },
     {
      "status": "READY",
@@ -992,11 +946,6 @@
      },
      "price_cad": 100,
      "duration_min": null,
-     "scale": 3,
-     "group": {
-      "fr": "Soft locs",
-      "en": "Soft locs"
-     },
      "image": "/assets/styles/soft-locs-l.webp"
     },
     {
@@ -1005,13 +954,8 @@
       "fr": "Soft locs — small medium",
       "en": "Soft locs — small medium"
      },
-     "price_cad": 280,
-     "duration_min": null,
-     "scale": 4,
-     "group": {
-      "fr": "Soft locs",
-      "en": "Soft locs"
-     }
+     "price_cad": 130,
+     "duration_min": null
     },
     {
      "status": "READY",
@@ -1019,13 +963,8 @@
       "fr": "Soft locs — small",
       "en": "Soft locs — small"
      },
-     "price_cad": 320,
-     "duration_min": null,
-     "scale": 5,
-     "group": {
-      "fr": "Soft locs",
-      "en": "Soft locs"
-     }
+     "price_cad": 160,
+     "duration_min": null
     },
     {
      "status": "READY",
@@ -1034,12 +973,7 @@
       "en": "Butterfly locs — large medium"
      },
      "price_cad": 100,
-     "duration_min": null,
-     "scale": 2,
-     "group": {
-      "fr": "Butterfly locs",
-      "en": "Butterfly locs"
-     }
+     "duration_min": null
     },
     {
      "status": "READY",
@@ -1047,13 +981,8 @@
       "fr": "Butterfly locs — medium",
       "en": "Butterfly locs — medium"
      },
-     "price_cad": 100,
+     "price_cad": 120,
      "duration_min": null,
-     "scale": 3,
-     "group": {
-      "fr": "Butterfly locs",
-      "en": "Butterfly locs"
-     },
      "image": "/assets/styles/butterfly-locs-l.webp"
     }
    ],
@@ -1966,21 +1895,6 @@
     "alt": {
      "fr": "Knotless boho braids — exemple de style",
      "en": "Knotless boho braids — style example"
-    }
-   },
-   {
-    "status": "READY",
-    "inspiration": true,
-    "image": "/assets/styles/passion-twist-medium-l.webp",
-    "thumb": "/assets/styles/passion-twist-medium-s.webp",
-    "category": "twists",
-    "caption": {
-     "fr": "Passion twist medium",
-     "en": "Medium passion twist"
-    },
-    "alt": {
-     "fr": "Passion twist medium — exemple de style",
-     "en": "Medium passion twist — style example"
     }
    },
    {
