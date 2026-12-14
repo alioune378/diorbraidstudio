@@ -325,7 +325,7 @@
       "en": "Jumbo knotless"
      },
      "price_cad": 80,
-     "duration_min": null
+     "duration_min": 120
     },
     {
      "status": "READY",
@@ -682,7 +682,7 @@
       "en": "Fulani extra small"
      },
      "price_cad": 200,
-     "duration_min": null
+     "duration_min": 360
     },
     {
      "status": "READY",
@@ -691,7 +691,7 @@
       "en": "Fulani bob"
      },
      "price_cad": 100,
-     "duration_min": null,
+     "duration_min": 180,
      "image": "/assets/styles/fulani-bob-l.webp"
     }
    ],
@@ -791,7 +791,7 @@
       "en": "Jumbo Senegalese twist"
      },
      "price_cad": 90,
-     "duration_min": null
+     "duration_min": 120
     },
     {
      "status": "READY",
@@ -800,7 +800,7 @@
       "en": "Large medium Senegalese twist"
      },
      "price_cad": 110,
-     "duration_min": null,
+     "duration_min": 180,
      "image": "/assets/styles/senegalese-twist-l.webp"
     },
     {
@@ -810,7 +810,7 @@
       "en": "Medium Senegalese twist"
      },
      "price_cad": 120,
-     "duration_min": null,
+     "duration_min": 240,
      "image": "/assets/styles/senegalese-twist-2-l.webp"
     },
     {
@@ -820,7 +820,7 @@
       "en": "Small medium Senegalese twist"
      },
      "price_cad": 140,
-     "duration_min": null
+     "duration_min": 270
     },
     {
      "status": "READY",
@@ -829,7 +829,7 @@
       "en": "Small Senegalese twist"
      },
      "price_cad": 160,
-     "duration_min": null
+     "duration_min": 300
     },
     {
      "status": "READY",
@@ -838,7 +838,7 @@
       "en": "Extra small Senegalese twist"
      },
      "price_cad": 200,
-     "duration_min": null
+     "duration_min": 390
     }
    ],
    "duration_min": null,
