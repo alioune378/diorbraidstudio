@@ -401,10 +401,18 @@
     {
      "status": "READY",
      "name": {
+      "fr": "Longueur bas du dos (taille)",
+      "en": "Waist length"
+     },
+     "price_cad": 30
+    },
+    {
+     "status": "READY",
+     "name": {
       "fr": "Butt length / longueur fesses",
       "en": "Butt length"
      },
-     "price_cad": 40
+     "price_cad": 50
     },
     {
      "status": "READY",
@@ -876,10 +884,18 @@
     {
      "status": "READY",
      "name": {
+      "fr": "Longueur bas du dos (taille)",
+      "en": "Waist length"
+     },
+     "price_cad": 30
+    },
+    {
+     "status": "READY",
+     "name": {
       "fr": "Butt length / longueur fesses",
       "en": "Butt length"
      },
-     "price_cad": 40
+     "price_cad": 50
     },
     {
      "status": "READY",
