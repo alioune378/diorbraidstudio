@@ -282,6 +282,14 @@
      },
      "price_cad": 60,
      "duration_min": 55
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "500 locs et plus",
+      "en": "500 locs or more"
+     },
+     "price_cad": 30
     }
    ],
    "sizes": false,
