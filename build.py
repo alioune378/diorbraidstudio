@@ -607,13 +607,15 @@ def essentials(l, svc=None):
 
 
 def svc_video(s, l):
-    v = s.get("video")
-    if not v or not v.get("src"):
+    vids = [v for v in ([s.get("video")] + list(s.get("videos") or [])) if v and v.get("src")]
+    if not vids:
         return ""
     k = "En vidéo" if l == "fr" else "On video"
+    tags = "".join(f'<video src="{e(v["src"])}" poster="{e(v.get("poster", ""))}" controls playsinline muted preload="none" '
+                   f'aria-label="{e(tr(v.get("title"), l) or k)}" '
+                   f'style="display:block;width:100%;max-width:360px;aspect-ratio:9/16;border-radius:22px;background:#2B1810;box-shadow:0 18px 40px -22px rgba(43,24,16,.55)"></video>' for v in vids)
     return (f'<div class="rv" style="margin-top:28px"><span class="k">{k}</span>'
-            f'<video src="{e(v["src"])}" poster="{e(v.get("poster", ""))}" controls playsinline muted preload="none" '
-            f'style="display:block;margin-top:12px;width:100%;max-width:360px;aspect-ratio:9/16;border-radius:22px;background:#2B1810;box-shadow:0 18px 40px -22px rgba(43,24,16,.55)"></video></div>')
+            f'<div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:12px">{tags}</div></div>')
 
 
 def page_service(s, l):

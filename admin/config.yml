@@ -859,6 +859,68 @@
          "required": false
         },
         {
+         "label": "Vidéo",
+         "name": "video",
+         "widget": "object",
+         "required": false,
+         "collapsed": true,
+         "fields": [
+          {
+           "label": "Fichier vidéo (MP4)",
+           "name": "src",
+           "widget": "file",
+           "required": false
+          },
+          {
+           "label": "Image d’aperçu",
+           "name": "poster",
+           "widget": "image",
+           "required": false
+          }
+         ]
+        },
+        {
+         "label": "Autres vidéos",
+         "name": "videos",
+         "widget": "list",
+         "required": false,
+         "summary": "{{fields.title.fr}}",
+         "fields": [
+          {
+           "label": "Fichier vidéo (MP4)",
+           "name": "src",
+           "widget": "file",
+           "required": false
+          },
+          {
+           "label": "Image d’aperçu",
+           "name": "poster",
+           "widget": "image",
+           "required": false
+          },
+          {
+           "label": "Titre",
+           "name": "title",
+           "widget": "object",
+           "required": false,
+           "fields": [
+            {
+             "label": "Français",
+             "name": "fr",
+             "widget": "string",
+             "required": false
+            },
+            {
+             "label": "English",
+             "name": "en",
+             "widget": "string",
+             "required": false
+            }
+           ]
+          }
+         ]
+        },
+        {
          "label": "Retie : prix par semaine supplémentaire",
          "name": "retie_extra_week",
          "widget": "number",

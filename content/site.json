@@ -311,7 +311,17 @@
     "src": "/assets/video/microlocs.mp4",
     "poster": "/assets/video/microlocs-poster.webp"
    },
-   "retie_extra_from": 8
+   "retie_extra_from": 8,
+   "videos": [
+    {
+     "src": "/assets/video/microlocs-retie.mp4",
+     "poster": "/assets/video/microlocs-retie-poster.webp",
+     "title": {
+      "fr": "Journée de resserrage",
+      "en": "Retie day"
+     }
+    }
+   ]
   },
   {
    "id": "braids",
@@ -468,7 +478,15 @@
      },
      "variation": null
     }
-   ]
+   ],
+   "video": {
+    "src": "/assets/video/boho-braids.mp4",
+    "poster": "/assets/video/boho-braids-poster.webp",
+    "title": {
+     "fr": "Boho braids cuivrées",
+     "en": "Copper boho braids"
+    }
+   }
   },
   {
    "id": "cornrows",
@@ -1684,6 +1702,51 @@
    {
     "status": "READY",
     "inspiration": false,
+    "image": "/assets/work/microlocs-retie-roots-l.webp",
+    "thumb": "/assets/work/microlocs-retie-roots-s.webp",
+    "category": "locs",
+    "caption": {
+     "fr": "Resserrage, racines nettes",
+     "en": "Retie with clean roots"
+    },
+    "alt": {
+     "fr": "Resserrage, racines nettes — réalisation de Dior",
+     "en": "Retie with clean roots — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/microlocs-retie-back-l.webp",
+    "thumb": "/assets/work/microlocs-retie-back-s.webp",
+    "category": "locs",
+    "caption": {
+     "fr": "Microlocs fraîchement resserrées",
+     "en": "Freshly retied microlocs"
+    },
+    "alt": {
+     "fr": "Microlocs fraîchement resserrées — réalisation de Dior",
+     "en": "Freshly retied microlocs — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/microlocs-curly-highlights-l.webp",
+    "thumb": "/assets/work/microlocs-curly-highlights-s.webp",
+    "category": "locs",
+    "caption": {
+     "fr": "Microlocs bouclées avec reflets",
+     "en": "Curly microlocs with highlights"
+    },
+    "alt": {
+     "fr": "Microlocs bouclées avec reflets — réalisation de Dior",
+     "en": "Curly microlocs with highlights — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
     "image": "/assets/styles/dior-boho-fulani-l.webp",
     "thumb": "/assets/styles/dior-boho-fulani-s.webp",
     "category": "fulani",
@@ -1724,6 +1787,36 @@
     "alt": {
      "fr": "Knotless longues, devant en stitch — réalisation de Dior",
      "en": "Long knotless with stitch front — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/boho-braids-copper-side-l.webp",
+    "thumb": "/assets/work/boho-braids-copper-side-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Boho braids cuivrées",
+     "en": "Copper boho braids"
+    },
+    "alt": {
+     "fr": "Boho braids cuivrées — réalisation de Dior",
+     "en": "Copper boho braids — styled by Dior"
+    }
+   },
+   {
+    "status": "READY",
+    "inspiration": false,
+    "image": "/assets/work/boho-braids-copper-back-l.webp",
+    "thumb": "/assets/work/boho-braids-copper-back-s.webp",
+    "category": "braids",
+    "caption": {
+     "fr": "Boho braids cuivrées, vue de dos",
+     "en": "Copper boho braids, back view"
+    },
+    "alt": {
+     "fr": "Boho braids cuivrées, vue de dos — réalisation de Dior",
+     "en": "Copper boho braids, back view — styled by Dior"
     }
    },
    {
