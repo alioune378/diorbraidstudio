@@ -466,7 +466,7 @@ def page_ml(pid):
         F = ml_vals(l)
         fact = F["p4"] if pid == "retie" else F["inst"]
         first = vs[0] if pid == "retie" else kinds(s, "install")[0]
-        facts = f'<dl class="facts lite"><div>{TAG}<span><dt>{e(x["price"])}</dt><dd>{e(T[l]["from"] + " " + fact)}</dd></span></div><div>{HOUR}<span><dt>{e(x["duration"])}</dt><dd>{e((T[l]["from"] + " ") if pid == "retie" else "")}{e(dur(first["duration_min"], l) if pid == "retie" else ("1 à 2 jours" if l == "fr" else "1 to 2 days"))}</dd></span></div></dl>'
+        facts = f'<dl class="facts lite"><div>{TAG}<span><dt>{e(x["price"])}</dt><dd>{e(T[l]["from"] + " " + fact)}</dd></span></div><div>{HOUR}<span><dt>{e(x["duration"])}</dt><dd>{e(dur(first["duration_min"], l) if pid == "retie" else ("1 à 2 jours" if l == "fr" else "1 to 2 days"))}</dd></span></div></dl>'
         cta = f'<div class="hero-cta"><a class="btn" href="{bk_need(l, need)}">{e(c["cta"])} {ARR}</a><a class="more" href="{url("prices", l)}#locs">{e(PM[l]["see_menu"])} {GO}</a></div>'
         vid = dict(s, video=None, videos=[(s.get("videos") or [None])[0]]) if pid == "retie" else None
         return phero(l, c["k"], c["title"], c["sub"], c["intro"], facts + cta, f'<div class="arch">{img_tag(ML[pid]["image"], c["name"], l=l, lazy=False)}</div>') + f"""
