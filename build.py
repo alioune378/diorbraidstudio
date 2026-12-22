@@ -422,7 +422,7 @@ def bk_need(l, need):
 
 def ml_transfer(l, cls="marble"):
     c = ML["home"][l]
-    return f"""<div class="ml-tr rv"><div><h3>{e(c['tr_t'])}</h3><p>{e(ml_fmt(c['tr_d'], l))}</p></div><a class="btn ghost" href="{bk_need(l, 'transfer')}">{e(c['tr_b'])} {ARR}</a></div>"""
+    return f"""<div class="ml-tr rv"><div><h3>{e(c['tr_t'])}</h3><p>{e(ml_fmt(c['tr_d'], l))}</p></div><a class="btn ghost" href="{bk_need(l, 'retie')}">{e(c['tr_b'])} {ARR}</a></div>"""
 
 
 def ml_home(l):
@@ -657,7 +657,7 @@ def svc_payload(l):
         ps = [v.get("price_cad") for v in s.get("variations", []) if v.get("status", "READY") == "READY" and v.get("price_cad") not in (None, "") and "onsultation" not in v["name"]["fr"]]
         out.append({"from_txt": (t(l, "from") + " " + money(min(ps), l)) if ps else "", "id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
                     "sizes": s.get("sizes", True), "lengths": s.get("lengths", True),
-                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from")), "img": (v.get("image") or "").replace("-l.webp", "-s.webp")}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {}), **({"need": "transfer" if v.get("transfer") else v["kind"], "weeks": v.get("weeks")} if v.get("kind") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
+                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from")), "img": (v.get("image") or "").replace("-l.webp", "-s.webp")}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {}), **({"need": v["kind"], "weeks": v.get("weeks")} if v.get("kind") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
                     "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad"), "label": addon_label(a, l)} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
 
@@ -843,7 +843,7 @@ def page_booking(l):
         return f"""<label{' class="ml-pick"' if need else ''}><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"{f' data-need="{need}"' if need else ''}><span class="sl"><b>{e(label or s['name'])}</b><i>{e(price or s.get('from_txt') or '')}</i><span class="tick">{TICK}</span></span></label>"""
     MB, F = ML["booking"][l], ml_vals(l)
     fr_ = t(l, "from") + " "
-    pick = "".join((tile(s, "retie", MB["retie"], fr_ + F["p4"]) + tile(s, "install", MB["install"], fr_ + F["inst"]) + tile(s, "transfer", MB["transfer"], "Consultation · " + F["cons"])) if s["id"] == "locs" else tile(s) for s in data)
+    pick = "".join((tile(s, "retie", MB["retie"], fr_ + F["p4"]) + tile(s, "install", MB["install"], fr_ + F["inst"])) if s["id"] == "locs" else tile(s) for s in data)
 
     def pills(name, keys, typ="radio"):
         return '<div class="pills">' + "".join(f'<label><input type="{typ}" name="{name}" value="{e(t(l, k))}"><span>{e(t(l, k))}</span></label>' for k in keys) + "</div>"
@@ -882,8 +882,8 @@ def page_booking(l):
 
   <div class="step" id="s2"><div class="step-h"><span class="medal">02</span><div><h2>{e(t(l, 'step_style'))}</h2><p>{e(t(l, 'style_step_sub'))}</p></div></div>
    <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><p class="hint" id="var-hint" hidden>{e(t(l, 'var_pick_hint'))}</p><div class="vtiles" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div>
-    <p class="hint need-note" id="need-retie" hidden>{e(ML["booking"][l]["first"])} <button type="button" id="need-switch">{e(ML["booking"][l]["first_link"])} ({e(ml_vals(l)["cons"])})</button></p>
-    <p class="hint need-note" id="need-transfer" hidden>{e(ML["booking"][l]["photo"])} <a href="#f-photo-name">{e(t(l, 'photo_choose'))} ↓</a></p>
+    <p class="hint need-note" id="need-retie" hidden>{e(ML["booking"][l]["retie_note"])}</p>
+    <p class="hint need-note" id="need-install" hidden>{e(ML["booking"][l]["first"])} <button type="button" id="need-switch">{e(ML["booking"][l]["first_link"])} ({e(ml_vals(l)["cons"])})</button></p>
     <div class="field" id="weeks-wrap" hidden><label for="f-weeks">{e(t(l, 'weeks_q'))}</label><select id="f-weeks" name="weeks"></select></div></div>
    <div class="grp" id="len-wrap"><span class="lab">{e(t(l, 'length_label'))}</span>{pills('length', ['len_short', 'len_medium', 'len_long', 'len_xlong'])}</div>
    <div class="grp" id="size-wrap"><span class="lab">{e(t(l, 'size_label'))}</span>{pills('size', ['size_small', 'size_medium', 'size_large'])}</div>
@@ -967,7 +967,7 @@ PM = {
            "noext": "Extensions non incluses", "from": "À partir de", "quote": "Sur devis", "book": "Réserver",
            "thick": "Plus grosses · plus rapide", "fine": "Plus fines · plus minutieux", "lines": "lignes", "line": "ligne",
            "j_steps": ["Consultation", "Installation", "Resserrage (retie)"],
-           "j_consult": "Obligatoire pour toute nouvelle cliente", "j_define": "Ensemble, on définit :",
+           "j_consult": "Obligatoire avant l’installation pour toute nouvelle cliente", "j_define": "Ensemble, on définit :",
            "size": "Taille", "length": "Longueur", "colors": "Couleurs", "technique": "Technique",
            "sizes": "Petites ou moyennes", "inch": "po", "techs": "Mini-torsades (micro twists) ou tresses",
            "colnames": ["Noir", "Brun", "Blond", "Bordeaux"],
@@ -987,7 +987,7 @@ PM = {
            "noext": "Extensions not included", "from": "From", "quote": "On quote", "book": "Book",
            "thick": "Bigger · quicker", "fine": "Finer · more detailed", "lines": "rows", "line": "row",
            "j_steps": ["Consultation", "Installation", "Upkeep (retie)"],
-           "j_consult": "Required for every new client", "j_define": "Together, we decide:",
+           "j_consult": "Required before installation for new clients", "j_define": "Together, we decide:",
            "size": "Size", "length": "Length", "colors": "Colours", "technique": "Technique",
            "sizes": "Small or medium", "inch": "in", "techs": "Micro twists or braids",
            "colnames": ["Black", "Brown", "Blonde", "Burgundy"],
@@ -1171,7 +1171,7 @@ def pm_journey(s, vs, l):
 <dl class="pm-def"><div><dt>{e(P['size'])}</dt><dd>{e(P['sizes'])}</dd></div><div><dt>{e(P['length'])}</dt><dd class="lens">{lens}</dd></div>
 <div><dt>{e(P['colors'])}</dt><dd class="sws">{sw}</dd></div><div><dt>{e(P['technique'])}</dt><dd>{e(P['techs'])}</dd></div></dl>
 <a class="btn small" href="{pm_book(s, c, l)}">{e(P['book'])} {ARR}</a>
-<p class="pm-mini"><a href="{bk_need(l, 'transfer')}">{e(ML['home'][l]['tr_t'])}</a></p></li>"""
+<p class="pm-mini"><a href="{bk_need(l, 'retie')}">{e(ML['home'][l]['tr_t'])}</a></p></li>"""
     step2 = ""
     if inst:
         boxes = "".join(f'<a class="pm-opt" href="{pm_book(s, v, l)}" data-q="{pm_q(s, v, l)}"><span>{e(P["no_ext"] if i == 0 else P["with_ext"])}</span>{pm_price(v, l)}<span class="pm-bk">{e(P["book"])} {GO}</span></a>' for i, v in enumerate(inst))

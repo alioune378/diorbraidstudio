@@ -5,16 +5,16 @@
          "retie_t": "Resserrage", "retie_d": "Repousse resserrée, racines nettes. Prix selon le temps écoulé depuis votre dernier resserrage.",
          "inst_t": "Installation", "inst_d": "Vos microlocs créées selon vos cheveux, avec ou sans extensions, après une consultation.",
          "more": "Voir le détail", "from": "Dès", "book_retie": "Réserver un resserrage", "book_inst": "Réserver une consultation",
-         "tr_t": "Microlocs posées ailleurs ? Bienvenue.", "tr_d": "Dior reprend l’entretien de microlocs installées par quelqu’un d’autre. Envoyez une photo et réservez une consultation à {cons}.", "tr_b": "Faire suivre mes microlocs"},
+         "tr_t": "Microlocs posées ailleurs ? Bienvenue.", "tr_d": "Première visite ou non, réservez votre resserrage directement, sans consultation.", "tr_b": "Réserver mon resserrage"},
   "en": {"k": "Microlocs specialist", "hero_retie": "Microlocs retie", "hero_inst": "Microlocs installation", "title": "Your microlocs, <em>in good hands</em>", "sub": "From day one to regular upkeep, in a private studio in Laval.",
          "retie_t": "Retie", "retie_d": "New growth tightened, clean roots. Priced by how long it has been since your last retie.",
          "inst_t": "Installation", "inst_d": "Microlocs created around your hair, with or without extensions, after a consultation.",
          "more": "View details", "from": "From", "book_retie": "Book a retie", "book_inst": "Book a consultation",
-         "tr_t": "Microlocs installed elsewhere? Welcome.", "tr_d": "Dior takes over the upkeep of microlocs installed by someone else. Send a photo and book a {cons} consultation.", "tr_b": "Bring my microlocs to Dior"}
+         "tr_t": "Microlocs installed elsewhere? Welcome.", "tr_d": "First visit or not, book your retie directly. No consultation needed.", "tr_b": "Book my retie"}
  },
  "booking": {
-  "fr": {"retie": "Resserrage de microlocs", "install": "Installation de microlocs", "transfer": "Microlocs posées ailleurs", "first": "Première visite chez Dior avec des microlocs déjà posées ?", "first_link": "Commencez par la consultation", "photo": "Ajoutez une photo récente de vos racines et de vos longueurs : Dior pourra vous répondre plus précisément."},
-  "en": {"retie": "Microlocs retie", "install": "Microlocs installation", "transfer": "Microlocs installed elsewhere", "first": "First visit with microlocs you already have?", "first_link": "Start with the consultation", "photo": "Add a recent photo of your roots and lengths so Dior can give you a more precise answer."}
+  "fr": {"retie": "Resserrage de microlocs", "install": "Installation de microlocs", "retie_note": "Première visite ou microlocs posées ailleurs ? Réservez directement, sans consultation.", "first": "Nouvelle cliente ? La consultation est obligatoire avant l’installation.", "first_link": "Choisir la consultation"},
+  "en": {"retie": "Microlocs retie", "install": "Microlocs installation", "retie_note": "First visit, or microlocs installed elsewhere? Book directly, no consultation needed.", "first": "New client? The consultation is required before an installation.", "first_link": "Choose the consultation"}
  },
  "retie": {
   "image": "/assets/work/microlocs-retie-back-l.webp",
@@ -24,13 +24,13 @@
    "seo_desc": "Resserrage (retie) de microlocs à Laval : {p4} à 4 semaines, {p6} à 6 semaines, {p8} à 8 semaines. Studio privé, une cliente à la fois. Microlocs posées ailleurs bienvenues.",
    "name": "Resserrage de microlocs", "k": "Microlocs · Laval et Grand Montréal", "title": "Resserrage de <em>microlocs</em> à Laval", "sub": "Aussi appelé retie, retouche ou reprise de racines",
    "intro": "Vos cheveux poussent, vos racines se relâchent : le resserrage reprend la repousse, loc par loc, pour retrouver des racines nettes. Dior vous reçoit seule, dans son studio privé.",
-   "cta": "Réserver un resserrage", "list_k": "Tarifs du resserrage", "list_sub": "Comptez les semaines depuis votre dernier resserrage, puis réservez.",
+   "cta": "Réserver un resserrage", "list_k": "Tarifs du resserrage", "list_sub": "Comptez les semaines depuis votre dernier resserrage, puis réservez. Aucune consultation n’est nécessaire.",
    "steps_k": "Garder le rythme", "steps_t": "Toutes les <em>4 à 6 semaines</em>",
    "steps": [["Moins de repousse", "Le rendez-vous est plus court et le prix plus doux : {p4} à 4 semaines, contre {p8} à 8 semaines."], ["Des racines nettes", "Les séparations restent propres et la coiffure garde sa tenue entre deux visites."], ["La prochaine date en tête", "Après votre visite, le studio peut vous rappeler quand votre prochain resserrage approche."]],
    "faq": [
     ["Combien coûte un resserrage de microlocs ?", "{p4} à 4 semaines, {p6} à 6 semaines et {p8} à 8 semaines depuis le dernier resserrage, puis {extra} par semaine supplémentaire. Lavage en option : +{wash}. 500 locs et plus : +{many}. Dior confirme le prix avant le rendez-vous."],
     ["Combien de temps dure le rendez-vous ?", "Prévoyez environ {d4} à 4 semaines, {d6} à 6 semaines et {d8} à 8 semaines. Le lavage ajoute environ {dwash}."],
-    ["Mes microlocs ont été posées ailleurs. Pouvez-vous les entretenir ?", "Oui. Une consultation de {dcons} ({cons}) est demandée pour toute nouvelle cliente. Joignez une photo récente de vos racines en réservant."],
+    ["Mes microlocs ont été posées ailleurs. Pouvez-vous les entretenir ?", "Oui, tout le monde peut réserver un resserrage, même pour une première visite. Aucune consultation n’est demandée. Vous pouvez joindre une photo récente de vos racines en réservant."],
     ["À quelle fréquence faut-il faire un resserrage ?", "Dior conseille toutes les 4 à 6 semaines. Au-delà, il y a plus de repousse à reprendre, donc plus de temps et un prix plus élevé."],
     ["Où se trouve le studio ?", "À Chomedey, Laval, près du Carrefour Laval. Comme c’est un studio privé, l’adresse exacte est envoyée à la confirmation."]]
   },
@@ -39,13 +39,13 @@
    "seo_desc": "Microlocs retie (retightening) in Laval: {p4} at 4 weeks, {p6} at 6 weeks, {p8} at 8 weeks. Private studio, one client at a time. Microlocs installed elsewhere are welcome.",
    "name": "Microlocs retie", "k": "Microlocs · Laval and Greater Montréal", "title": "Microlocs <em>retie</em> in Laval", "sub": "Also called retightening or root maintenance",
    "intro": "As your hair grows, your roots loosen. A retie works through the new growth, loc by loc, to bring back clean roots. Dior sees you alone, in her private studio.",
-   "cta": "Book a retie", "list_k": "Retie prices", "list_sub": "Count the weeks since your last retie, then book.",
+   "cta": "Book a retie", "list_k": "Retie prices", "list_sub": "Count the weeks since your last retie, then book. No consultation needed.",
    "steps_k": "Keep the rhythm", "steps_t": "Every <em>4 to 6 weeks</em>",
    "steps": [["Less new growth", "The appointment is shorter and costs less: {p4} at 4 weeks, compared with {p8} at 8 weeks."], ["Clean roots", "Your parts stay neat and your style holds between visits."], ["Your next date in mind", "After your visit, the studio can remind you when your next retie is coming up."]],
    "faq": [
     ["How much does a microlocs retie cost?", "{p4} at 4 weeks, {p6} at 6 weeks and {p8} at 8 weeks since your last retie, then {extra} per extra week. Optional wash: +{wash}. 500 locs or more: +{many}. Dior confirms the price before your appointment."],
     ["How long does the appointment take?", "Plan about {d4} at 4 weeks, {d6} at 6 weeks and {d8} at 8 weeks. A wash adds about {dwash}."],
-    ["My microlocs were installed elsewhere. Can you maintain them?", "Yes. New clients start with a {dcons} consultation ({cons}). Attach a recent photo of your roots when you book."],
+    ["My microlocs were installed elsewhere. Can you maintain them?", "Yes, anyone can book a retie, even on a first visit. No consultation is needed. You can attach a recent photo of your roots when you book."],
     ["How often should I get a retie?", "Dior recommends every 4 to 6 weeks. After that there is more new growth to work through, so it takes longer and costs more."],
     ["Where is the studio?", "In Chomedey, Laval, near Carrefour Laval. As it is a private studio, the exact address is sent on confirmation."]]
   }
@@ -58,7 +58,7 @@
    "seo_desc": "Installation de microlocs à Laval : dès {inst} sans extensions, dès {instx} avec extensions. Consultation à {cons}, studio privé, une cliente à la fois. Laval et Grand Montréal.",
    "name": "Installation de microlocs", "k": "Microlocs · Laval et Grand Montréal", "title": "Installation de <em>microlocs</em> à Laval", "sub": "Avec ou sans extensions, selon vos cheveux",
    "intro": "Des microlocs se portent longtemps : on prend donc le temps de bien commencer. Dior regarde vos cheveux, choisit avec vous la taille et la technique, puis vous consacre la journée.",
-   "cta": "Réserver ma consultation", "list_k": "Tarifs de l’installation", "list_sub": "La consultation vient en premier pour toute nouvelle cliente.",
+   "cta": "Réserver ma consultation", "list_k": "Tarifs de l’installation", "list_sub": "La consultation est obligatoire avant l’installation pour toute nouvelle cliente.",
    "steps_k": "Le parcours", "steps_t": "De la consultation <em>à l’entretien</em>",
    "steps": [["La consultation", "{dcons}, {cons}. Taille, longueur, couleur et technique : mini-torsades ou tresses. Elle peut se faire à distance avec des photos récentes."], ["L’installation", "Prévoyez une journée complète, et jusqu’à 2 jours selon la longueur, la taille et la densité."], ["L’entretien", "Un resserrage toutes les 4 à 6 semaines, dès {p4}."]],
    "faq": [
@@ -73,7 +73,7 @@
    "seo_desc": "Microlocs installation in Laval: from {inst} without extensions, from {instx} with extensions. {cons} consultation, private studio, one client at a time. Laval and Greater Montréal.",
    "name": "Microlocs installation", "k": "Microlocs · Laval and Greater Montréal", "title": "Microlocs <em>installation</em> in Laval", "sub": "With or without extensions, planned around your hair",
    "intro": "You wear microlocs for a long time, so it is worth starting well. Dior looks at your hair, chooses the size and technique with you, then gives you the whole day.",
-   "cta": "Book my consultation", "list_k": "Installation prices", "list_sub": "New clients start with the consultation.",
+   "cta": "Book my consultation", "list_k": "Installation prices", "list_sub": "New clients must have a consultation before the installation.",
    "steps_k": "How it works", "steps_t": "From consultation <em>to upkeep</em>",
    "steps": [["The consultation", "{dcons}, {cons}. Size, length, color and technique: mini twists or braids. It can be done remotely with recent photos."], ["The installation", "Plan a full day, and up to 2 days depending on length, size and density."], ["The upkeep", "A retie every 4 to 6 weeks, from {p4}."]],
    "faq": [

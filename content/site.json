@@ -166,8 +166,8 @@
     "en": "Microlocs"
    },
    "description": {
-    "fr": "Resserrage régulier ou installation complète : des microlocs soignées, pensées selon vos cheveux. Les microlocs posées ailleurs sont les bienvenues.",
-    "en": "Regular retie or full installation: neat microlocs planned around your hair. Microlocs installed elsewhere are welcome."
+    "fr": "Resserrage régulier ou installation complète : des microlocs soignées, pensées selon vos cheveux. Resserrage ouvert à toutes, même si vos microlocs ont été posées ailleurs.",
+    "en": "Regular retie or full installation: neat microlocs planned around your hair. Reties are open to everyone, even if your microlocs were installed elsewhere."
    },
    "image": "/assets/work/microlocs-side-l.webp",
    "variations": [
@@ -180,17 +180,6 @@
      "price_cad": 20,
      "duration_min": 30,
      "kind": "consult"
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Consultation — microlocs posées ailleurs",
-      "en": "Consultation — microlocs installed elsewhere"
-     },
-     "price_cad": 20,
-     "duration_min": 30,
-     "kind": "consult",
-     "transfer": true
     },
     {
      "status": "READY",
