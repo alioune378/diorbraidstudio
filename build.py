@@ -90,7 +90,7 @@ def svc_price(s, l):
     rt, ins = kinds(s, "retie"), kinds(s, "install")
     if rt and ins:  # microlocs: the retie price first, so a client who only needs upkeep is not scared off by the installation price
         a, b = money(min(v["price_cad"] for v in rt), l), money(min(v["price_cad"] for v in ins), l)
-        return f"Resserrage dès {a} · Installation dès {b}" if l == "fr" else f"Retie from {a} · Installation from {b}"
+        return f"Resserrage à partir de {a} · Installation à partir de {b}" if l == "fr" else f"Retie from {a} · Installation from {b}"
     vs = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
     main = [v for v in vs if v.get("kind") not in ("consult", "retie")] or vs
     prices = [s.get("price_cad")] + [v.get("price_cad") for v in main]
