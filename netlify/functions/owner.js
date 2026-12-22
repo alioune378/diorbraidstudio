@@ -129,7 +129,7 @@ exports.handler = async (event, context) => {
         if (via === 'email' && a.email) { const keep = a.contact_pref; a.contact_pref = 'email'; emailed = await mail.notifyClient('receipt', a); a.contact_pref = keep; }
         const link = R.url(a), first = String(a.name || '').split(' ')[0];
         const sms = (a.lang === 'en' ? `Hello ${first}, thank you for coming to Dior Braid Studio! Here is your receipt: ${link}` : `Bonjour ${first}, merci d’être venue chez Dior Braid Studio ! Voici votre reçu : ${link}`)
-          + (mail.reviewUrl() ? (a.lang === 'en' ? ` If you loved your braids, a short Google review would mean a lot: ${B_SITE()}/avis` : ` Si vous avez aimé vos tresses, un petit avis Google m’aiderait énormément : ${B_SITE()}/avis`) : '') + ' 💛 Dior';
+          + (mail.reviewUrl() ? (a.lang === 'en' ? ` If you loved your braids, a short Google review would mean a lot: ${B_SITE()}/avis` : ` Si vous avez aimé vos tresses, un petit avis Google m’aiderait énormément : ${B_SITE()}/avis`) : '') + (a.receipt.next ? ' ' + R.nextText(a, a.lang === 'en' ? 'en' : 'fr') + (a.lang === 'en' ? '. Book it here: ' : '. Pour le réserver : ') + R.nextUrl(a) : '') + ' 💛 Dior';
         if (via !== 'none') { a.receipt_sent = new Date().toISOString(); a.review_sent = a.review_sent || a.receipt_sent; a.receipt.via = via; }
         log(a, 'receipt', { total: r.total, via, emailed }); await save(a);
         return json(200, { ok: true, appointment: a, emailed, via, url: link, sms });

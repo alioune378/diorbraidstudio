@@ -4,6 +4,7 @@
    - 24 h before: reminder to Dior only
    - backup: if Dior hasn't sent the receipt (which already carries the review link) 3 h after the end,
      the client gets the thank-you + Google review e-mail (e-mail clients only)
+   - microlocs: 10 days before the next retie Dior suggested on the receipt, unless the client has already booked or opted out
    A reminder is skipped if the appointment was confirmed/moved after that point (the client just got the confirmation). */
 const core = require('./_lib/core');
 const S = require('./_lib/store');
@@ -28,11 +29,24 @@ async function cleanupTests(st) {
   console.log('[cleanup] removed ' + n + ' test requests');
   return n;
 }
+const person = a => [String(a.email || '').toLowerCase(), String(a.phone || '').replace(/\D/g, '').slice(-10)].filter(Boolean);
+const samePerson = (a, b) => person(a).some(x => person(b).includes(x));
+/* One reminder per visit, during the day, only if no newer appointment or request exists. Returns true when the record changed. */
+async function retieDue(a, all, n, out) {
+  const nx = a.receipt && a.receipt.next;
+  if (!nx || nx.done || n.date < core.addDays(nx.date, -10) || n.min < 10 * 60 || n.min >= 19 * 60) return false;
+  const again = all.some(b => b.id !== a.id && samePerson(a, b) && !['declined', 'cancelled'].includes(b.status) && ((b.date && b.date > a.date) || (b.created || '') > ((a.receipt.date || a.date) + 'T')));
+  const stopped = all.some(b => b.no_retie_reminder && samePerson(a, b));
+  if (again || stopped || n.date > core.addDays(nx.date, 21)) { nx.done = again ? 'booked' : stopped ? 'stopped' : 'expired'; return true; }
+  if (nx.tries >= 3) { nx.done = 'failed'; return true; }
+  if (await mail.notifyRetie(a)) { nx.done = new Date().toISOString(); out.retie++; } else nx.tries = (nx.tries || 0) + 1;
+  return true;
+}
 async function run(st, now) {
   await cleanupTests(st);
   const n = core.nowLocal(now), nowAbs = core.abs(n.date, n.min);
   const all = await S.listJSON(st, 'appt/');
-  const out = { r48: 0, r24: 0, owner: 0, review: 0 };
+  const out = { r48: 0, r24: 0, owner: 0, review: 0, retie: 0 };
   for (const a of all) {
     if (a.status !== 'confirmed' || !a.date || !a.time) continue;
     const start = core.abs(a.date, core.toMin(a.time)), mins = start - nowAbs, conf = lastConfirmAbs(a);
@@ -55,6 +69,7 @@ async function run(st, now) {
       a.review_sent = new Date().toISOString(); changed = true;
       if (await mail.notifyClient('review', a)) { out.review++; a.review_emailed = true; }
     }
+    if (await retieDue(a, all, n, out)) changed = true;
     if (changed) await st.setJSON('appt/' + a.id, a);
   }
   return out;

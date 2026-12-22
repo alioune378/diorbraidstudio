@@ -166,8 +166,8 @@
     "en": "Microlocs"
    },
    "description": {
-    "fr": "Des microlocs pensées selon vos cheveux : tout commence par une consultation personnalisée, puis l’installation et l’entretien régulier.",
-    "en": "Microlocs designed around your hair: it all starts with a personal consultation, then the installation and regular upkeep."
+    "fr": "Resserrage régulier ou installation complète : des microlocs soignées, pensées selon vos cheveux. Les microlocs posées ailleurs sont les bienvenues.",
+    "en": "Regular retie or full installation: neat microlocs planned around your hair. Microlocs installed elsewhere are welcome."
    },
    "image": "/assets/work/microlocs-side-l.webp",
    "variations": [
@@ -180,6 +180,17 @@
      "price_cad": 20,
      "duration_min": 30,
      "kind": "consult"
+    },
+    {
+     "status": "READY",
+     "name": {
+      "fr": "Consultation — microlocs posées ailleurs",
+      "en": "Consultation — microlocs installed elsewhere"
+     },
+     "price_cad": 20,
+     "duration_min": 30,
+     "kind": "consult",
+     "transfer": true
     },
     {
      "status": "READY",
@@ -207,7 +218,7 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Retie — 4 semaines",
+      "fr": "Resserrage — 4 semaines",
       "en": "Retie — 4 weeks"
      },
      "price_cad": 140,
@@ -219,7 +230,7 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Retie — 6 semaines",
+      "fr": "Resserrage — 6 semaines",
       "en": "Retie — 6 weeks"
      },
      "price_cad": 170,
@@ -231,7 +242,7 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Retie — 8 semaines",
+      "fr": "Resserrage — 8 semaines",
       "en": "Retie — 8 weeks"
      },
      "price_cad": 200,
@@ -243,7 +254,7 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Retie — plus de 8 semaines",
+      "fr": "Resserrage — plus de 8 semaines",
       "en": "Retie — more than 8 weeks"
      },
      "price_cad": 215,
@@ -259,7 +270,7 @@
       "dur_step": 15,
       "max": 16,
       "label": {
-       "fr": "Retie — {n} semaines",
+       "fr": "Resserrage — {n} semaines",
        "en": "Retie — {n} weeks"
       }
      },

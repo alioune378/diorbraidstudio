@@ -210,4 +210,22 @@ async function notifyOwnerReminder(a, hours) {
   const text = `Rappel : rendez-vous ${label}\n${a.name} — ${a.service_name}\n${when(a, 'fr')}\nTél : ${a.phone || '—'}\n\n${site}/gestion/`;
   return send(to, `Rappel ${hours} h — ${a.name} · ${when(a, 'fr')}`, text, html, a.email || undefined);
 }
-module.exports = { channel, smsHref, reviewUrl, notifyOwnerReminder, compose, configured, notifyClient, notifyOwner, when, smsText };
+/* Next-retie reminder, 10 days before the date Dior suggested on the receipt. Every e-mail carries a stop link. */
+const nextStopId = a => 'noretie:' + a.id;
+async function notifyRetie(a) {
+  const R = require('./receipt'), lang = a.lang === 'en' ? 'en' : 'fr', fr = lang === 'fr', site = (B.site_url || '').replace(/\/$/, '');
+  const first = String(a.name || '').split(' ')[0], on = R.nextDate(a, lang), link = R.nextUrl(a);
+  const body = fr ? `Bonjour ${first}, votre prochain resserrage de microlocs approche : Dior vous le conseille vers le ${on}. Choisissez le moment qui vous convient.`
+    : `Hello ${first}, your next microlocs retie is coming up: Dior suggests around ${on}. Pick the time that suits you.`;
+  if (channel(a) === 'email') {
+    const t = require('./sign').token(nextStopId(a), 400), stop = site + '/recu?stop=1&id=' + encodeURIComponent(a.id) + '&t=' + encodeURIComponent(t);
+    const stopT = fr ? 'Ne plus recevoir ces rappels' : 'Stop these reminders';
+    const html = layout({ kicker: 'Microlocs', title: fr ? 'Votre prochain resserrage' : 'Your next retie', intro: body, rows: [], buttons: btn(link, fr ? 'Réserver mon resserrage' : 'Book my retie', true) + `<p style="margin:18px 0 0;font:13px Georgia,serif"><a href="${escH(stop)}" style="color:#6B5141">${stopT}</a></p>`, lang });
+    return send(a.email, (fr ? 'Votre prochain resserrage approche' : 'Your next retie is coming up') + ' — Dior Braid Studio', `${body}\n\n${link}\n\n${stopT} : ${stop}\n\n${B.phone}\n${T[lang].sign}`, html);
+  }
+  const to = process.env.OWNER_EMAIL; if (!to || !a.phone) return false;
+  const sms = body + ' ' + link + ' — Dior Braid Studio';
+  const html = layout({ kicker: 'Resserrage à proposer', title: a.name, intro: `Le prochain resserrage de ${a.name} est conseillé vers le ${R.nextDate(a, 'fr')}. Cette cliente préfère les textos : touchez le bouton, le message est déjà écrit.`, rows: [['Téléphone', a.phone], ['Dernière visite', when(a, 'fr')]], buttons: btn(smsHref(a.phone, sms), 'Envoyer le rappel par texto', true), lang: 'fr' });
+  return send(to, `Resserrage à proposer — ${a.name}`, `${a.name} · ${a.phone}\n\n${sms}`, html);
+}
+module.exports = { notifyRetie, nextStopId, channel, smsHref, reviewUrl, notifyOwnerReminder, compose, configured, notifyClient, notifyOwner, when, smsText };

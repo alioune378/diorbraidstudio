@@ -77,8 +77,8 @@
     });
   }
   function svcName(id) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
-  function svcVar(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0] || null : null; }
-  function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === variation || x.name_en === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
+  function svcVar(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? (s.variations || []).filter(function (x) { return x.name === String(variation || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1') || x.name_en === variation; })[0] || null : null; }
+  function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === String(variation || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1') || x.name_en === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
   function renderAll() { renderAppts(); renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); loadSubs(); }
 
   // ---------------------------------------------------------------- messages to clients
@@ -334,11 +334,12 @@
         '<div id="rlines">' + lines0.map(lineHtml).join('') + '</div><button type="button" class="ghost sm" data-add-line>+ Ajouter une ligne (option, pourboire, rabais…)</button>' +
         '<div class="grid2" style="margin:10px 0 0"><label>Dépôt déjà reçu ($)<input name="deposit" type="number" step="0.01" min="0" value="' + dep0 + '"></label><label>Solde payé<select name="method"><option value="cash">En argent comptant</option><option value="interac"' + (r0 && r0.method === 'interac' ? ' selected' : '') + '>Par Interac</option></select></label></div>' +
         '<p class="rtotal" id="rtotal"></p><label>Petit mot (facultatif)<textarea name="note" rows="2" placeholder="Ex. : Revenez dans 6 à 8 semaines pour l’entretien.">' + esc(r0 ? r0.note : '') + '</textarea></label>' +
+        (a.service === 'locs' ? '<label>Prochain resserrage conseillé dans<select name="next_weeks">' + [4, 6, 8].map(function (w) { var cur = r0 ? (r0.next ? r0.next.weeks : 0) : 6; return '<option value="' + w + '"' + (cur === w ? ' selected' : '') + '>' + w + ' semaines</option>'; }).join('') + '<option value="0"' + (r0 && !r0.next ? ' selected' : '') + '>Ne pas rappeler</option></select></label><p class="small">Le reçu propose de réserver cette date. Un rappel part 10 jours avant (par courriel, ou un texto prêt à envoyer pour vous), sauf si elle a déjà réservé.</p>' : '') +
         '<label>Envoyer par<select name="via">' + (a.email ? '<option value="email"' + (ch === 'email' ? ' selected' : '') + '>Courriel (automatique)</option>' : '') + (a.phone ? '<option value="text"' + (ch === 'text' ? ' selected' : '') + '>Texto (depuis votre téléphone)</option>' : '') + '<option value="none">Ne pas envoyer (enregistrer seulement)</option></select></label>' +
         '<p class="small">Préférence de la cliente : <b>' + (ch === 'text' ? 'texto' : 'courriel') + '</b>. Aucune taxe (petit fournisseur).</p>', function (f) {
           var lines = [].slice.call(d.querySelectorAll('#rlines .rline')).map(function (r) { return { label: r.children[0].value, amount: r.children[1].value }; }).filter(function (l) { return l.label.trim() && l.amount !== ''; });
           if (!lines.length) { toast('Ajoutez au moins une ligne avec un montant.'); return false; }
-          return api('POST', 'receipt', { id: a.id, lines: lines, deposit: +f.deposit.value || 0, method: f.method.value, note: f.note.value, via: f.via.value }).then(function (j) {
+          return api('POST', 'receipt', { id: a.id, lines: lines, deposit: +f.deposit.value || 0, method: f.method.value, note: f.note.value, next_weeks: f.next_weeks ? +f.next_weeks.value : 0, via: f.via.value }).then(function (j) {
             if (!j.ok) { toast('Vérifiez les montants.'); return false; }
             load();
             if (j.via === 'email') { toast(j.emailed ? 'Reçu envoyé par courriel à ' + a.name + '.' : 'Courriel impossible — envoyez-le par texto.'); if (j.emailed) return true; }

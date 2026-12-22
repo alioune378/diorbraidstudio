@@ -16,10 +16,16 @@ function build(a, body) {
   const total = num(lines.reduce((s, l) => s + l.amount, 0));
   const deposit = Math.max(0, Math.min(total, num(body.deposit || 0) || 0));
   const method = ['cash', 'interac', 'other'].includes(body.method) ? body.method : 'cash';
-  const prev = a.receipt || {};
-  return { number: prev.number || 'R-' + String(a.ref || a.id).replace(/^DB-/, ''), date: prev.date || core.nowLocal().date, lines, total, deposit, balance: num(total - deposit),
+  const prev = a.receipt || {}, w = Number(body.next_weeks);
+  let next = null; // microlocs only: suggested next retie, and the reminder sent 10 days before
+  if (a.service === 'locs' && a.date && [4, 6, 8].includes(w)) next = prev.next && prev.next.weeks === w ? prev.next : { weeks: w, date: core.addDays(a.date, w * 7) };
+  return { next, number: prev.number || 'R-' + String(a.ref || a.id).replace(/^DB-/, ''), date: prev.date || core.nowLocal().date, lines, total, deposit, balance: num(total - deposit),
     method, note: core.clean(body.note, 500) || '', updated: new Date().toISOString() };
 }
+/* Booking page with the right retie already selected. */
+function nextUrl(a) { const n = a.receipt && a.receipt.next; return n ? site() + (a.lang === 'en' ? '/en/booking/' : '/fr/reservation/') + '?service=locs&need=retie&w=' + n.weeks : ''; }
+function nextDate(a, lang) { return new Date(a.receipt.next.date + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-CA' : 'fr-CA', { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
+function nextText(a, lang) { return lang === 'en' ? `Your next retie: around ${nextDate(a, lang)}` : `Votre prochain resserrage : vers le ${nextDate(a, lang)}`; }
 function url(a) { const t = sign.token('rcpt:' + a.id, 400); return t ? site() + '/recu?id=' + encodeURIComponent(a.id) + '&t=' + encodeURIComponent(t) : ''; }
 function verify(id, t) { return sign.verify('rcpt:' + id, t); }
 const L = {
@@ -40,11 +46,12 @@ function block(a, r, lang, when) {
   if (r.balance > 0) h += row(T.bal + (T.methods[r.method] ? ' ' + T.methods[r.method] : ''), money(r.balance, lang));
   h += `</table><p style="margin:10px 0 0;font:13px Georgia,serif;color:#8A7060">${esc(T.tax)}</p>`;
   if (r.note) h += `<p style="margin:10px 0 0;font:italic 14px Georgia,serif;color:#4A3326">${esc(r.note)}</p>`;
+  if (r.next) h += `<div style="margin:18px 0 4px;padding:16px;background:#FFF8EC;border:1px solid #E2C896;border-radius:12px;text-align:center;font:16px Georgia,serif;color:#2B1810">${esc(nextText(a, lang))}<br><a href="${esc(nextUrl(a))}" style="display:inline-block;margin-top:10px;padding:12px 22px;border-radius:999px;background:#2B1810;color:#F6E7C1;font:600 14px Georgia,serif;text-decoration:none">${lang === 'en' ? 'Book my retie' : 'Réserver mon resserrage'}</a></div>`;
   return h;
 }
 function text(a, r, lang) {
   const T = L[lang === 'en' ? 'en' : 'fr'];
   return [T.no + ' ' + r.number].concat(r.lines.map(l => l.label + ' : ' + money(l.amount, lang)), [T.total + ' : ' + money(r.total, lang)],
-    r.deposit ? [T.dep + ' : −' + money(r.deposit, lang)] : [], r.balance > 0 ? [T.bal + ' : ' + money(r.balance, lang)] : [], [T.tax]).join('\n');
+    r.deposit ? [T.dep + ' : −' + money(r.deposit, lang)] : [], r.balance > 0 ? [T.bal + ' : ' + money(r.balance, lang)] : [], [T.tax], r.next ? ['', nextText(a, lang) + ' — ' + nextUrl(a)] : []).join('\n');
 }
-module.exports = { build, url, verify, block, text, money };
+module.exports = { nextUrl, nextDate, nextText, build, url, verify, block, text, money };

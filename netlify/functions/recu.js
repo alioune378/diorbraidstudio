@@ -9,6 +9,15 @@ const html = (code, body) => ({ statusCode: code, headers: { 'Content-Type': 'te
 exports.handler = async (event) => {
   const q = event.queryStringParameters || {}, id = String(q.id || '').replace(/[^\w-]/g, '');
   const lang = /^en/.test(q.lang || '') ? 'en' : null;
+  if (q.stop) { // "stop these reminders" link: the page asks for one tap, so mail scanners that open links change nothing
+    if (!require('./_lib/sign').verify(mail.nextStopId({ id }), q.t)) return html(403, '<!doctype html><meta charset="utf-8"><p style="font-family:Georgia;padding:30px">Lien invalide ou expiré — Invalid or expired link.</p>');
+    const st = S.store(event), a = await st.get('appt/' + id, { type: 'json' }), en = a && a.lang === 'en';
+    const done = event.httpMethod === 'POST';
+    if (done && a) { a.no_retie_reminder = new Date().toISOString(); await st.setJSON('appt/' + a.id, a); }
+    return html(200, `<!doctype html><html lang="${en ? 'en' : 'fr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dior Braid Studio</title><body style="margin:0;background:#F4E8D6;font:18px/1.5 Georgia,serif;color:#2B1810;text-align:center;padding:60px 20px">${done
+      ? `<p>${en ? 'Done. You will no longer receive retie reminders.' : 'C’est fait. Vous ne recevrez plus de rappels de resserrage.'}</p>`
+      : `<p>${en ? 'Stop receiving retie reminders?' : 'Ne plus recevoir de rappels de resserrage ?'}</p><form method="post"><button style="padding:14px 26px;border:0;border-radius:999px;background:#2B1810;color:#F6E7C1;font:600 16px Georgia,serif">${en ? 'Yes, stop them' : 'Oui, les arrêter'}</button></form>`}</body></html>`);
+  }
   if (!R.verify(id, q.t)) return html(403, '<!doctype html><meta charset="utf-8"><p style="font-family:Georgia;padding:30px">Lien invalide ou expiré — Invalid or expired link.</p>');
   const a = await S.store(event).get('appt/' + id, { type: 'json' });
   if (!a || !a.receipt) return html(404, '<!doctype html><meta charset="utf-8"><p style="font-family:Georgia;padding:30px">Reçu introuvable — Receipt not found.</p>');

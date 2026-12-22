@@ -101,7 +101,7 @@
   }
   function dur(m) {
     if (!m) return null; m = +m; var h = Math.floor(m / 60), mi = m % 60;
-    return L === 'fr' ? ((h ? h + ' h' : '') + (mi ? (h ? ' ' + (mi < 10 ? '0' : '') + mi : mi + ' min') : '')) : ((h ? h + 'h' : '') + (mi ? ' ' + mi + 'min' : ''));
+    return L === 'fr' ? ((h ? h + ' h' : '') + (mi ? (h ? ' ' + (mi < 10 ? '0' : '') + mi : mi + ' min') : '')) : ((h ? h + 'h' : '') + (mi ? (h ? ' ' : '') + mi + ' min' : ''));
   }
 
   // ---------------------------------------------------------------- estimator (services page)
@@ -148,6 +148,9 @@
     return (el.value || '').trim();
   }
   function checked(n) { return [].slice.call(form.querySelectorAll('input[name="' + n + '"]:checked')).map(function (x) { return x.value; }); }
+  function need() { var r = form.querySelector('input[name="service"]:checked'); return r ? r.getAttribute('data-need') || '' : ''; }
+  /* microlocs: "retie", "installation" and "installed elsewhere" are three choices of the same service; each shows only its own options */
+  function shown(s) { var n = need(); return n ? s.variations.filter(function (v) { return v.need === n || (n === 'install' && v.need === 'consult'); }) : s.variations; }
   function svc() { var r = form.querySelector('input[name="service"]:checked'); return r ? cfg.services.filter(function (s) { return s.id === r.getAttribute('data-id'); })[0] : null; }
   function baseVariation(s) { var v = val('variation'); return s && v ? s.variations.filter(function (x) { return x.name === v; })[0] || null : null; }
   /* "Retie — more than 8 weeks": the client picks the number of weeks and the price/duration are computed (+step per week). */
@@ -178,7 +181,9 @@
         (v.img ? '<img src="' + esc(v.img) + '" alt="" loading="lazy" width="300" height="400">' : '<span class="vt-mono" aria-hidden="true">D</span>') +
         '<span class="vt-t"><b>' + esc(v.name) + '</b><i>' + esc(extra) + '</i></span></span></label>';
     };
-    var withImg = s.variations.filter(function (v) { return v.img; }), noImg = s.variations.filter(function (v) { return !v.img; });
+    var list = shown(s), withImg = list.filter(function (v) { return v.img; }), noImg = list.filter(function (v) { return !v.img; });
+    if (need() === 'install') { withImg = []; noImg = list; } // consultation first
+    ['retie', 'transfer'].forEach(function (n) { var el = d.getElementById('need-' + n); if (el) el.hidden = need() !== n; });
     vc.innerHTML = s.variations.length ? withImg.concat(noImg).map(tile).join('') : '<span class="hint">' + esc(T.variation_none) + '</span>';
     var vh = d.getElementById('var-hint'); if (vh) vh.hidden = !s.variations.length;
     ac.innerHTML = s.addons.map(function (a) { return '<label><input type="checkbox" name="addons" value="' + esc(a.name) + '"><span>' + esc((a.label || a.name) + (money(a.price) ? ' · +' + money(a.price) : '')) + '</span></label>'; }).join('');
@@ -186,6 +191,7 @@
     d.getElementById('len-wrap').hidden = !s.lengths; d.getElementById('size-wrap').hidden = !s.sizes;
     if (!s.lengths) form.querySelectorAll('input[name=length]').forEach(function (x) { x.checked = false; });
     if (!s.sizes) form.querySelectorAll('input[name=size]').forEach(function (x) { x.checked = false; });
+    if (list.length === 1) form.querySelector('input[name=variation]').checked = true;
     syncWeeks(s);
     if (pre) {
       if (pre.variation) form.querySelectorAll('input[name=variation]').forEach(function (x) { if (x.value === pre.variation) x.checked = true; });
@@ -341,13 +347,23 @@
   var fp = $('inspiration'), fn = d.getElementById('f-photo-name'), fn0 = fn ? fn.textContent : '';
   fp && fn && fp.addEventListener('change', function () { fn.textContent = fp.files[0] ? fp.files[0].name : fn0; });
 
+  var nsw = d.getElementById('need-switch');
+  if (nsw) nsw.addEventListener('click', function () { var r = form.querySelector('input[data-need="transfer"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); });
+
   // prefill from estimator / "book this service" links
   var qs = q.get('service');
   if (qs) {
-    var r0 = form.querySelector('input[name="service"][data-id="' + qs.replace(/[^a-z-]/g, '') + '"]');
+    var sid = qs.replace(/[^a-z-]/g, ''), r0 = form.querySelector('input[name="service"][data-id="' + sid + '"]');
+    var qv = (q.get('variation') || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1'), qn = (q.get('need') || '').replace(/[^a-z]/g, ''); // links sent before Dec 2026 say "Retie"
+    if (r0 && r0.hasAttribute('data-need')) {
+      var sv0 = cfg.services.filter(function (s) { return s.id === sid; })[0];
+      var hit = sv0.variations.filter(function (v) { return qv ? v.name === qv : (q.get('w') && v.need === 'retie' && String(v.weeks) === q.get('w')); })[0];
+      if (hit) { qv = hit.name; qn = hit.need === 'consult' ? 'install' : hit.need; }
+      r0 = form.querySelector('input[data-need="' + qn + '"]'); // no precise choice in the link: let her pick
+    }
     if (r0) {
       r0.checked = true;
-      renderOptions({ variation: q.get('variation'), addons: q.getAll('addons'), weeks: q.get('weeks') });
+      renderOptions({ variation: qv, addons: q.getAll('addons'), weeks: q.get('weeks') });
       if (q.get('length')) form.querySelectorAll('input[name=length]').forEach(function (x) { if (x.value === q.get('length')) x.checked = true; });
       loadAvailability();
     }

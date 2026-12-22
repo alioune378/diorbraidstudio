@@ -35,7 +35,7 @@ function details(a) {
 }
 function form(a, t, open) {
   const dur = a.duration || core.serviceDuration(a.service, a.variation) || '';
-  const svc = core.service(a.service), v = svc && (svc.variations || []).find(x => x.name && (x.name.fr === a.variation || x.name.en === a.variation));
+  const svc = core.service(a.service), v = svc && (svc.variations || []).find(x => x.name && (x.name.fr === core.canon(a.variation) || x.name.en === a.variation));
   const price = a.price_confirmed != null ? a.price_confirmed : (v && v.price_cad != null ? v.price_cad : '');
   const hid = `<input type="hidden" name="id" value="${esc(a.id)}"><input type="hidden" name="t" value="${esc(t)}">`;
   const slot = (d, tm) => `<div class="row"><div><label>Date</label><input type="date" name="date" required value="${esc(d || '')}"></div><div><label>Heure</label><input type="time" name="time" required value="${esc(tm || '')}"></div></div>`;

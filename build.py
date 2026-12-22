@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
 S = json.load(open(os.path.join(ROOT, "content/site.json"), encoding="utf-8"))
 T = json.load(open(os.path.join(ROOT, "content/i18n.json"), encoding="utf-8"))
+ML = json.load(open(os.path.join(ROOT, "content/microlocs.json"), encoding="utf-8"))  # microlocs pages: retie + installation
 LANGS = ["fr", "en"]
 ROUTES = {  # page id -> slug per language
     "home":     {"fr": "",            "en": ""},
@@ -21,6 +22,8 @@ ROUTES = {  # page id -> slug per language
     "prices":   {"fr": "tarifs",      "en": "prices"},
     "gallery":  {"fr": "galerie",     "en": "gallery"},
     "booking":  {"fr": "reservation", "en": "booking"},
+    "retie":    {"fr": "resserrage-microlocs-laval",   "en": "microlocs-retie-laval"},
+    "install":  {"fr": "installation-microlocs-laval", "en": "microlocs-installation-laval"},
     "journal":  {"fr": "conseils",    "en": "journal"},
 }
 SVC_SLUG = {"braids": {"fr": "tresses", "en": "braids"}, "kids": {"fr": "enfants", "en": "kids"},
@@ -72,14 +75,22 @@ def dur(m, l):
     h, mi = divmod(int(m), 60)
     if l == "fr":
         return (f"{h} h" if h else "") + (f" {mi:02d}" if h and mi else (f"{mi} min" if mi else ""))
-    return (f"{h}h" if h else "") + (f" {mi}min" if mi else "")
+    return " ".join(x for x in (f"{h}h" if h else "", f"{mi} min" if mi else "") if x)
 
 
 def svc_list():
     return [s for s in S["services"] if s.get("status", "READY") == "READY"]
 
 
+def kinds(s, k):
+    return [v for v in s.get("variations", []) if v.get("status", "READY") == "READY" and v.get("kind") == k and v.get("price_cad") not in (None, "")]
+
+
 def svc_price(s, l):
+    rt, ins = kinds(s, "retie"), kinds(s, "install")
+    if rt and ins:  # microlocs: the retie price first, so a client who only needs upkeep is not scared off by the installation price
+        a, b = money(min(v["price_cad"] for v in rt), l), money(min(v["price_cad"] for v in ins), l)
+        return f"Resserrage dès {a} · Installation dès {b}" if l == "fr" else f"Retie from {a} · Installation from {b}"
     vs = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
     main = [v for v in vs if v.get("kind") not in ("consult", "retie")] or vs
     prices = [s.get("price_cad")] + [v.get("price_cad") for v in main]
@@ -223,6 +234,13 @@ def head(page, l, title, desc):
         fq = faq_items()
         if fq:
             graph.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": tr(f["q"], l), "acceptedAnswer": {"@type": "Answer", "text": tr(f["a"], l)}} for f in fq]})
+    if page in ("retie", "install"):
+        c = ML[page][l]
+        vs = kinds(locs_svc(), page)
+        graph.append({"@context": "https://schema.org", "@type": "Service", "name": c["name"], "serviceType": c["name"], "url": canon, "description": ml_fmt(c["seo_desc"], l),
+                      "image": BASE + ML[page]["image"], "provider": {"@id": BASE + "/#studio"}, "areaServed": ld["areaServed"],
+                      "offers": [{"@type": "Offer", "name": tr(v["name"], l), "priceCurrency": "CAD", "priceSpecification": {"@type": "PriceSpecification", "priceCurrency": "CAD", ("minPrice" if v.get("from") else "price"): v["price_cad"]}} for v in vs]})
+        graph.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ml_fmt(a, l)}} for q, a in c["faq"]]})
     robots = '<meta name="robots" content="noindex,nofollow">' if (INSP or (page == "journal" and not JOURNAL_LIVE)) else '<meta name="robots" content="index,follow">'
     return f"""<!doctype html>
 <html lang="{l}-CA">
@@ -256,7 +274,7 @@ def head(page, l, title, desc):
 
 
 def header(page, l):
-    cur = "services" if page.startswith("svc:") else page
+    cur = "services" if page.startswith("svc:") or page in ("retie", "install") else page
     links = "".join(f'<a href="{url(p, l)}"{" aria-current=page" if p == cur else ""}>{e(t(l, "nav_" + p))}</a>' for p in NAV)
     dl = "".join(f'<a href="{url(p, l)}"{" aria-current=page" if p == cur else ""}>{e(t(l, "nav_" + p))}</a>' for p in NAV + JN)
     wa = whatsapp()
@@ -298,7 +316,7 @@ def nl_form(l, where):
 def footer(page, l):
     wa = whatsapp()
     soc = " · ".join(f'<a href="{e(s["url"])}" rel="noopener">{e(s["network"])}</a>' for s in socials())
-    nav = "".join(f'<a href="{url(p, l)}">{e(t(l, "nav_" + p))}</a>' for p in NAV + JN)
+    nav = "".join(f'<a href="{url(p, l)}">{e(t(l, "nav_" + p))}</a>' for p in NAV + JN) + "".join(f'<a href="{url(p, l)}">{e(ML[p][l]["name"])}</a>' for p in ("retie", "install"))
     cr = S["credit"]
     return f"""</main>
 <footer class="foot-s esp">
@@ -374,6 +392,107 @@ def svc_cards(l, href_fn=None):
     return "".join(out)
 
 
+# ------------------------------------------------------------------ microlocs (retie + installation)
+def locs_svc():
+    return next(s for s in S["services"] if s["id"] == "locs")
+
+
+def ml_vals(l):
+    s = locs_svc()
+    rt = {v["weeks"]: v for v in kinds(s, "retie")}
+    ins = kinds(s, "install")
+    con = kinds(s, "consult")[0]
+    ad = addons_of(s)
+    m = lambda v: money(v, l)
+    d = lambda v: dur(v, l) or ""
+    return {"p4": m(rt[4]["price_cad"]), "p6": m(rt[6]["price_cad"]), "p8": m(rt[8]["price_cad"]), "extra": m(s.get("retie_extra_week")), "inst": m(ins[0]["price_cad"]), "instx": m(ins[1]["price_cad"]),
+            "cons": m(con["price_cad"]), "wash": m(ad[0]["price_cad"]), "many": m(ad[1]["price_cad"]),
+            "d4": d(rt[4]["duration_min"]), "d6": d(rt[6]["duration_min"]), "d8": d(rt[8]["duration_min"]), "dcons": d(con["duration_min"]), "dwash": d(ad[0].get("duration_min"))}
+
+
+def ml_fmt(txt, l):
+    for k, v in ml_vals(l).items():
+        txt = txt.replace("{" + k + "}", str(v or ""))
+    return txt
+
+
+def bk_need(l, need):
+    return url("booking", l) + "?service=locs&amp;need=" + need
+
+
+def ml_transfer(l, cls="marble"):
+    c = ML["home"][l]
+    return f"""<div class="ml-tr rv"><div><h3>{e(c['tr_t'])}</h3><p>{e(ml_fmt(c['tr_d'], l))}</p></div><a class="btn ghost" href="{bk_need(l, 'transfer')}">{e(c['tr_b'])} {ARR}</a></div>"""
+
+
+def ml_home(l):
+    c, F = ML["home"][l], ml_vals(l)
+    def card(pid, tt, dd, price, lab, need):
+        return f"""<article class="ml-card rv"><a class="ml-pic" href="{url(pid, l)}" aria-label="{e(ML[pid][l]['name'])}"><span class="arch" style="display:block">{img_tag(ML[pid]['image'], ML[pid][l]['name'], l=l, sizes="(max-width:720px) 38vw, 300px")}</span></a>
+<div class="ml-body"><h3>{e(tt)}</h3><p class="ml-price">{e(c['from'])} <b>{e(price)}</b></p><p class="txt">{e(dd)}</p><a class="btn small" href="{bk_need(l, need)}">{e(lab)}</a><a class="more" href="{url(pid, l)}">{e(c['more'])} {GO}</a></div></article>"""
+    return f"""
+<section class="ml marble" id="microlocs" aria-labelledby="ml-h">
+ <div class="wrap">
+  <div class="ml-head rv"><span class="k">{e(c['k'])}</span><h2 class="h" id="ml-h">{c['title']}</h2><p class="sub">{e(c['sub'])}</p></div>
+  <div class="ml-grid">{card('retie', c['retie_t'], c['retie_d'], F['p4'], c['book_retie'], 'retie')}{card('install', c['inst_t'], c['inst_d'], F['inst'], c['book_inst'], 'install')}</div>
+  {ml_transfer(l)}
+ </div>
+</section>
+"""
+
+
+def ml_links(l):
+    return f'<nav class="other-links">{"".join(f'''<a href="{url(p, l)}">{e(ML[p][l]["name"])} {GO}</a>''' for p in ("retie", "install"))}</nav>'
+
+
+def page_ml(pid):
+    def page(l):
+        c, s, x = ML[pid][l], locs_svc(), X[l]
+        need = pid
+        vs = ([kinds(s, "consult")[0]] if pid == "install" else []) + kinds(s, pid)
+        rows = ""
+        for v in vs:
+            pre = (T[l]["from"] + " ") if v.get("from") else ""
+            rows += f'''<li class="var rv"><div><b>{e(tr(v["name"], l))}</b><span>{e(pre + money(v["price_cad"], l))} · {e(dur(v.get("duration_min"), l))}</span></div><a class="btn small ghost" href="{pm_book(s, v, l)}">{e(PM[l]["book"])} {ARR}</a></li>'''
+        chips = "".join(f'<span class="chip">{e(addon_label(a, l))} · +{e(money(a["price_cad"], l))}</span>' for a in addons_of(s))
+        allg = gallery_items()
+        rel = [(i, g) for src in ML[pid]["gallery"] for i, g in enumerate(allg) if g["image"] == src]
+        relh = "".join(f'<button type="button" data-lb="{i}" aria-label="{e(t(l, "enlarge"))} — {e(tr(g.get("caption"), l))}"><span class="arch" style="display:block">{img_tag(g["image"], tr(g.get("alt"), l), l=l, w=400, h=533)}</span><span class="cap">{e(tr(g.get("caption"), l))}</span></button>' for i, g in rel)
+        steps = "".join(f'<li class="rv"><h3>{e(a)}</h3><p>{e(ml_fmt(b, l))}</p></li>' for a, b in c["steps"])
+        faqs = "".join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(ml_fmt(a, l))}</p></details>' for q, a in c["faq"])
+        pol = [tr(BK[k]["text"], l) for k in ("deposit", "cancellation_policy") if ready(BK.get(k, {})) and tr(BK[k].get("text"), l)]
+        other = "install" if pid == "retie" else "retie"
+        F = ml_vals(l)
+        fact = F["p4"] if pid == "retie" else F["inst"]
+        first = vs[0] if pid == "retie" else kinds(s, "install")[0]
+        facts = f'<dl class="facts lite"><div>{TAG}<span><dt>{e(x["price"])}</dt><dd>{e(T[l]["from"] + " " + fact)}</dd></span></div><div>{HOUR}<span><dt>{e(x["duration"])}</dt><dd>{e((T[l]["from"] + " ") if pid == "retie" else "")}{e(dur(first["duration_min"], l) if pid == "retie" else ("1 à 2 jours" if l == "fr" else "1 to 2 days"))}</dd></span></div></dl>'
+        cta = f'<div class="hero-cta"><a class="btn" href="{bk_need(l, need)}">{e(c["cta"])} {ARR}</a><a class="more" href="{url("prices", l)}#locs">{e(PM[l]["see_menu"])} {GO}</a></div>'
+        vid = dict(s, video=None, videos=[(s.get("videos") or [None])[0]]) if pid == "retie" else None
+        return phero(l, c["k"], c["title"], c["sub"], c["intro"], facts + cta, f'<div class="arch">{img_tag(ML[pid]["image"], c["name"], l=l, lazy=False)}</div>') + f"""
+<section class="svd"><div class="wrap svd-grid">
+ <div>
+  <div class="rv"><span class="k">{e(c['list_k'])}</span><p class="txt" style="margin-top:8px">{e(c['list_sub'])}</p></div>
+  <ul class="vars">{rows}</ul>
+  <div class="rv" style="margin-top:28px"><span class="k">{e(x['addons'])}</span><div class="chips">{chips}</div></div>
+ </div>
+ <div class="svd-work"><span class="k">{e(x['work'])}</span><div class="mini" data-carousel>{relh}</div></div>
+</div></section>
+<section class="ml-steps"><div class="wrap">
+ <div class="rv"><span class="k">{e(c['steps_k'])}</span><h2 class="h">{c['steps_t']}</h2></div>
+ <ul>{steps}</ul>
+ {svc_video(vid, l) if vid else ''}
+ {ml_transfer(l)}
+</div></section>
+<section class="ess" id="faq"><div class="wrap"><div class="ess-grid">
+ <div class="ess-col rv"><h3>{e(x['faq_t'])}</h3><div class="faq">{faqs}</div></div>
+ <div class="ess-col rv"><h3>{e(x['pol_t'])}</h3><ul class="ticks">{''.join(f'<li>{e(p)}</li>' for p in x['pol'] + pol)}</ul></div>
+</div></div></section>
+<section class="others"><div class="wrap"><span class="k">{e(x['other'])}</span><nav class="other-links"><a href="{url(other, l)}">{e(ML[other][l]['name'])}</a><a href="{url('services', l)}">{e(x['all_services'])} {GO}</a></nav></div></section>
+{lightbox(l)}
+""" + final_cta(l)
+    return page
+
+
 # ------------------------------------------------------------------ pages
 def page_home(l):
     h, sig = S["home"], S["signature"]
@@ -392,11 +511,12 @@ def page_home(l):
    <span class="rule"></span>
    <p class="sub">{e(tr(h['hero_sub'], l))}</p>
    <p class="txt">{e(tr(h['hero_text'], l))}</p>
+   <div class="hero-need"><a href="{url('retie', l)}">{e(ML['home'][l]['hero_retie'])} <b>{e(ML['home'][l]['from'].lower())} {e(ml_vals(l)['p4'])}</b></a><a href="{url('install', l)}">{e(ML['home'][l]['hero_inst'])} <b>{e(ML['home'][l]['from'].lower())} {e(ml_vals(l)['inst'])}</b></a></div>
    <div class="hero-cta"><a class="btn" href="{url('booking', l)}">{e(t(l, 'cta_book'))} {ARR}</a><span class="loc">{PIN} {e(t(l, 'private_studio'))} · Laval, Québec</span></div>
   </div>
  </div>
 </section>
-
+{ml_home(l)}
 <section class="promise" aria-labelledby="promise-h">
  <div class="wrap promise-grid rv">
   <div class="promise-num" aria-hidden="true"><b>1</b><span>{e(t(l, 'promise_num'))}</span></div>
@@ -536,7 +656,7 @@ def svc_payload(l):
         ps = [v.get("price_cad") for v in s.get("variations", []) if v.get("status", "READY") == "READY" and v.get("price_cad") not in (None, "") and "onsultation" not in v["name"]["fr"]]
         out.append({"from_txt": (t(l, "from") + " " + money(min(ps), l)) if ps else "", "id": s["id"], "name": tr(s["name"], l), "price": s.get("price_cad"), "dur": s.get("duration_min"), "img": svc_img(s),
                     "sizes": s.get("sizes", True), "lengths": s.get("lengths", True),
-                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from")), "img": (v.get("image") or "").replace("-l.webp", "-s.webp")}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
+                    "variations": [dict({"name": tr(v["name"], l), "price": v.get("price_cad"), "dur": v.get("duration_min"), "from": bool(v.get("from")), "img": (v.get("image") or "").replace("-l.webp", "-s.webp")}, **({"per_week": dict(v["per_week"], label=tr(v["per_week"]["label"], l))} if v.get("per_week") else {}), **({"need": "transfer" if v.get("transfer") else v["kind"], "weeks": v.get("weeks")} if v.get("kind") else {})) for v in s.get("variations", []) if v.get("status", "READY") == "READY"],
                     "addons": [{"name": tr(a["name"], l), "price": a.get("price_cad"), "label": addon_label(a, l)} for a in s.get("addons", []) if a.get("status", "READY") == "READY"]})
     return out
 
@@ -623,7 +743,7 @@ def page_service(s, l):
     vars_ = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
     adds = [a for a in s.get("addons", []) if a.get("status", "READY") == "READY"]
     book = url("booking", l) + "?service=" + s["id"]
-    vcards = "".join(f"""<li class="var rv"><div><b>{e(tr(v['name'], l))}</b><span>{e(money(v.get('price_cad'), l)) if v.get('price_cad') not in (None, '') else e(svc_price(s, l))} · {e(dur(v.get('duration_min'), l)) if v.get('duration_min') else e(svc_dur(s, l))}</span></div><a class="btn small ghost" href="{book}&amp;variation={urllib.parse.quote(tr(v['name'], l))}">{e(x['book_style'])} {ARR}</a></li>""" for v in vars_)
+    vcards = "".join(f"""<li class="var rv"><div><b>{e(tr(v['name'], l))}</b><span>{e(((T[l]["from"] + " ") if v.get("from") else "") + money(v.get('price_cad'), l)) if v.get('price_cad') not in (None, '') else e(svc_price(s, l))} · {e(dur(v.get('duration_min'), l)) if v.get('duration_min') else e(svc_dur(s, l))}</span></div><a class="btn small ghost" href="{book}&amp;variation={urllib.parse.quote(tr(v['name'], l))}">{e(x['book_style'])} {ARR}</a></li>""" for v in vars_)
     allg = gallery_items()
     rel = [(i, g) for i, g in enumerate(allg) if g.get("category") == s["id"]][:8]
     relh = "".join(f'<button type="button" data-lb="{i}" aria-label="{e(t(l, "enlarge"))} — {e(tr(g.get("caption"), l))}"><span class="arch" style="display:block">{img_tag(g.get("thumb") or g["image"], tr(g.get("alt"), l), l=l, w=400, h=533)}</span><span class="cap">{e(tr(g.get("caption"), l))}</span></button>' for i, g in rel)
@@ -638,6 +758,7 @@ def page_service(s, l):
  <div>
   <div class="rv"><span class="k">{e(x['styles'])}</span><p class="txt" style="margin-top:8px">{e(x['styles_sub'])}</p></div>
   <ul class="vars">{vcards or f'<li class="var"><div><b>{e(t(l, "variations_pending"))}</b></div></li>'}</ul>
+  {ml_links(l) if s["id"] == "locs" else ""}
   {style_photos(s, l)}
   {svc_video(s, l)}
   {addh}
@@ -717,7 +838,11 @@ def page_journal(l):
 def page_booking(l):
     sched = BK.get("mode") == "scheduler" and BK.get("scheduler_url")
     data = svc_payload(l)
-    pick = "".join(f"""<label><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"><span class="sl"><b>{e(s['name'])}</b><i>{e(s.get('from_txt') or '')}</i><span class="tick">{TICK}</span></span></label>""" for s in data)
+    def tile(s, need="", label="", price=""):
+        return f"""<label{' class="ml-pick"' if need else ''}><input type="radio" name="service" value="{e(s['name'])}" data-id="{s['id']}"{f' data-need="{need}"' if need else ''}><span class="sl"><b>{e(label or s['name'])}</b><i>{e(price or s.get('from_txt') or '')}</i><span class="tick">{TICK}</span></span></label>"""
+    MB, F = ML["booking"][l], ml_vals(l)
+    fr_ = t(l, "from") + " "
+    pick = "".join((tile(s, "retie", MB["retie"], fr_ + F["p4"]) + tile(s, "install", MB["install"], fr_ + F["inst"]) + tile(s, "transfer", MB["transfer"], "Consultation · " + F["cons"])) if s["id"] == "locs" else tile(s) for s in data)
 
     def pills(name, keys, typ="radio"):
         return '<div class="pills">' + "".join(f'<label><input type="{typ}" name="{name}" value="{e(t(l, k))}"><span>{e(t(l, k))}</span></label>' for k in keys) + "</div>"
@@ -756,6 +881,8 @@ def page_booking(l):
 
   <div class="step" id="s2"><div class="step-h"><span class="medal">02</span><div><h2>{e(t(l, 'step_style'))}</h2><p>{e(t(l, 'style_step_sub'))}</p></div></div>
    <div class="grp" id="var-wrap"><span class="lab">{e(t(l, 'variation_label'))}</span><p class="hint" id="var-hint" hidden>{e(t(l, 'var_pick_hint'))}</p><div class="vtiles" id="var-choices"><a class="hint" href="#s1">{e(t(l, 'choose_service_first'))} ↑</a></div>
+    <p class="hint need-note" id="need-retie" hidden>{e(ML["booking"][l]["first"])} <button type="button" id="need-switch">{e(ML["booking"][l]["first_link"])} ({e(ml_vals(l)["cons"])})</button></p>
+    <p class="hint need-note" id="need-transfer" hidden>{e(ML["booking"][l]["photo"])} <a href="#f-photo-name">{e(t(l, 'photo_choose'))} ↓</a></p>
     <div class="field" id="weeks-wrap" hidden><label for="f-weeks">{e(t(l, 'weeks_q'))}</label><select id="f-weeks" name="weeks"></select></div></div>
    <div class="grp" id="len-wrap"><span class="lab">{e(t(l, 'length_label'))}</span>{pills('length', ['len_short', 'len_medium', 'len_long', 'len_xlong'])}</div>
    <div class="grp" id="size-wrap"><span class="lab">{e(t(l, 'size_label'))}</span>{pills('size', ['size_small', 'size_medium', 'size_large'])}</div>
@@ -834,18 +961,18 @@ PM = {
            "keys": [("tag", "Le prix du travail", "Les tarifs couvrent le travail de Dior. Les extensions (mèches) ne sont pas incluses, sauf mention."),
                     ("ladder", "Plus fin = plus de temps", "Plus la tresse est petite, plus elle demande de temps et de minutie : le prix suit la finesse."),
                     ("check", "Confirmé avant le rendez-vous", "Dior confirme toujours le tarif final avec vous avant votre rendez-vous.")],
-           "cad": "Prix en dollars canadiens", "search": "Trouver un style", "search_ph": "Ex. : Fulani, knotless, retie…",
+           "cad": "Prix en dollars canadiens", "search": "Trouver un style", "search_ph": "Ex. : Fulani, knotless, resserrage…",
            "none": "Aucun style ne correspond. Essayez un autre mot, ou envoyez-nous une photo du style souhaité.",
            "noext": "Extensions non incluses", "from": "À partir de", "quote": "Sur devis", "book": "Réserver",
            "thick": "Plus grosses · plus rapide", "fine": "Plus fines · plus minutieux", "lines": "lignes", "line": "ligne",
-           "j_steps": ["Consultation", "Installation", "Entretien (retie)"],
+           "j_steps": ["Consultation", "Installation", "Resserrage (retie)"],
            "j_consult": "Obligatoire pour toute nouvelle cliente", "j_define": "Ensemble, on définit :",
            "size": "Taille", "length": "Longueur", "colors": "Couleurs", "technique": "Technique",
            "sizes": "Petites ou moyennes", "inch": "po", "techs": "Mini-torsades (micro twists) ou tresses",
            "colnames": ["Noir", "Brun", "Blond", "Bordeaux"],
            "no_ext": "Sans extensions", "with_ext": "Avec extensions", "day": "Prévoyez 1 journée complète — jusqu’à 2 jours selon la longueur, la taille et la densité.",
-           "retie_q": "Depuis combien de temps date votre dernier retie ?", "weeks": "semaines", "week": "semaine",
-           "retie_extra": "par semaine supplémentaire après 8 semaines", "retie_tip": "Astuce : un retie toutes les 4 à 6 semaines garde vos locs nettes… et coûte moins cher.",
+           "retie_q": "Depuis combien de temps date votre dernier resserrage ?", "weeks": "semaines", "week": "semaine",
+           "retie_extra": "par semaine supplémentaire après 8 semaines", "retie_tip": "Astuce : un resserrage toutes les 4 à 6 semaines garde vos locs nettes… et coûte moins cher.",
            "regrowth": "Repousse", "unsure_t": "Votre style n’est pas sur la carte ?", "unsure": "Envoyez une photo du style que vous voulez : Dior vous répond avec un prix.",
            "send_photo": "Envoyer une photo", "dur": "Durée", "see_menu": "Voir la carte des tarifs", "jump": "Aller à"},
     "en": {"kicker": "Price menu", "title": "Our <em>prices</em>", "sub": "Clear, detailed, no surprises.",
@@ -1042,7 +1169,8 @@ def pm_journey(s, vs, l):
 <p class="pm-mini">{e(P['j_define'])}</p>
 <dl class="pm-def"><div><dt>{e(P['size'])}</dt><dd>{e(P['sizes'])}</dd></div><div><dt>{e(P['length'])}</dt><dd class="lens">{lens}</dd></div>
 <div><dt>{e(P['colors'])}</dt><dd class="sws">{sw}</dd></div><div><dt>{e(P['technique'])}</dt><dd>{e(P['techs'])}</dd></div></dl>
-<a class="btn small" href="{pm_book(s, c, l)}">{e(P['book'])} {ARR}</a></li>"""
+<a class="btn small" href="{pm_book(s, c, l)}">{e(P['book'])} {ARR}</a>
+<p class="pm-mini"><a href="{bk_need(l, 'transfer')}">{e(ML['home'][l]['tr_t'])}</a></p></li>"""
     step2 = ""
     if inst:
         boxes = "".join(f'<a class="pm-opt" href="{pm_book(s, v, l)}" data-q="{pm_q(s, v, l)}"><span>{e(P["no_ext"] if i == 0 else P["with_ext"])}</span>{pm_price(v, l)}<span class="pm-bk">{e(P["book"])} {GO}</span></a>' for i, v in enumerate(inst))
@@ -1055,7 +1183,7 @@ def pm_journey(s, vs, l):
                           "book": url("booking", l) + "?service=" + s["id"] + "&variation=",
                           "names": {str(v["weeks"]): tr(v["name"], l) for v in ret}})
         first = ret[0]
-        step3 = f"""<li class="pm-step pm-retie" data-q="{e('retie resserrement entretien maintenance ' + ' '.join(tr(v['name'], l) for v in ret).lower())}"><span class="medal">03</span><h3>{e(P['j_steps'][2])}</h3>
+        step3 = f"""<li class="pm-step pm-retie" data-q="{e('retie resserrage resserrement retouche reprise racines retightening entretien maintenance ' + ' '.join(tr(v['name'], l) for v in ret).lower())}"><span class="medal">03</span><h3>{e(P['j_steps'][2])}</h3>
 <div class="rt" data-retie='{e(cfg)}'>
  <label class="rt-q" for="rt-range">{e(P['retie_q'])}</label>
  <div class="rt-body">
@@ -1077,6 +1205,8 @@ def pm_journey(s, vs, l):
 
 def pm_from(s, l):
     vs = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY" and v.get("price_cad") not in (None, "")]
+    if kinds(s, "retie") and kinds(s, "install"):
+        return svc_price(s, l)
     main = [v for v in vs if v.get("kind") not in ("consult", "retie")] or vs
     return f'{PM[l]["from"]} {money(min(v["price_cad"] for v in main), l)}' if main else PM[l]["quote"]
 
@@ -1131,7 +1261,7 @@ def page_prices(l):
 
 
 PAGES = {"home": page_home, "atelier": page_atelier, "services": page_services, "prices": page_prices,
-         "gallery": page_gallery, "booking": page_booking, "journal": page_journal}
+         "retie": page_ml("retie"), "install": page_ml("install"), "gallery": page_gallery, "booking": page_booking, "journal": page_journal}
 META = {"home": ("meta_home", "meta_home_desc"), "atelier": ("meta_atelier", "meta_atelier_desc"), "services": ("meta_services", "meta_services_desc"), "prices": ("meta_prices", "meta_prices_desc"),
         "gallery": ("meta_gallery", "meta_gallery_desc"), "booking": ("meta_booking", "meta_booking_desc"), "journal": ("meta_journal", "meta_journal_desc")}
 
@@ -1154,9 +1284,12 @@ def build():
     urls = []
     for l in LANGS:
         for p, fn in PAGES.items():
-            tk, dk = META[p]
-            title = T[l][tk]
-            desc = T[l][dk] if dk else re.sub("<[^>]+>", " ", T[l]["meta_home_desc"])
+            if p in ("retie", "install"):
+                title, desc = ml_fmt(ML[p][l]["seo_title"], l), ml_fmt(ML[p][l]["seo_desc"], l)
+            else:
+                tk, dk = META[p]
+                title = T[l][tk]
+                desc = T[l][dk] if dk else re.sub("<[^>]+>", " ", T[l]["meta_home_desc"])
             body = fn(l)
             write(url(p, l).strip("/") + "/index.html", head(p, l, title, desc) + header(p, l) + body + footer(p, l))
             if p != "journal" or JOURNAL_LIVE:

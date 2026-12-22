@@ -801,6 +801,12 @@
            "required": false
           },
           {
+           "label": "Consultation pour microlocs posées ailleurs",
+           "name": "transfer",
+           "widget": "boolean",
+           "required": false
+          },
+          {
            "label": "Sous-groupe sur la carte des tarifs",
            "name": "group",
            "widget": "object",

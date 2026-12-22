@@ -67,6 +67,33 @@ const at = iso => new Date(iso);
     await run(st, at('2026-12-28T20:00:00Z'));
     ok(x3.review_sent && !sent.some(s => /visite/.test(s.subject)), 'no extra review e-mail once the receipt was sent');
   }
+  // microlocs: next retie suggested on the receipt, then reminder 10 days before
+  {
+    const core = require('../netlify/functions/_lib/core'), recu = require('../netlify/functions/recu').handler;
+    ok(core.variationPrice('locs', 'Retie — 6 semaines') === 170 && core.variationPrice('locs', 'Resserrage — 6 semaines') === 170 && core.variationPrice('locs', 'Retie — 6 weeks') === 170, 'old and new retie names keep their price');
+    ok(core.variationPrice('locs', 'Retie — 11 semaines') === 245 && core.serviceDuration('locs', 'Resserrage — 11 semaines') === 345, 'extra weeks still computed under both names');
+    const tk = JSON.parse((await owner({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'login', pin: '482917' }) }, {})).body).token, H = { authorization: 'Bearer pin.' + tk };
+    const mk = (id, o) => Object.assign({ id, ref: 'DB-' + id, status: 'confirmed', created: '2026-12-20T15:00:00Z', date: '2027-01-10', time: '10:00', duration: 270, name: 'Fatou Ba', email: id + '@example.com', phone: '', service: 'locs', service_name: 'Microlocs', lang: 'fr', history: [] }, o);
+    const rc = id => owner({ httpMethod: 'POST', headers: H, body: JSON.stringify({ action: 'receipt', id, lines: [{ label: 'Microlocs', amount: 170 }], deposit: 30, next_weeks: 6 }) }, {});
+    for (const x of [mk('r1'), mk('r2', { phone: '514 555 0101', contact_pref: 'Texto' }), mk('r3'), mk('r4')]) await st.setJSON('appt/' + x.id, x);
+    sent.length = 0; await rc('r1'); const j2 = JSON.parse((await rc('r2')).body); await rc('r3'); await rc('r4');
+    ok(sent[0].html.includes('Réserver mon resserrage') && sent[0].html.includes('need=retie&amp;w=6') && sent[0].html.includes('21 février'), 'receipt suggests the next retie (6 weeks later) with a booking button');
+    ok(/need=retie&w=6/.test(j2.sms), 'text client: the ready text carries the booking link');
+    for (const id of ['r1', 'r2', 'r3', 'r4']) { const a = await st.get('appt/' + id, { type: 'json' }); a.receipt.date = '2027-01-10'; await st.setJSON('appt/' + id, a); }
+    await st.setJSON('appt/r3b', mk('r3b', { email: 'r3@example.com', date: '2027-02-20', status: 'pending', created: '2027-02-01T15:00:00Z' }));
+    sent.length = 0; await run(st, at('2027-02-05T17:00:00Z')); ok(!sent.some(s => /resserrage/i.test(s.subject)), 'nothing sent more than 10 days before');
+    await run(st, at('2027-02-12T17:00:00Z'));
+    const rem = sent.filter(s => /resserrage/i.test(s.subject));
+    ok(rem.some(s => s.to[0] === 'r1@example.com') && rem.some(s => s.to[0] === 'diorbraidstudio@gmail.com' && s.html.includes('sms:')), 'e-mail client reminded; for a text client Dior gets a ready text');
+    ok(!rem.some(s => s.to[0] === 'r3@example.com'), 'no reminder when she has already booked');
+    ok(!rem.some(s => s.to[0] === 'r2@example.com'), 'text client gets no e-mail');
+    const c0 = rem.length; await run(st, at('2027-02-12T18:00:00Z')); ok(sent.filter(s => /resserrage/i.test(s.subject)).length === c0, 'reminder sent only once');
+    const u = new URL(/https?:[^\s"]*stop=1[^\s"]*/.exec(rem.find(s => s.to[0] === 'r1@example.com').text)[0]), qs = Object.fromEntries(u.searchParams);
+    await recu({ httpMethod: 'GET', queryStringParameters: qs }); ok(!(await st.get('appt/r1', { type: 'json' })).no_retie_reminder, 'opening the stop link alone changes nothing');
+    await recu({ httpMethod: 'POST', queryStringParameters: qs }); ok((await st.get('appt/r1', { type: 'json' })).no_retie_reminder, 'one tap stops the reminders');
+    ok((await recu({ httpMethod: 'POST', queryStringParameters: Object.assign({}, qs, { id: 'r4' }) })).statusCode === 403, 'a stop link only works for its own client');
+    for (const id of ['r1', 'r2', 'r3', 'r3b', 'r4']) await st.delete('appt/' + id);
+  }
   // PIN sign-in
   let r = await owner({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'login', pin: '000000' }) }, {});
   ok(r.statusCode === 401, 'wrong PIN refused');
