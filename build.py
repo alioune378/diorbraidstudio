@@ -442,7 +442,8 @@ def ml_home(l):
 
 
 def ml_links(l):
-    return f'<nav class="other-links">{"".join(f'''<a href="{url(p, l)}">{e(ML[p][l]["name"])} {GO}</a>''' for p in ("retie", "install"))}</nav>'
+    links = "".join(f'<a href="{url(p, l)}">{e(ML[p][l]["name"])} {GO}</a>' for p in ("retie", "install"))
+    return '<nav class="other-links">' + links + "</nav>"
 
 
 def page_ml(pid):
