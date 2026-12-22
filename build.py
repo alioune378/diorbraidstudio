@@ -727,16 +727,26 @@ def essentials(l, svc=None):
 </div></section>"""
 
 
+def has_sound(src):
+    """The mp4 holds a sound track (handler type 'soun')."""
+    f = os.path.join(ROOT, src.lstrip("/"))
+    return os.path.exists(f) and b"soun" in open(f, "rb").read()
+
+
 def svc_video(s, l):
     vids = [v for v in ([s.get("video")] + list(s.get("videos") or [])) if v and v.get("src")]
     if not vids:
         return ""
     k = "En vidéo" if l == "fr" else "On video"
-    tags = "".join(f'<video src="{e(v["src"])}" poster="{e(v.get("poster", ""))}" controls playsinline muted preload="none" '
-                   f'aria-label="{e(tr(v.get("title"), l) or k)}" '
-                   f'style="display:block;width:100%;max-width:360px;aspect-ratio:9/16;border-radius:22px;background:#2B1810;box-shadow:0 18px 40px -22px rgba(43,24,16,.55)"></video>' for v in vids)
+    play, snd = ("Lire la vidéo", "Activer le son") if l == "fr" else ("Play video", "Turn sound on")
+    snd_off = "Couper le son" if l == "fr" else "Mute"
+    # no native controls: iPhone dims the whole picture while its own buttons are showing
+    tags = "".join(f'<div class="vid" data-vid{"" if has_sound(v["src"]) else " data-silent"}><video src="{e(v["src"])}" poster="{e(v.get("poster", ""))}" playsinline muted preload="none" aria-label="{e(tr(v.get("title"), l) or k)}"></video>'
+                   f'<button type="button" class="vid-tap" aria-label="{e(play)} — {e(tr(v.get("title"), l) or k)}"><span class="vid-play" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M8 4.5v17l14-8.5z" fill="currentColor"/></svg></span></button>'
+                   f'<button type="button" class="vid-snd" data-on="{e(snd_off)}" data-off="{e(snd)}" aria-label="{e(snd)}" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7.5h3L10.5 4v12L6 12.5H3z" fill="currentColor"/><path class="w" d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10"/><path class="x" d="m13.5 8 4 4m0-4-4 4"/></svg></button>'
+                   f'<span class="vid-bar" aria-hidden="true"><i></i></span></div>' for v in vids)
     return (f'<div class="rv" style="margin-top:28px"><span class="k">{k}</span>'
-            f'<div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:12px">{tags}</div></div>')
+            f'<div class="vids">{tags}</div></div>')
 
 
 def page_service(s, l):

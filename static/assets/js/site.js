@@ -620,3 +620,23 @@
     });
   });
 })();
+
+/* service videos: tap to play / pause, separate sound button */
+(function () {
+  'use strict';
+  var d = document, all = [].slice.call(d.querySelectorAll('[data-vid]'));
+  all.forEach(function (box) {
+    var v = box.querySelector('video'), tap = box.querySelector('.vid-tap'), snd = box.querySelector('.vid-snd'), bar = box.querySelector('.vid-bar i');
+    v.muted = true;
+    tap.addEventListener('click', function () {
+      if (!v.paused) { v.pause(); return; }
+      all.forEach(function (o) { var x = o.querySelector('video'); if (x !== v) x.pause(); });
+      var p = v.play(); if (p && p.catch) p.catch(function () { box.classList.remove('on'); });
+    });
+    v.addEventListener('play', function () { box.classList.add('on'); snd.hidden = box.hasAttribute('data-silent'); });
+    v.addEventListener('pause', function () { box.classList.remove('on'); });
+    v.addEventListener('ended', function () { box.classList.remove('on'); snd.hidden = true; bar.style.width = '0'; v.load(); }); // back to the cover picture
+    v.addEventListener('timeupdate', function () { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100) + '%'; });
+    snd.addEventListener('click', function () { v.muted = !v.muted; snd.classList.toggle('loud', !v.muted); snd.setAttribute('aria-label', snd.getAttribute(v.muted ? 'data-off' : 'data-on')); });
+  });
+})();
