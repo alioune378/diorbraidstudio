@@ -79,7 +79,7 @@
   function svcName(id) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
   function svcVar(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; return s ? (s.variations || []).filter(function (x) { return x.name === String(variation || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1') || x.name_en === variation; })[0] || null : null; }
   function svcDur(id, variation) { var s = (DATA.services || []).filter(function (x) { return x.id === id; })[0]; if (!s) return null; var v = (s.variations || []).filter(function (x) { return x.name === String(variation || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1') || x.name_en === variation; })[0]; return (v && v.duration_min) || s.duration_min || null; }
-  function renderAll() { renderAppts(); renderReq(); renderCal(); renderBlocks(); renderHours(); renderClients(); loadSubs(); }
+  function renderAll() { renderAppts(); renderReq(); renderCal(); renderBlocks(); renderHours(); renderDates(); renderClients(); loadSubs(); }
 
   // ---------------------------------------------------------------- messages to clients
   function msgText(a, kind) {
@@ -243,6 +243,58 @@
       });
   });
 
+  // ---------------------------------------------------------------- my dates (open / close chosen days)
+  var mdMonth = today().slice(0, 7), picked = {}, mdBusy = false;
+  function hoursOn(ds) { var s = DATA.settings, own = (s.dates || {})[ds]; return own ? own : (s.open_only || ds > addDays(today(), s.horizon_days)) ? [] : (s.weekly[String(dow(ds))] || []); }
+  function dayBlocked(ds) { return DATA.blocks.some(function (b) { return b.all_day && ds >= b.date && ds <= (b.end_date || b.date); }); }
+  function isOpen(ds) { return hoursOn(ds).length > 0 && !dayBlocked(ds); }
+  function shiftMonth(m, n) { return new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7); }
+  function renderDates() {
+    var s = DATA.settings; if (!s) return;
+    var td = today(), last = addDays(td, 90), n = Object.keys(picked).length;
+    d.getElementById('open-only').checked = !!s.open_only;
+    d.getElementById('open-only-msg').textContent = s.open_only ? 'Tout est fermé, sauf les dates que vous ouvrez ici.' : 'En ce moment, tous les jours de votre horaire habituel sont ouverts d’office pour les ' + s.horizon_days + ' prochains jours, sauf ceux que vous fermez.';
+    d.getElementById('weekly-msg').textContent = s.open_only ? 'Non utilisé en ce moment : seules les dates ouvertes dans « Mes dates » sont proposées.' : 'Ces heures s’appliquent à tous les jours que vous n’avez pas modifiés dans « Mes dates ».';
+    d.getElementById('md-label').textContent = MONTHS[+mdMonth.slice(5, 7) - 1] + ' ' + mdMonth.slice(0, 4);
+    d.querySelector('[data-md="-1"]').disabled = mdMonth <= td.slice(0, 7);
+    d.querySelector('[data-md="1"]').disabled = mdMonth >= last.slice(0, 7);
+    var h = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map(function (x) { return '<span class="dow">' + x + '</span>'; }).join('');
+    var first = mdMonth + '-01', nb = new Date(+mdMonth.slice(0, 4), +mdMonth.slice(5, 7), 0).getDate();
+    for (var i = 0; i < (dow(first) + 6) % 7; i++) h += '<span></span>';
+    for (var k = 1; k <= nb; k++) {
+      var ds = mdMonth + '-' + p2(k), op = isOpen(ds), off = ds < td || ds > last, ap = evsOn(ds).a.length;
+      h += '<button type="button" data-pick="' + ds + '" class="' + (op ? 'open' : 'closed') + '" aria-pressed="' + !!picked[ds] + '" aria-label="' + fmtDate(ds, true) + (op ? ', ouvert' : ', fermé') + (ap ? ', ' + ap + ' rendez-vous' : '') + '"' + (off ? ' disabled' : '') + '>' + k + '<span class="dots">' + (ap ? '<i></i>' : '') + '</span></button>';
+    }
+    d.getElementById('md-grid').innerHTML = h;
+    d.getElementById('md-bar').hidden = !n;
+    d.getElementById('md-count').textContent = n + (n > 1 ? ' jours choisis' : ' jour choisi');
+  }
+  d.querySelectorAll('[data-md]').forEach(function (b) { b.addEventListener('click', function () { mdMonth = shiftMonth(mdMonth, +b.getAttribute('data-md')); renderDates(); }); });
+  d.getElementById('md-grid').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-pick]'); if (!b || b.disabled) return;
+    var ds = b.getAttribute('data-pick'); if (picked[ds]) delete picked[ds]; else picked[ds] = 1;
+    renderDates();
+  });
+  d.querySelector('[data-md-clear]').addEventListener('click', function () { picked = {}; renderDates(); });
+  function mdSend(action, body, msg) {
+    if (mdBusy) return; mdBusy = true;
+    api('POST', action, body).then(function (j) {
+      if (j.ok) { DATA.settings = j.settings; if (j.blocks) DATA.blocks = j.blocks; if (action === 'dates') picked = {}; toast(msg); renderCal(); renderBlocks(); }
+      else toast(j.error === 'hours' ? 'L’heure de fin doit être après l’heure de début.' : 'Non enregistré, réessayez.');
+    }, function () { toast('Non enregistré. Vérifiez votre connexion.'); }).then(function () { mdBusy = false; renderDates(); });
+  }
+  d.querySelectorAll('[data-md-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var op = b.getAttribute('data-md-set') === 'open', list = Object.keys(picked).sort(); if (!list.length) return;
+      mdSend('dates', { dates: list, open: op, start: d.getElementById('md-start').value, end: d.getElementById('md-end').value }, list.length > 1 ? (op ? list.length + ' jours ouverts aux clientes.' : list.length + ' jours fermés aux clientes.') : fmtDate(list[0], true) + (op ? ' : ouvert aux clientes.' : ' : fermé aux clientes.'));
+    });
+  });
+  d.getElementById('open-only').addEventListener('change', function (ev) {
+    var on = ev.target.checked;
+    if (on && !confirm('Tous les jours seront fermés aux clientes, sauf les dates que vous ouvrez vous-même. Vos rendez-vous déjà pris ne changent pas. Continuer ?')) { ev.target.checked = false; return; }
+    mdSend('open_only', { on: on }, on ? 'Seules vos dates choisies sont ouvertes.' : 'Votre horaire habituel est de nouveau ouvert.');
+  });
+
   // ---------------------------------------------------------------- hours / settings
   function renderHours() {
     var s = DATA.settings; if (!s) return;
@@ -266,7 +318,7 @@
     var settings = { weekly: weekly, step: +d.getElementById('s-step').value, buffer: +d.getElementById('s-buffer').value, lead_hours: +d.getElementById('s-lead').value, horizon_days: +d.getElementById('s-horizon').value, instant: d.getElementById('s-instant').checked };
     api('POST', 'settings', { settings: settings }).then(function (j) {
       d.getElementById('hours-msg').textContent = j.ok ? 'Enregistré. Le site propose maintenant ces créneaux.' : 'Erreur, réessayez.';
-      if (j.ok) { DATA.settings = j.settings; renderHours(); }
+      if (j.ok) { DATA.settings = j.settings; renderHours(); renderDates(); }
     });
   });
 

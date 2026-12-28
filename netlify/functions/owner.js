@@ -161,6 +161,30 @@ exports.handler = async (event, context) => {
         return json(200, { ok: true, block: b });
       }
       case 'unblock': { await st.delete('block/' + String(body.id).replace(/[^\w-]/g, '')); return json(200, { ok: true }); }
+      case 'dates': { // “Mes dates”: open or close the chosen dates for clients
+        const dates = [...new Set(Array.isArray(body.dates) ? body.dates : [])].slice(0, 100), open = body.open === true;
+        const today = core.nowLocal().date;
+        if (!dates.length || dates.some(x => !core.isDate(x) || x < today)) return json(422, { error: 'dates' });
+        if (open && (!core.isTime(body.start) || !core.isTime(body.end) || body.end <= body.start)) return json(422, { error: 'hours' });
+        for (const k of Object.keys(settings.dates)) if (k < today) delete settings.dates[k];
+        let blocks = await S.listJSON(st, 'block/');
+        const before = blocks;
+        for (const x of dates) {
+          settings.dates[x] = open ? [[body.start, body.end]] : [];
+          if (!open) continue;
+          const { remove, add } = core.openBlocks(blocks, x);
+          blocks = blocks.filter(b => !remove.includes(b)).concat(add.map(b => Object.assign(b, { id: S.newId() })));
+        }
+        for (const b of blocks) if (!before.includes(b)) await st.setJSON('block/' + b.id, b);
+        await st.setJSON('settings', settings);
+        for (const b of before) if (!blocks.includes(b)) await st.delete('block/' + b.id);
+        return json(200, { ok: true, settings, blocks });
+      }
+      case 'open_only': {
+        settings.open_only = body.on === true;
+        await st.setJSON('settings', settings);
+        return json(200, { ok: true, settings });
+      }
       case 'settings': {
         if (event.httpMethod === 'GET') return json(200, { settings });
         const n = core.mergeSettings(body.settings);
@@ -173,6 +197,7 @@ exports.handler = async (event, context) => {
         n.lead_hours = Math.max(0, Math.min(336, Number(n.lead_hours) || 0));
         n.horizon_days = Math.max(7, Math.min(180, Number(n.horizon_days) || 60));
         n.instant = !!n.instant;
+        n.open_only = settings.open_only; n.dates = settings.dates; // changed only from “Mes dates”
         await st.setJSON('settings', n);
         return json(200, { ok: true, settings: n });
       }

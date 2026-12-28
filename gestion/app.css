@@ -111,3 +111,10 @@ a.ghost{color:var(--esp)}
 #dlg-body{overflow-wrap:anywhere;max-width:100%}
 #dlg-body .grid2>*{min-width:0}#dlg-body select,#dlg-body textarea{max-width:100%;box-sizing:border-box}#dlg{overflow-x:hidden}
 .rline button{padding-left:12px;padding-right:12px}
+
+/* Mes dates */
+.md{margin:10px 0}.md button.open{background:#EBCF92;border-color:#C99A4E;color:#2B1810;font-weight:600}.md button.closed{background:#EFE6DA;color:#857468;text-decoration:line-through}
+.md button:disabled{opacity:.35}.md button[aria-pressed="true"]{background:#2B1810;color:#fff;border-color:#2B1810;text-decoration:none}
+.md-key>i{display:inline-block;width:12px;height:12px;border-radius:4px;margin:0 2px 0 8px;vertical-align:-1px;border:1px solid #C99A4E}.md-key .o{background:#EBCF92}.md-key .x{background:#EFE6DA;border-color:#cbbdae}.md-key .s{background:#2B1810}.md-key .dots{display:inline-flex;margin-left:8px}
+.md-bar{position:sticky;bottom:8px;background:#FFF8EC;border:1px solid #C99A4E;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(43,24,16,.18)}.md-bar[hidden]{display:none}.md-bar .grid2{margin:8px 0}
+.md-bar .grid2{grid-template-columns:1fr 1fr}.md-bar .grid2>*{min-width:0}

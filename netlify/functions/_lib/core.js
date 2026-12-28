@@ -10,7 +10,9 @@ const DEFAULT_SETTINGS = {
   buffer: 15,        // minutes kept free after each appointment
   lead_hours: 24,    // minimum notice
   horizon_days: 60,  // how far ahead clients can book
-  instant: false     // true = auto-confirm when the service duration is known
+  instant: false,    // true = auto-confirm when the service duration is known
+  open_only: false,  // true = only the dates Dior opened herself (settings.dates) are offered
+  dates: {}          // per-date choice, wins over weekly hours: 'YYYY-MM-DD' → [['10:00','20:00']] (open) or [] (closed)
 };
 
 const pad = n => String(n).padStart(2, '0');
@@ -36,9 +38,16 @@ function abs(date, min) { return dayDiff('2000-01-01', date) * 1440 + min; }
 function mergeSettings(s) {
   const o = Object.assign({}, DEFAULT_SETTINGS, s || {});
   o.weekly = Object.assign({}, DEFAULT_SETTINGS.weekly, (s && s.weekly) || {});
+  o.dates = Object.assign({}, (s && s.dates) || {});
   return o;
 }
-function hasHours(settings) { return Object.values(settings.weekly).some(a => Array.isArray(a) && a.length); }
+/* Opening hours of one date: Dior's own choice for that date first, then the weekly hours (unless only chosen dates are open). */
+function hoursOn(settings, date) {
+  const own = settings.dates && settings.dates[date];
+  if (Array.isArray(own)) return own;
+  return settings.open_only ? [] : (settings.weekly[String(weekday(date))] || []);
+}
+function hasHours(settings) { return !!settings.open_only || Object.values(settings.dates || {}).some(a => Array.isArray(a) && a.length) || Object.values(settings.weekly).some(a => Array.isArray(a) && a.length); }
 
 function services() { return (SITE.services || []).filter(s => (s.status || 'READY') === 'READY'); }
 function service(id) { return services().find(s => s.id === id) || null; }
@@ -98,9 +107,9 @@ function availability({ settings, appts, blocks, serviceId, variation, from, day
   const start = from && isDate(from) && from > n.date ? from : n.date;
   for (let i = 0; i < (days || 42); i++) {
     const date = addDays(start, i);
-    if (date > lastDate) break;
+    if (date > lastDate && !(settings.dates[date] || []).length) continue; // a date Dior opened herself is offered even past the usual limit
     const slots = [];
-    for (const [a, b] of settings.weekly[String(weekday(date))] || []) {
+    for (const [a, b] of hoursOn(settings, date)) {
       for (let m = toMin(a); m + len <= toMin(b); m += settings.step) {
         const s = abs(date, m);
         if (s < minAbs) continue;
@@ -111,6 +120,19 @@ function availability({ settings, appts, blocks, serviceId, variation, from, day
     if (slots.length) res[date] = slots;
   }
   return { mode: 'slots', duration_known: !!dur, duration: dur, step: settings.step, days: res };
+}
+
+/* Dior opens a date that sits inside a whole-day block: that day comes out of the block, the other days stay blocked. */
+function openBlocks(blocks, date) {
+  const remove = [], add = [];
+  for (const b of blocks) {
+    const end = b.end_date || b.date;
+    if (!b.all_day || date < b.date || date > end) continue;
+    remove.push(b);
+    if (b.date < date) add.push(Object.assign({}, b, { end_date: addDays(date, -1) }));
+    if (end > date) add.push(Object.assign({}, b, { date: addDays(date, 1), end_date: end }));
+  }
+  return { remove, add };
 }
 
 function slotIsAvailable(args, date, time) {
@@ -155,4 +177,4 @@ function validateRequest(b) {
 }
 
 function refOf(id) { return 'DB-' + String(id || '').slice(-8, -2).toUpperCase(); }
-module.exports = { canon, variationPrice, refOf, TZ, DEFAULT_SETTINGS, mergeSettings, hasHours, availability, slotIsAvailable, lockKeys, validateRequest, serviceDuration, service, services, toMin, fromMin, isDate, isTime, addDays, nowLocal, clean, busyIntervals, overlaps, abs };
+module.exports = { canon, variationPrice, refOf, TZ, DEFAULT_SETTINGS, mergeSettings, hasHours, hoursOn, openBlocks, availability, slotIsAvailable, lockKeys, validateRequest, serviceDuration, service, services, toMin, fromMin, isDate, isTime, addDays, nowLocal, clean, busyIntervals, overlaps, abs };

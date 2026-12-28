@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,500;1,500&display=swap">
-<link rel="stylesheet" href="/gestion/app.css">
+<link rel="stylesheet" href="/gestion/app.css?v=2">
 <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
 <body>
@@ -70,12 +70,25 @@
   </div>
   <div id="cal-view"></div>
   <div class="row-between" style="margin-top:22px"><h2>Temps bloqué</h2><button class="ghost sm" data-block>+ Bloquer du temps</button></div>
+  <p class="small">Bloquer = <b>fermer</b> aux clientes. Pour <b>ouvrir</b> des dates, allez dans l’onglet Disponibilités.</p>
   <div id="blocks" class="list"></div>
  </section>
 
  <section data-panel="hours" hidden>
-  <h2>Heures d’ouverture</h2>
-  <p class="small">Les clientes ne voient des créneaux réels que lorsque des heures sont définies ici. Sans heures, le site reçoit des demandes avec une date souhaitée.</p>
+  <h2>Mes dates</h2>
+  <p class="small">Ce que les clientes voient sur le site. Touchez un ou plusieurs jours, puis choisissez <b>Ouvrir</b> ou <b>Fermer</b>.</p>
+  <label class="check"><input type="checkbox" id="open-only"> Ouvrir seulement les dates que je choisis</label>
+  <p class="small" id="open-only-msg"></p>
+  <div class="calnav"><button class="ghost sm" data-md="-1" aria-label="Mois précédent">‹</button><b id="md-label"></b><button class="ghost sm" data-md="1" aria-label="Mois suivant">›</button></div>
+  <div id="md-grid" class="month md"></div>
+  <p class="small md-key"><i class="o"></i> ouvert <i class="x"></i> fermé <i class="s"></i> choisi <span class="dots"><i></i></span> rendez-vous ou demande</p>
+  <div id="md-bar" class="md-bar" hidden>
+   <b id="md-count"></b>
+   <div class="grid2"><label>De<input type="time" id="md-start" value="10:00"></label><label>À<input type="time" id="md-end" value="20:00"></label></div>
+   <div class="acts"><button class="gold sm" data-md-set="open">Ouvrir</button><button class="ghost sm danger" data-md-set="close">Fermer</button><button class="ghost sm" data-md-clear>Annuler le choix</button></div>
+  </div>
+  <h2 style="margin-top:28px">Horaire habituel de la semaine</h2>
+  <p class="small" id="weekly-msg"></p>
   <div id="week-hours"></div>
   <div class="grid2">
    <label>Intervalle entre les créneaux<select id="s-step"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
@@ -103,6 +116,6 @@
 <dialog id="dlg"><form method="dialog" id="dlg-form"><div id="dlg-body"></div><div class="dlg-actions"><button class="ghost" value="cancel" formnovalidate>Fermer</button><button class="gold" id="dlg-ok" value="ok">OK</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script id="svc" type="application/json"></script>
-<script src="/gestion/app.js" defer></script>
+<script src="/gestion/app.js?v=2" defer></script>
 </body>
 </html>

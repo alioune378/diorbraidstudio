@@ -1,0 +1,31 @@
+'use strict';
+/* “Mes dates”: open / close chosen dates, open-only mode. Run: node tests/dates.test.js */
+const assert = require('assert');
+global.__DIOR_STORE = require('./memstore')();
+const core = require('../netlify/functions/_lib/core');
+const owner = require('../netlify/functions/owner').handler, avail = require('../netlify/functions/availability').handler, request = require('../netlify/functions/request').handler;
+const as = { clientContext: { user: { email: 'dior@example.com' } } };
+const call = async (action, b) => { const r = await owner({ httpMethod: 'POST', body: JSON.stringify(Object.assign({ action }, b)) }, as); return Object.assign(JSON.parse(r.body), { code: r.statusCode }); };
+const days = async () => JSON.parse((await avail({ httpMethod: 'GET', queryStringParameters: { service: 'fulani', days: '92' } })).body);
+let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; console.log('  ✓', m); };
+(async () => {
+  const D = n => core.addDays(core.nowLocal().date, n);
+  let v = await days(); ok(v.days[D(5)] && v.days[D(6)] && !v.days[D(75)], 'default unchanged: weekly hours open for 60 days');
+  await call('dates', { dates: [D(5)], open: false }); v = await days(); ok(!v.days[D(5)] && v.days[D(6)], 'closing one date closes only that date');
+  await call('dates', { dates: [D(5), D(75)], open: true, start: '12:00', end: '18:00' }); v = await days();
+  ok(v.days[D(5)][0] === '12:00' && v.days[D(75)], 'opened dates use their own hours, even past 60 days');
+  await call('block', { date: D(10), end_date: D(14), all_day: true, label: 'Congé' });
+  await call('dates', { dates: [D(12), D(13)], open: true, start: '10:00', end: '20:00' }); v = await days();
+  ok(v.days[D(12)] && v.days[D(13)] && !v.days[D(10)] && !v.days[D(11)] && !v.days[D(14)], 'opening days inside a long block frees only those days');
+  let j = await call('open_only', { on: true }); v = await days();
+  ok(j.ok && Object.keys(v.days).sort().join() === [D(5), D(12), D(13), D(75)].join(), 'open-only: clients see nothing but the chosen dates');
+  const req = (date, time) => request({ httpMethod: 'POST', body: JSON.stringify({ service: 'fulani', name: 'Test Client', phone: '438 555 0101', consent: true, date, time }) });
+  ok((await req(D(6), '12:00')).statusCode === 409, 'a request on a date Dior did not open is refused');
+  ok((await req(D(5), '12:00')).statusCode === 200, 'a request on an opened date is accepted');
+  j = await call('settings', { settings: { weekly: {}, step: 30, buffer: 15, lead_hours: 24, horizon_days: 60 } });
+  ok(j.settings.open_only && j.settings.dates[D(5)].length, 'saving weekly hours keeps the chosen dates');
+  ok((await call('dates', { dates: [D(-1)], open: true, start: '10:00', end: '20:00' })).code === 422 && (await call('dates', { dates: [D(3)], open: true, start: '20:00', end: '10:00' })).code === 422, 'past dates and reversed hours are refused');
+  await call('open_only', { on: false }); v = await days(); ok(v.days[D(6)], 'turning open-only off restores weekly hours');
+  ok((await owner({ httpMethod: 'POST', body: JSON.stringify({ action: 'open_only', on: true }) }, {})).statusCode === 401, 'not logged in: refused');
+  console.log(pass + ' date checks passed');
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });
