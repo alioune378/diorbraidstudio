@@ -153,7 +153,7 @@
   function shown(s) { var n = need(); return n ? s.variations.filter(function (v) { return v.need === n || (n === 'install' && v.need === 'consult'); }) : s.variations; }
   function svc() { var r = form.querySelector('input[name="service"]:checked'); return r ? cfg.services.filter(function (s) { return s.id === r.getAttribute('data-id'); })[0] : null; }
   function baseVariation(s) { var v = val('variation'); return s && v ? s.variations.filter(function (x) { return x.name === v; })[0] || null : null; }
-  /* "Retie — 8 weeks or more": the client picks the number of weeks and the price/duration are computed (+step per week). */
+  /* "Retie — 8 weeks" (and later): the client picks the number of weeks and the price/duration are computed (+step per week). */
   function variation(s) {
     var v = baseVariation(s), pw = v && v.per_week, w = pw && +(form.elements.weeks && form.elements.weeks.value);
     if (!pw || !w) return v;
@@ -354,7 +354,7 @@
   var qs = q.get('service');
   if (qs) {
     var sid = qs.replace(/[^a-z-]/g, ''), r0 = form.querySelector('input[name="service"][data-id="' + sid + '"]');
-    var qv = (q.get('variation') || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1').replace(/^Resserrage — (plus de )?8 semaines$/, 'Resserrage — 8 semaines et plus').replace(/^Retie — (more than )?8 weeks$/, 'Retie — 8 weeks or more'), qn = (q.get('need') || '').replace(/[^a-z]/g, '').replace('transfer', 'retie'); // links sent before Dec 2026 say "Retie"
+    var qv = (q.get('variation') || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1').replace(/^Resserrage — (plus de )?8 semaines( et plus)?$/, 'Resserrage — 8 semaines').replace(/^Retie — (more than )?8 weeks( or more)?$/, 'Retie — 8 weeks'), qn = (q.get('need') || '').replace(/[^a-z]/g, '').replace('transfer', 'retie'); // links sent before Dec 2026 say "Retie"
     if (r0 && r0.hasAttribute('data-need')) {
       var sv0 = cfg.services.filter(function (s) { return s.id === sid; })[0];
       var hit = sv0.variations.filter(function (v) { return qv ? v.name === qv : (q.get('w') && v.need === 'retie' && String(v.weeks) === q.get('w')); })[0];

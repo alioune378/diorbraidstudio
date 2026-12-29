@@ -100,7 +100,7 @@
    "faq": [
     [
      "Combien coûte un resserrage de microlocs ?",
-     "{p4} à 4 semaines et {p6} à 6 semaines depuis le dernier resserrage. À 8 semaines et plus : à partir de {p8}, plus {extra} par semaine additionnelle. Lavage en option : +{wash}. 500 locs et plus : +{many}. Dior confirme le prix avant le rendez-vous."
+     "{p4} à 4 semaines et {p6} à 6 semaines depuis le dernier resserrage. À 8 semaines : {p8}, puis +{extra} par semaine de plus. Lavage en option : +{wash}. 500 locs et plus : +{many}. Dior confirme le prix avant le rendez-vous."
     ],
     [
      "Combien de temps dure le rendez-vous ?",
@@ -150,7 +150,7 @@
    "faq": [
     [
      "How much does a microlocs retie cost?",
-     "{p4} at 4 weeks and {p6} at 6 weeks since your last retie. At 8 weeks or more: from {p8}, plus {extra} per additional week. Optional wash: +{wash}. 500 locs or more: +{many}. Dior confirms the price before your appointment."
+     "{p4} at 4 weeks and {p6} at 6 weeks since your last retie. At 8 weeks: {p8}, then +{extra} per additional week. Optional wash: +{wash}. 500 locs or more: +{many}. Dior confirms the price before your appointment."
     ],
     [
      "How long does the appointment take?",

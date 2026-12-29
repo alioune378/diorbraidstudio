@@ -398,9 +398,9 @@ def locs_svc():
 
 
 def step_txt(v, l):
-    """ " · +15 $ par semaine additionnelle" for the open-ended retie option, else "" """
+    """ ", puis +15 $ par semaine de plus" for the open-ended retie option, else "" """
     pw = v.get("per_week")
-    return f' · +{money(pw["step"], l)} {PM[l]["retie_extra"]}' if pw else ""
+    return f', {"puis" if l == "fr" else "then"} +{money(pw["step"], l)} {PM[l]["retie_extra"]}' if pw else ""
 
 
 def ml_vals(l):
@@ -607,7 +607,7 @@ def page_services(l):
     det = []
     for i, s in enumerate(svc_list()):
         vars_ = [v for v in s.get("variations", []) if v.get("status", "READY") == "READY"]
-        chips = "".join(f'<span class="chip">{e(tr(v["name"], l))}{(" · " + e((T[l]["from"].lower() + " " if v.get("per_week") else "") + money(v.get("price_cad"), l) + step_txt(v, l))) if v.get("price_cad") not in (None, "") else ""}</span>' for v in vars_)
+        chips = "".join(f'<span class="chip">{e(tr(v["name"], l))}{(" · " + e(money(v.get("price_cad"), l) + step_txt(v, l))) if v.get("price_cad") not in (None, "") else ""}</span>' for v in vars_)
         prep = s.get("preparation", {})
         prep_txt = tr(prep, l) if ready(prep) and tr(prep, l) else t(l, "prep_pending")
         det.append(f"""
@@ -988,8 +988,8 @@ PM = {
            "sizes": "Petites ou moyennes", "inch": "po", "techs": "Mini-torsades (micro twists) ou tresses",
            "colnames": ["Noir", "Brun", "Blond", "Bordeaux"],
            "no_ext": "Sans extensions", "with_ext": "Avec extensions", "day": "Prévoyez 1 journée complète — jusqu’à 2 jours selon la longueur, la taille et la densité.",
-           "retie_q": "Depuis combien de temps date votre dernier resserrage ?", "weeks": "semaines", "weeks_plus": "semaines et plus", "week": "semaine",
-           "retie_extra": "par semaine additionnelle", "retie_tip": "Astuce : un resserrage toutes les 4 à 6 semaines garde vos locs nettes… et coûte moins cher.",
+           "retie_q": "Depuis combien de temps date votre dernier resserrage ?", "weeks": "semaines", "week": "semaine",
+           "retie_extra": "par semaine de plus", "retie_tip": "Astuce : un resserrage toutes les 4 à 6 semaines garde vos locs nettes… et coûte moins cher.",
            "regrowth": "Repousse", "unsure_t": "Votre style n’est pas sur la carte ?", "unsure": "Envoyez une photo du style que vous voulez : Dior vous répond avec un prix.",
            "send_photo": "Envoyer une photo", "dur": "Durée", "see_menu": "Voir la carte des tarifs", "jump": "Aller à"},
     "en": {"kicker": "Price menu", "title": "Our <em>prices</em>", "sub": "Clear, detailed, no surprises.",
@@ -1008,7 +1008,7 @@ PM = {
            "sizes": "Small or medium", "inch": "in", "techs": "Micro twists or braids",
            "colnames": ["Black", "Brown", "Blonde", "Burgundy"],
            "no_ext": "Without extensions", "with_ext": "With extensions", "day": "Plan a full day — up to 2 days depending on length, size and density.",
-           "retie_q": "How long since your last retie?", "weeks": "weeks", "weeks_plus": "weeks or more", "week": "week",
+           "retie_q": "How long since your last retie?", "weeks": "weeks", "week": "week",
            "retie_extra": "per additional week", "retie_tip": "Tip: a retie every 4 to 6 weeks keeps your locs neat… and costs less.",
            "regrowth": "Regrowth", "unsure_t": "Your style isn’t on the menu?", "unsure": "Send a photo of the style you want: Dior will reply with a price.",
            "send_photo": "Send a photo", "dur": "Duration", "see_menu": "See the price menu", "jump": "Jump to"},
@@ -1214,7 +1214,7 @@ def pm_journey(s, vs, l):
    <a class="btn small" href="{pm_book(s, first, l)}">{e(P['book'])} {ARR}</a>
   </div>
  </div>
- <ul class="rt-steps">{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks"])} · {e(money(v["price_cad"], l))}</li>' for v in ret if not v.get("per_week"))}{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks_plus"])} · {e(P["from"].lower())} {e(money(v["price_cad"], l) + step_txt(v, l))}</li>' for v in ret if v.get("per_week"))}</ul>
+ <ul class="rt-steps">{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks"])} · {e(money(v["price_cad"], l))}</li>' for v in ret if not v.get("per_week"))}{''.join(f'<li><b>{v["weeks"]}</b> {e(P["weeks"])} · {e(money(v["price_cad"], l) + step_txt(v, l))}</li>' for v in ret if v.get("per_week"))}</ul>
  <p class="pm-mini">{e(P['retie_tip'])}</p>
 </div></li>"""
     return f'<ol class="pm-journey">{step1}{step2}{step3}</ol>'
