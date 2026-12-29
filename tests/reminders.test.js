@@ -72,6 +72,7 @@ const at = iso => new Date(iso);
     const core = require('../netlify/functions/_lib/core'), recu = require('../netlify/functions/recu').handler;
     ok(core.variationPrice('locs', 'Retie — 6 semaines') === 170 && core.variationPrice('locs', 'Resserrage — 6 semaines') === 170 && core.variationPrice('locs', 'Retie — 6 weeks') === 170, 'old and new retie names keep their price');
     ok(core.variationPrice('locs', 'Retie — 11 semaines') === 245 && core.serviceDuration('locs', 'Resserrage — 11 semaines') === 345, 'extra weeks still computed under both names');
+    ok(core.variationPrice('locs', 'Resserrage — 8 semaines') === 200 && core.serviceDuration('locs', 'Retie — 8 weeks') === 300 && core.variationPrice('locs', 'Resserrage — 8 semaines et plus') === 200 && core.variationPrice('locs', 'Resserrage — 9 semaines') === 215, '8 weeks = $200, then +$15 per additional week');
     const tk = JSON.parse((await owner({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'login', pin: '482917' }) }, {})).body).token, H = { authorization: 'Bearer pin.' + tk };
     const mk = (id, o) => Object.assign({ id, ref: 'DB-' + id, status: 'confirmed', created: '2026-12-20T15:00:00Z', date: '2027-01-10', time: '10:00', duration: 270, name: 'Fatou Ba', email: id + '@example.com', phone: '', service: 'locs', service_name: 'Microlocs', lang: 'fr', history: [] }, o);
     const rc = id => owner({ httpMethod: 'POST', headers: H, body: JSON.stringify({ action: 'receipt', id, lines: [{ label: 'Microlocs', amount: 170 }], deposit: 30, next_weeks: 6 }) }, {});

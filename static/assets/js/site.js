@@ -153,7 +153,7 @@
   function shown(s) { var n = need(); return n ? s.variations.filter(function (v) { return v.need === n || (n === 'install' && v.need === 'consult'); }) : s.variations; }
   function svc() { var r = form.querySelector('input[name="service"]:checked'); return r ? cfg.services.filter(function (s) { return s.id === r.getAttribute('data-id'); })[0] : null; }
   function baseVariation(s) { var v = val('variation'); return s && v ? s.variations.filter(function (x) { return x.name === v; })[0] || null : null; }
-  /* "Retie — more than 8 weeks": the client picks the number of weeks and the price/duration are computed (+step per week). */
+  /* "Retie — 8 weeks or more": the client picks the number of weeks and the price/duration are computed (+step per week). */
   function variation(s) {
     var v = baseVariation(s), pw = v && v.per_week, w = pw && +(form.elements.weeks && form.elements.weeks.value);
     if (!pw || !w) return v;
@@ -166,17 +166,17 @@
     if (!pw) { sel.innerHTML = ''; return; }
     if (sel.getAttribute('data-for') !== v.name) {
       var h = '';
-      for (var w = pw.after + 1; w <= pw.max; w++) h += '<option value="' + w + '">' + w + (w >= pw.max ? '+' : '') + ' · ' + (w >= pw.max ? T.from + ' ' : '') + money(pw.price + (w - pw.after) * pw.step) + '</option>';
+      for (var w = pw.after; w <= pw.max; w++) h += '<option value="' + w + '">' + w + (w >= pw.max ? '+' : '') + ' · ' + (w >= pw.max ? T.from + ' ' : '') + money(pw.price + (w - pw.after) * pw.step) + '</option>';
       sel.innerHTML = h; sel.setAttribute('data-for', v.name);
     }
-    if (pre) sel.value = String(Math.min(pw.max, Math.max(pw.after + 1, +pre)));
+    if (pre) sel.value = String(Math.min(pw.max, Math.max(pw.after, +pre)));
   }
 
   function renderOptions(pre) {
     var s = svc(), vc = d.getElementById('var-choices'), ac = d.getElementById('addon-choices'), an = d.getElementById('addon-none');
     if (!s) return;
     var tile = function (v) {
-      var extra = [v.price != null && v.price !== '' ? (v.from ? T.from + ' ' : '') + money(v.price) : T.price_pending, dur(v.dur)].filter(Boolean).join(' · ');
+      var extra = [v.price != null && v.price !== '' ? (v.from ? T.from + ' ' : '') + money(v.price) + (v.step_txt || '') : T.price_pending, dur(v.dur)].filter(Boolean).join(' · ');
       return '<label class="vt' + (v.img ? '' : ' noimg') + '"><input type="radio" name="variation" value="' + esc(v.name) + '"><span class="vt-c">' +
         (v.img ? '<img src="' + esc(v.img) + '" alt="" loading="lazy" width="300" height="400">' : '<span class="vt-mono" aria-hidden="true">D</span>') +
         '<span class="vt-t"><b>' + esc(v.name) + '</b><i>' + esc(extra) + '</i></span></span></label>';
@@ -354,7 +354,7 @@
   var qs = q.get('service');
   if (qs) {
     var sid = qs.replace(/[^a-z-]/g, ''), r0 = form.querySelector('input[name="service"][data-id="' + sid + '"]');
-    var qv = (q.get('variation') || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1'), qn = (q.get('need') || '').replace(/[^a-z]/g, '').replace('transfer', 'retie'); // links sent before Dec 2026 say "Retie"
+    var qv = (q.get('variation') || '').replace(/^Retie — (.*semaines)$/, 'Resserrage — $1').replace(/^Resserrage — (plus de )?8 semaines$/, 'Resserrage — 8 semaines et plus').replace(/^Retie — (more than )?8 weeks$/, 'Retie — 8 weeks or more'), qn = (q.get('need') || '').replace(/[^a-z]/g, '').replace('transfer', 'retie'); // links sent before Dec 2026 say "Retie"
     if (r0 && r0.hasAttribute('data-need')) {
       var sv0 = cfg.services.filter(function (s) { return s.id === sid; })[0];
       var hit = sv0.variations.filter(function (v) { return qv ? v.name === qv : (q.get('w') && v.need === 'retie' && String(v.weeks) === q.get('w')); })[0];

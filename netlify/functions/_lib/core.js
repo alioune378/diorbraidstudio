@@ -60,7 +60,7 @@ function perWeek(s, variationName) {
   const pw = v.per_week, m = /(\d+)/.exec(variationName);
   const re = new RegExp('^' + (pw.label.fr || '').replace('{n}', '(\\d+)') + '$|^' + (pw.label.en || '').replace('{n}', '(\\d+)') + '$');
   if (!m || !re.test(variationName)) return null;
-  if (Number(m[1]) <= pw.after) return null; // 4, 6, 8 weeks keep their own listed price
+  if (Number(m[1]) < pw.after) return null; // 4 and 6 weeks keep their own listed price; 8 = starting price
   const w = Math.min(52, Number(m[1]));
   return { weeks: w, price: pw.price + (w - pw.after) * pw.step, duration: pw.dur + (Math.min(w, pw.max) - pw.after) * pw.dur_step };
 }

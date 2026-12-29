@@ -231,25 +231,13 @@
     {
      "status": "READY",
      "name": {
-      "fr": "Resserrage — 8 semaines",
-      "en": "Retie — 8 weeks"
+      "fr": "Resserrage — 8 semaines et plus",
+      "en": "Retie — 8 weeks or more"
      },
      "price_cad": 200,
      "duration_min": 300,
      "kind": "retie",
      "weeks": 8,
-     "image": "/assets/work/microlocs-side-l.webp"
-    },
-    {
-     "status": "READY",
-     "name": {
-      "fr": "Resserrage — plus de 8 semaines",
-      "en": "Retie — more than 8 weeks"
-     },
-     "price_cad": 215,
-     "duration_min": 315,
-     "kind": "retie",
-     "weeks": 9,
      "from": true,
      "per_week": {
       "after": 8,
@@ -263,7 +251,7 @@
        "en": "Retie — {n} weeks"
       }
      },
-     "image": "/assets/work/microlocs-resserrage-l.webp"
+     "image": "/assets/work/microlocs-side-l.webp"
     }
    ],
    "duration_min": null,
